@@ -17,7 +17,8 @@ RSpec.describe "Matching", type: :system, js: true do
     click_button "[QA] Подсоединить фейкового собеседника"
 
     expect(page).to have_current_path(%r{/conversations/[0-9A-Z]+}, ignore_query: true)
-    expect(page).to have_content(I18n.t("conversations.title"))
+    expect(page).to have_css(".chat-page")
+    expect(page).to have_content(I18n.t("conversations.peer_label"))
     expect(Conversation.count).to eq(1)
     expect(Conversation.first.mood).to eq("talk")
   end

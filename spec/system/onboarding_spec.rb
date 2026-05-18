@@ -8,29 +8,29 @@ RSpec.describe "Onboarding flow", type: :system, js: true do
     visit age_onboarding_path
 
     expect(page).to have_content(I18n.t("onboarding.age.title"))
-    check "Мне есть 18 лет, я понимаю правила pet-проекта Amurva."
-    click_button "Далее"
+    check I18n.t("onboarding.age.checkbox_label")
+    click_button I18n.t("onboarding.age.submit")
 
     expect(page).to have_current_path(mood_onboarding_path, ignore_query: true)
-    find("label.mood-option", text: I18n.t("onboarding.mood.moods.talk")).click
-    click_button "Далее"
+    find("label.mood-card", text: I18n.t("onboarding.mood.moods.talk")).click
+    click_button I18n.t("onboarding.mood.submit")
 
     expect(page).to have_current_path(tags_onboarding_path, ignore_query: true)
     find("label.tag-option", text: I18n.t("onboarding.tags.options.music")).click
-    click_button "Завершить"
+    click_button I18n.t("onboarding.tags.submit")
 
     expect(page).to have_current_path(root_path, ignore_query: true)
-    expect(page).to have_link(I18n.t("matching.title"), href: matching_path)
+    expect(page).to have_link(I18n.t("matching.cta_resume"), href: matching_path)
   end
 
   it "blocks age confirmation when checkbox is unchecked (R01-N)" do
     visit age_onboarding_path
 
-    click_button "Далее"
+    click_button I18n.t("onboarding.age.submit")
 
     expect(page).to have_current_path(age_onboarding_path, ignore_query: true)
     expect(page).to have_field(
-      "Мне есть 18 лет, я понимаю правила pet-проекта Amurva.",
+      I18n.t("onboarding.age.checkbox_label"),
       checked: false
     )
   end

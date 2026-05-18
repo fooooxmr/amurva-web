@@ -11,17 +11,17 @@ module SystemHelpers
 
   def pass_onboarding!(mood: "talk", tags: [])
     visit age_onboarding_path
-    check "Мне есть 18 лет, я понимаю правила pet-проекта Amurva."
-    click_button "Далее"
+    check I18n.t("onboarding.age.checkbox_label")
+    click_button I18n.t("onboarding.age.submit")
 
-    find("label.mood-option", text: I18n.t("onboarding.mood.moods.#{mood}")).click
-    click_button "Далее"
+    find("label.mood-card", text: I18n.t("onboarding.mood.moods.#{mood}")).click
+    click_button I18n.t("onboarding.mood.submit")
 
     expect(page).to have_current_path(tags_onboarding_path, ignore_query: true)
     tags.each do |t|
       find("label.tag-option", text: I18n.t("onboarding.tags.options.#{t}")).click
     end
-    click_button "Завершить"
+    click_button I18n.t("onboarding.tags.submit")
   end
 
   # Loads ULID from the conversation URL after pairing.
@@ -46,6 +46,16 @@ module SystemHelpers
   # form submission before the dialog handler is registered.
   def auto_accept_confirms!
     page.execute_script("window.confirm = function () { return true; }")
+  end
+
+  # The chat safety menu (end / report / block) lives inside a collapsible
+  # <details class="chat-safety"> on the redesigned chat page. Capybara's
+  # click_button can't interact with form controls inside a closed <details>
+  # element, so expand it before driving the actions.
+  def open_chat_safety_menu!
+    return unless page.has_css?("details.chat-safety", wait: 2)
+
+    page.execute_script("document.querySelector('details.chat-safety').open = true")
   end
 end
 
