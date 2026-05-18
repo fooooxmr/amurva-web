@@ -4,7 +4,9 @@
          data-controller="chat"
          data-chat-conversation-id-value="<%= @conversation.id %>"
          data-chat-self-id-value="<%= @self_anon_id %>"
-         data-chat-ended-value="<%= @ended %>">
+         data-chat-ended-value="<%= @ended %>"
+         data-chat-pii-warning-value="<%= t('conversations.pii_confirm') %>">
+  <div class="chat-moderation-banner" data-chat-target="moderationBanner" hidden role="alert"></div>
   <header class="chat-header">
     <div class="chat-header__peer">
       <span class="chat-header__avatar" aria-hidden="true"><%= mood_emoji(@conversation.mood) %></span>

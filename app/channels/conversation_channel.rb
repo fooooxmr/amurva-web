@@ -16,11 +16,21 @@ class ConversationChannel < ApplicationCable::Channel
 
     body = normalized_message_body(data)
 
-    Messages::Send.new(
+    outcome = Messages::Send.new(
       conversation_id: @conversation_id,
       sender_anon_id: current_user.anon_id,
       body: body
     ).call
+
+    return if outcome.ok?
+
+    transmit(
+      {
+        event: "error",
+        conversation_id: @conversation_id,
+        code: outcome.error.to_s
+      }
+    )
   end
 
   private

@@ -497,6 +497,17 @@ body.app-body {
   width: 100%;
 }
 
+.chat-moderation-banner {
+  margin: 0 0 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius);
+  background: rgba(110, 181, 217, 0.12);
+  border: 1px solid rgba(110, 181, 217, 0.35);
+  color: var(--accent-cool);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
 .chat-header {
   padding: 0.5rem 0 0.85rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
