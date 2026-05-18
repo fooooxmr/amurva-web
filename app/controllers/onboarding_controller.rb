@@ -59,7 +59,7 @@ class OnboardingController < ApplicationController
 
     unless current_user.mood.present?
       redirect_to mood_onboarding_path, alert: t("onboarding.flash.pick_mood_first")
-      return
+      nil
     end
   end
 
