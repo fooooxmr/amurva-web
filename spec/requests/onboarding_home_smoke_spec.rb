@@ -25,6 +25,6 @@ RSpec.describe "Onboarding homepage smoke flow", type: :request do
     follow_redirect!
 
     expect(response.request.path).to eq(root_path)
-    expect(response.body).to include(I18n.t("matching.title"))
+    expect(response.body).to include(I18n.t("matching.cta_resume"))
   end
 end

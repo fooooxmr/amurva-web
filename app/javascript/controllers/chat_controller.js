@@ -41,12 +41,18 @@ export default class extends Controller {
     }
     if (data.event !== "message") return
 
+    this.clearEmptyState()
+
     const li = document.createElement("li")
     const mine = data.sender === this.selfIdValue
     li.className = mine ? "chat-message chat-message--mine" : "chat-message"
     li.innerHTML = `<span class="chat-message__body">${this.escape(data.body)}</span>`
     this.listTarget.appendChild(li)
     this.listTarget.scrollTop = this.listTarget.scrollHeight
+  }
+
+  clearEmptyState() {
+    this.element.querySelector(".chat-empty")?.remove()
   }
 
   escape(text) {
