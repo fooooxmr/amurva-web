@@ -8,6 +8,11 @@ class MatchingController < ApplicationController
   end
 
   def create
+    if current_user.banned?
+      redirect_to root_path, alert: t("matching.errors.banned")
+      return
+    end
+
     Matching::Enqueue.new(mood: current_user.mood, user_id: current_user.anon_id).call
     Matching::TryPairJob.perform_later(current_user.mood)
     redirect_to matching_path, notice: t("matching.enqueued")

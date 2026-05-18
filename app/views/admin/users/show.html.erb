@@ -1,0 +1,25 @@
+<% content_for :title, @user.nickname %>
+
+<section class="page">
+  <h1 class="page-title"><%= @user.nickname %></h1>
+  <dl class="admin-dl">
+    <dt>anon_id</dt><dd><code><%= @user.anon_id %></code></dd>
+    <dt>abuse_score</dt><dd><%= @user.abuse_score %></dd>
+    <dt>banned_until</dt><dd><%= @user.banned_until || "—" %></dd>
+    <dt>mood</dt><dd><%= @user.mood %></dd>
+  </dl>
+
+  <h2><%= t("admin.users.moderate") %></h2>
+  <%= form_with url: admin_user_moderate_path(@user.anon_id), class: "admin-actions" do %>
+    <% %w[warn mute ban].each do |action| %>
+      <%= button_tag t("admin.moderation.actions.#{action}"), name: "moderation_action", value: action, class: "btn btn-secondary" %>
+    <% end %>
+  <% end %>
+
+  <h2><%= t("admin.users.recent_reports") %></h2>
+  <ul>
+    <% @reports_against.each do |r| %>
+      <li><%= link_to "##{r.id} #{r.reason}", admin_report_path(r) %> — <%= r.status %></li>
+    <% end %>
+  </ul>
+</section>

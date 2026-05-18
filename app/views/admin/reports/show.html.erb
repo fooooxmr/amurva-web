@@ -1,0 +1,31 @@
+<% content_for :title, t("admin.reports.show_title", id: @report.id) %>
+
+<section class="page">
+  <h1 class="page-title"><%= t("admin.reports.show_title", id: @report.id) %></h1>
+  <dl class="admin-dl">
+    <dt><%= t("admin.reports.status") %></dt><dd><%= @report.status %></dd>
+    <dt><%= t("admin.reports.reason") %></dt><dd><%= t("reports.reasons.#{@report.reason}", default: @report.reason) %></dd>
+    <dt><%= t("admin.reports.target") %></dt><dd><%= link_to @report.target_anon_id, admin_user_path(@report.target_anon_id) %></dd>
+    <dt><%= t("admin.reports.reporter") %></dt><dd><code><%= @report.reporter_anon_id %></code></dd>
+    <dt><%= t("admin.reports.conversation") %></dt><dd><code><%= @report.conversation_id %></code></dd>
+  </dl>
+
+  <h2><%= t("admin.reports.messages_snapshot") %></h2>
+  <ul class="admin-messages">
+    <% @flagged_messages.each do |msg| %>
+      <li>
+        <code><%= msg.sender_anon_id %></code>:
+        <%= msg.body %>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if @report.status == "pending" %>
+    <h2><%= t("admin.reports.actions") %></h2>
+    <%= form_with url: admin_report_path(@report), method: :patch, class: "admin-actions" do %>
+      <% Admin::ApplyModeration::ACTIONS.each do |action| %>
+        <%= button_tag t("admin.moderation.actions.#{action}"), name: "moderation_action", value: action, class: "btn btn-secondary" %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

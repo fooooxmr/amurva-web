@@ -1,8 +1,22 @@
-<section class="page chat"
+<section class="page chat <%= 'chat--ended' if @ended %>"
          data-controller="chat"
          data-chat-conversation-id-value="<%= @conversation.id %>"
-         data-chat-self-id-value="<%= @self_anon_id %>">
+         data-chat-self-id-value="<%= @self_anon_id %>"
+         data-chat-ended-value="<%= @ended %>">
   <h1><%= t("conversations.title") %></h1>
+
+  <% unless @ended %>
+    <nav class="chat-toolbar" aria-label="<%= t('conversations.toolbar_aria') %>">
+      <%= button_to t("conversations.end"), end_conversation_path(@conversation), method: :post, class: "btn btn-secondary btn-sm", form: { data: { turbo_confirm: t("conversations.confirm.end") } } %>
+      <%= form_with url: report_conversation_path(@conversation), method: :post, class: "chat-toolbar__report" do %>
+        <%= select_tag :reason, options_for_select(Report::REASONS.map { |r| [t("reports.reasons.#{r}"), r] }), required: true, class: "chat-toolbar__select" %>
+        <%= submit_tag t("conversations.report"), class: "btn btn-secondary btn-sm" %>
+      <% end %>
+      <%= button_to t("conversations.block"), block_conversation_path(@conversation), method: :post, class: "btn btn-secondary btn-sm", form: { data: { turbo_confirm: t("conversations.confirm.block") } } %>
+    </nav>
+  <% else %>
+    <p class="prose-muted"><%= t("conversations.ended_notice") %></p>
+  <% end %>
 
   <ul class="chat-messages" data-chat-target="list">
     <% @messages.each do |msg| %>
@@ -12,8 +26,10 @@
     <% end %>
   </ul>
 
-  <%= form_with url: "#", html: { class: "chat-form", data: { chat_target: "form", action: "submit->chat#submit" } } do %>
-    <%= text_field_tag :message, nil, class: "chat-input", placeholder: t("conversations.placeholder_input"), data: { chat_target: "input" }, autocomplete: "off" %>
-    <%= submit_tag t("conversations.send"), class: "btn btn-primary" %>
+  <% unless @ended %>
+    <%= form_with url: "#", html: { class: "chat-form", data: { chat_target: "form", action: "submit->chat#submit" } } do %>
+      <%= text_field_tag :message, nil, class: "chat-input", placeholder: t("conversations.placeholder_input"), data: { chat_target: "input" }, autocomplete: "off" %>
+      <%= submit_tag t("conversations.send"), class: "btn btn-primary" %>
+    <% end %>
   <% end %>
 </section>

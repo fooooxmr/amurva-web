@@ -30,6 +30,10 @@ module Messages
         return self.class.failure(:forbidden)
       end
 
+      if conversation.ended_at.present?
+        return self.class.failure(:conversation_ended)
+      end
+
       reason = scan(@body)
       return self.class.failure(reason) if reason
 

@@ -2,16 +2,82 @@
 
 class ConversationsController < ApplicationController
   before_action :require_onboarded!
+  before_action :set_conversation
 
   def show
-    @conversation = Conversation.find(params[:id])
     head :forbidden unless participant?(@conversation)
 
     @self_anon_id = current_user.anon_id
+    @peer_anon_id = peer_anon_id
+    @ended = @conversation.ended_at.present?
     @messages = Messages::Store.new(@conversation.id).recent
   end
 
+  def end
+    outcome = Conversations::End.new(
+      conversation_id: @conversation.id,
+      actor_anon_id: current_user.anon_id
+    ).call
+
+    redirect_after_action(outcome, notice: t("conversations.flash.ended"))
+  end
+
+  def report
+    target = peer_anon_id
+    outcome = Reports::Create.new(
+      conversation_id: @conversation.id,
+      reporter_anon_id: current_user.anon_id,
+      target_anon_id: target,
+      reason: params.require(:reason)
+    ).call
+
+    redirect_after_action(outcome, notice: t("conversations.flash.reported"))
+  end
+
+  def block
+    target = peer_anon_id
+    block_outcome = Users::BlockPeer.new(
+      blocker_anon_id: current_user.anon_id,
+      blocked_anon_id: target
+    ).call
+
+    unless block_outcome.ok?
+      redirect_to conversation_path(@conversation), alert: t("conversations.errors.block_failed")
+      return
+    end
+
+    Conversations::End.new(
+      conversation_id: @conversation.id,
+      actor_anon_id: current_user.anon_id,
+      reason: "ended"
+    ).call
+
+    redirect_to root_path, notice: t("conversations.flash.blocked")
+  end
+
   private
+
+  def set_conversation
+    @conversation = Conversation.find(params[:id])
+  end
+
+  def peer_anon_id
+    if @conversation.peer_a_anon_id == current_user.anon_id
+      @conversation.peer_b_anon_id
+    else
+      @conversation.peer_a_anon_id
+    end
+  end
+
+  def redirect_after_action(outcome, notice:)
+    if outcome.ok?
+      redirect_to root_path, notice: notice
+    elsif outcome.error == :forbidden
+      head :forbidden
+    else
+      redirect_to conversation_path(@conversation), alert: t("conversations.errors.generic")
+    end
+  end
 
   def require_onboarded!
     return if current_user&.age_confirmed?

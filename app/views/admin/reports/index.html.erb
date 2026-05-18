@@ -1,0 +1,27 @@
+<% content_for :title, t("admin.reports.index_title") %>
+
+<section class="page">
+  <h1 class="page-title"><%= t("admin.reports.index_title") %></h1>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th><%= t("admin.reports.status") %></th>
+        <th><%= t("admin.reports.reason") %></th>
+        <th><%= t("admin.reports.target") %></th>
+        <th><%= t("admin.reports.created") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @reports.each do |report| %>
+        <tr>
+          <td><%= link_to report.id, admin_report_path(report) %></td>
+          <td><%= report.status %></td>
+          <td><%= t("reports.reasons.#{report.reason}", default: report.reason) %></td>
+          <td><code><%= report.target_anon_id %></code></td>
+          <td><%= l(report.created_at, format: :short) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

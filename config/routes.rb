@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  devise_for :admin_users
+  devise_for :admin_users, path: "admin", skip: [ :registrations ]
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -29,5 +29,18 @@ Rails.application.routes.draw do
   get "health", to: "health#show"
 
   resource :matching, only: %i[show create], controller: "matching"
-  resources :conversations, only: %i[show]
+  resources :conversations, only: %i[show] do
+    member do
+      post :end
+      post :report
+      post :block
+    end
+  end
+
+  namespace :admin do
+    root to: "dashboard#show"
+    resources :reports, only: %i[index show update]
+    resources :users, only: %i[index show], param: :anon_id
+    post "users/:anon_id/moderate", to: "moderations#create", as: :user_moderate
+  end
 end

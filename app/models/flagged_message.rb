@@ -7,6 +7,10 @@ class FlaggedMessage < ApplicationRecord
 
   before_validation :stamp_flagged_at, on: :create
 
+  def body
+    Anonymity::MessageCipher.decrypt(body_ciphertext)
+  end
+
   private
 
   def stamp_flagged_at

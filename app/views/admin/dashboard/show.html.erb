@@ -1,0 +1,10 @@
+<% content_for :title, t("admin.dashboard.title") %>
+
+<section class="page">
+  <h1 class="page-title"><%= t("admin.dashboard.title") %></h1>
+  <ul class="admin-stats">
+    <li><%= t("admin.dashboard.dau") %>: <strong><%= @dau %></strong></li>
+    <li><%= t("admin.dashboard.pending_reports") %>: <strong><%= @pending_reports %></strong></li>
+    <li><%= t("admin.dashboard.total_users") %>: <strong><%= @total_users %></strong></li>
+  </ul>
+</section>
