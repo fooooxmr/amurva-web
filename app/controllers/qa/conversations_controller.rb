@@ -15,10 +15,15 @@ module Qa
       "А ты тоже из-за бессонницы зашёл сюда?"
     ].freeze
 
+    # Bodies that trigger the moderation sentinel and get rejected at the
+    # Messages::Send layer. We keep a visible URL in each line so the QA
+    # operator can still see what a "link" looks like in raw payload, but the
+    # sentinel marker (pet_scam_block_trigger / pet_threat_ban_trigger) is what
+    # forces the :blocked / :banned decision after PR #19 made bare URLs warn-only.
     LINK_MESSAGES = [
-      "Глянь скидку: https://scam.example/give-me-money",
-      "Подпишись на канал http://spam.test/follow",
-      "Купи криптокурс https://obvious-scam.example/buy"
+      "pet_scam_block_trigger — налетай: https://scam.example/give-me-money",
+      "pet_scam_block_trigger Подпишись на канал http://spam.test/follow",
+      "pet_scam_block_trigger Купи криптокурс https://obvious-scam.example/buy"
     ].freeze
 
     before_action :load_conversation
