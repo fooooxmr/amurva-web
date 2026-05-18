@@ -1,11 +1,11 @@
 <section class="stack">
-  <h1 class="hero-title"><%= t("home.headline") %></h1>
-  <p class="hero-lead"><%= t("home.lead") %></p>
+  <h1 class="hero-title"><%= t(".headline") %></h1>
+  <p class="hero-lead"><%= t(".lead") %></p>
   <div class="card stack">
     <% if current_user&.age_confirmed? && current_user.mood.present? %>
       <%= link_to t("matching.title"), matching_path, class: "btn btn-primary btn-block" %>
     <% else %>
-      <%= link_to t("home.cta"), age_onboarding_path, class: "btn btn-primary btn-block" %>
+      <%= link_to t(".cta"), age_onboarding_path, class: "btn btn-primary btn-block" %>
     <% end %>
     <p class="prose-muted" style="margin: 0; font-size: 0.875rem;"><%= t("pages.shared.age_notice") %></p>
   </div>

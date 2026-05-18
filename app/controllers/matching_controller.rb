@@ -2,6 +2,7 @@
 
 class MatchingController < ApplicationController
   before_action :require_onboarded!
+  before_action :require_not_banned!
 
   def show
     if (paired = active_conversation_for_current_user)
@@ -9,20 +10,10 @@ class MatchingController < ApplicationController
       return
     end
 
-    if current_user.banned?
-      redirect_to root_path, alert: t("matching.errors.banned")
-      return
-    end
-
     @mood = current_user.mood
   end
 
   def create
-    if current_user.banned?
-      redirect_to root_path, alert: t("matching.errors.banned")
-      return
-    end
-
     Matching::Enqueue.new(mood: current_user.mood, user_id: current_user.anon_id).call
     Matching::TryPairJob.perform_later(current_user.mood)
     redirect_to matching_path, notice: t("matching.enqueued")
@@ -34,6 +25,12 @@ class MatchingController < ApplicationController
     return if current_user&.age_confirmed? && current_user.mood.present?
 
     redirect_to age_onboarding_path, alert: t("onboarding.errors.complete_first")
+  end
+
+  def require_not_banned!
+    return unless current_user&.banned?
+
+    redirect_to root_path, alert: t("matching.errors.banned")
   end
 
   # Resolves the «paired» race: if `Matching::TryPair` finished and
