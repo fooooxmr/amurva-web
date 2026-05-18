@@ -1,0 +1,5 @@
+# Critical category — instant ban. Real terms belong in credentials, not git.
+# Spec-only trigger (never use in production copy):
+phrases:
+  - "pet_csam_ban_trigger"
+patterns: []

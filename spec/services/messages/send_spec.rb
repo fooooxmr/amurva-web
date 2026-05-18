@@ -66,7 +66,7 @@ RSpec.describe Messages::Send do
       expect(outcome.error).to eq(:too_long)
     end
 
-    it "rejects messages flagged by moderation (PII / links)" do
+    it "allows PII payloads after client-side confirm (server does not block)" do
       outcome = described_class.new(
         conversation_id: conversation.id,
         sender_anon_id: alice.anon_id,
@@ -74,8 +74,48 @@ RSpec.describe Messages::Send do
         redis: redis
       ).call
 
-      expect(outcome.error).to eq(:warn)
+      expect(outcome).to be_ok
+      expect(Messages::Store.new(conversation.id, redis: redis).recent.last[:body]).to include("example.com")
+    end
+
+    it "blocks sentinel threat triggers and does not store the message" do
+      outcome = described_class.new(
+        conversation_id: conversation.id,
+        sender_anon_id: alice.anon_id,
+        body: "pet_threat_ban_trigger",
+        redis: redis
+      ).call
+
+      expect(outcome.error).to eq(:blocked)
       expect(Messages::Store.new(conversation.id, redis: redis).recent).to be_empty
+      expect(FlaggedMessage.where(conversation_id: conversation.id).count).to eq(1)
+    end
+
+    it "bans csam sentinel triggers and marks the sender banned" do
+      outcome = described_class.new(
+        conversation_id: conversation.id,
+        sender_anon_id: alice.anon_id,
+        body: "pet_csam_ban_trigger",
+        redis: redis
+      ).call
+
+      expect(outcome.error).to eq(:banned)
+      expect(alice.reload.banned?).to be(true)
+    end
+
+    it "flags anti-grooming patterns and warns the peer" do
+      expect do
+        described_class.new(
+          conversation_id: conversation.id,
+          sender_anon_id: alice.anon_id,
+          body: "мне 15 лет",
+          redis: redis
+        ).call
+      end.to have_broadcasted_to(conversation).from_channel(ConversationChannel).with(
+        hash_including(event: "moderation_warning", target: bob.anon_id)
+      )
+
+      expect(FlaggedMessage.where(conversation_id: conversation.id).count).to eq(1)
     end
 
     it "signals missing conversations" do

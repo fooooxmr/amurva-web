@@ -9,7 +9,7 @@ module Moderation
       @reasons = Array(reasons).freeze
     end
 
-    %i[allow warn block ban].each do |sym|
+    %i[allow warn block ban pii flag].each do |sym|
       define_method(:"#{sym}?") { @decision == sym }
     end
   end

@@ -1,0 +1,4 @@
+# Extremism — instant ban category. Spec trigger: pet_extremism_ban_trigger
+phrases:
+  - "pet_extremism_ban_trigger"
+patterns: []

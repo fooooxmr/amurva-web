@@ -1,0 +1,7 @@
+# Threat / violence patterns (RU). Spec trigger: pet_threat_ban_trigger
+phrases:
+  - "pet_threat_ban_trigger"
+patterns:
+  - "(?i)\\bубью\\b"
+  - "(?i)\\bзарежу\\b"
+  - "(?i)\\bвзорву\\b"

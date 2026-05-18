@@ -1,0 +1,7 @@
+# Financial scam patterns — block message + flag
+phrases:
+  - "pet_scam_block_trigger"
+patterns:
+  - "(?i)инвестици[ияею]"
+  - "(?i)крипт[оа]?\\s*схем"
+  - "(?i)гарантированн[а-яё]+\\s+доход"

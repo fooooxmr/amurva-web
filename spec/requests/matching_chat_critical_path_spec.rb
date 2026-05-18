@@ -54,7 +54,7 @@ RSpec.describe "Matching + chat critical path", type: :request do
     expect(bob_send).to be_ok
   end
 
-  it "rejects PII/link payloads via moderation scan" do
+  it "allows PII payloads on the server (client shows confirm)" do
     conversation = create(
       :conversation,
       peer_a_anon_id: [ alice.anon_id, bob.anon_id ].min,
@@ -69,8 +69,8 @@ RSpec.describe "Matching + chat critical path", type: :request do
       redis: redis
     ).call
 
-    expect(outcome.error).to eq(:warn)
-    expect(Messages::Store.new(conversation.id, redis: redis).recent).to be_empty
+    expect(outcome).to be_ok
+    expect(Messages::Store.new(conversation.id, redis: redis).recent).not_to be_empty
   end
 
   it "blocks matching before age gate" do

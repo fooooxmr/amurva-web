@@ -34,7 +34,11 @@ module Messages
         return self.class.failure(:conversation_ended)
       end
 
-      reason = scan(@body)
+      if sender_banned?
+        return self.class.failure(:banned)
+      end
+
+      reason = scan_sentinel(@body, conversation)
       return self.class.failure(reason) if reason
 
       store.append(sender_anon_id: @sender_anon_id, body: @body)
@@ -48,6 +52,8 @@ module Messages
       }
       ConversationChannel.broadcast_to(conversation, payload)
 
+      run_anti_grooming(conversation)
+
       self.class.success(payload)
     end
 
@@ -57,21 +63,58 @@ module Messages
       [ conversation.peer_a_anon_id, conversation.peer_b_anon_id ].include?(@sender_anon_id)
     end
 
+    def sender_banned?
+      user = User.find_by(anon_id: @sender_anon_id)
+      user&.banned?
+    end
+
     def store
       Messages::Store.new(@conversation_id, redis: @redis)
     end
 
     # @return [Symbol, nil] rejection reason or nil when allowed
-    def scan(body)
+    def scan_sentinel(body, conversation)
       stripped = body.strip
       return :blank if stripped.empty?
       return :too_long if stripped.bytesize > MAX_BODY_BYTES
 
       result = Moderation::MessageScanner.scan(stripped)
-      return :blocked if result.block? || result.ban?
-      return :warn if result.warn?
+
+      if result.ban? || result.block?
+        Moderation::Enforce.new(
+          sender_anon_id: @sender_anon_id,
+          conversation: conversation,
+          body: stripped,
+          reasons: result.reasons,
+          decision: result.decision
+        ).call
+        return :banned if result.ban?
+
+        return :blocked
+      end
 
       nil
+    end
+
+    def run_anti_grooming(conversation)
+      recent = store.recent(limit: Moderation::AntiGrooming::MESSAGE_WINDOW)
+      result = Moderation::AntiGrooming.check(recent, sender_anon_id: @sender_anon_id)
+      return unless result.flag?
+
+      FlaggedMessage.create!(
+        conversation_id: conversation.id,
+        sender_anon_id: @sender_anon_id,
+        body_ciphertext: Anonymity::MessageCipher.encrypt(@body),
+        reason: result.reasons.join(","),
+        flagged_at: Time.current
+      )
+
+      conversation.update!(flagged: true)
+      Moderation::NotifyPeer.new(
+        conversation: conversation,
+        sender_anon_id: @sender_anon_id,
+        reasons: result.reasons
+      ).call
     end
   end
 end
