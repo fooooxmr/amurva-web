@@ -7,6 +7,7 @@ class ConversationsController < ApplicationController
     @conversation = Conversation.find(params[:id])
     head :forbidden unless participant?(@conversation)
 
+    @self_anon_id = current_user.anon_id
     @messages = Messages::Store.new(@conversation.id).recent
   end
 

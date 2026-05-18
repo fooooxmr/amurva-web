@@ -15,7 +15,7 @@ module Moderation
       matched = STUB_PATTERNS.any? { |pattern| texts.match?(pattern) }
 
       if matched
-        ScanResult.new(decision: :warn, reasons: [:age_related_phrase_stub])
+        ScanResult.new(decision: :warn, reasons: [ :age_related_phrase_stub ])
       else
         ScanResult.new(decision: :allow, reasons: [])
       end

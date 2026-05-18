@@ -11,6 +11,10 @@ class User < ApplicationRecord
   validates :mood, inclusion: { in: MOODS }, allow_blank: true
   validate :interest_tags_are_strings
 
+  def age_confirmed?
+    age_confirmed && age_confirmed_at.present?
+  end
+
   private
 
   def interest_tags_are_strings

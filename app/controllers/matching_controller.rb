@@ -9,6 +9,7 @@ class MatchingController < ApplicationController
 
   def create
     Matching::Enqueue.new(mood: current_user.mood, user_id: current_user.anon_id).call
+    Matching::TryPairJob.perform_later(current_user.mood)
     redirect_to matching_path, notice: t("matching.enqueued")
   end
 

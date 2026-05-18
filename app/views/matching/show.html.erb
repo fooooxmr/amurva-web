@@ -1,6 +1,9 @@
-<section class="page">
+<section class="page"
+         data-controller="matching"
+         data-matching-waiting-value="true">
   <h1><%= t("matching.title") %></h1>
-  <p><%= t("matching.hint", mood: t("moods.#{@mood}")) %></p>
+  <p class="prose-muted"><%= t("matching.hint", mood: t("moods.#{@mood}")) %></p>
+  <p class="prose-muted"><%= t("matching.waiting") %></p>
 
   <%= button_to t("matching.find"), matching_path, method: :post, class: "btn btn-primary" %>
 </section>

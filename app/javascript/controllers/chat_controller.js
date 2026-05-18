@@ -1,0 +1,52 @@
+import { Controller } from "@hotwired/stimulus"
+import { createConsumer } from "@rails/actioncable"
+
+export default class extends Controller {
+  static values = { conversationId: String, selfId: String }
+  static targets = ["list", "input", "form"]
+
+  connect() {
+    this.consumer = createConsumer()
+    this.subscription = this.consumer.subscriptions.create(
+      {
+        channel: "ConversationChannel",
+        conversation_id: this.conversationIdValue
+      },
+      {
+        received: (data) => this.appendMessage(data),
+        connected: () => this.element.classList.add("chat--live")
+      }
+    )
+  }
+
+  disconnect() {
+    this.subscription?.unsubscribe()
+    this.consumer?.disconnect()
+  }
+
+  submit(event) {
+    event.preventDefault()
+    const body = this.inputTarget.value.trim()
+    if (!body) return
+
+    this.subscription.perform("speak", { message: body })
+    this.inputTarget.value = ""
+  }
+
+  appendMessage(data) {
+    if (data.event !== "message") return
+
+    const li = document.createElement("li")
+    const mine = data.sender === this.selfIdValue
+    li.className = mine ? "chat-message chat-message--mine" : "chat-message"
+    li.innerHTML = `<span class="chat-message__body">${this.escape(data.body)}</span>`
+    this.listTarget.appendChild(li)
+    this.listTarget.scrollTop = this.listTarget.scrollHeight
+  }
+
+  escape(text) {
+    const div = document.createElement("div")
+    div.textContent = text
+    return div.innerHTML
+  }
+}

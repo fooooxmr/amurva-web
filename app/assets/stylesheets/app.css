@@ -282,3 +282,45 @@ body.app-body {
 .page-nav a:hover {
   text-decoration: underline;
 }
+
+.chat-messages {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chat-message {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.chat-message--mine {
+  align-self: flex-end;
+  background: rgba(124, 156, 255, 0.25);
+}
+
+.chat-message__body {
+  word-break: break-word;
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface);
+  color: var(--text);
+}
