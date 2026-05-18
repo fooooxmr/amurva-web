@@ -10,6 +10,7 @@ class MatchingController < ApplicationController
     end
 
     @mood = current_user.mood
+    @searching = flash[:notice].present?
   end
 
   def create

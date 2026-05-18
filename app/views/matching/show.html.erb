@@ -1,9 +1,27 @@
-<section class="page"
+<section class="matching-page"
          data-controller="matching"
-         data-matching-waiting-value="true">
-  <h1><%= t("matching.title") %></h1>
-  <p class="prose-muted"><%= t("matching.hint", mood: t("moods.#{@mood}")) %></p>
-  <p class="prose-muted"><%= t("matching.waiting") %></p>
+         data-matching-waiting-value="<%= @searching ? 'true' : 'false' %>">
+  <div class="card matching-card stack">
+    <div class="matching-card__mood">
+      <span class="matching-card__emoji" aria-hidden="true"><%= mood_emoji(@mood) %></span>
+      <div>
+        <p class="matching-card__label"><%= t("matching.your_mood") %></p>
+        <p class="matching-card__mood-name"><%= t("moods.#{@mood}") %></p>
+      </div>
+    </div>
 
-  <%= button_to t("matching.find"), matching_path, method: :post, class: "btn btn-primary" %>
+    <% if @searching %>
+      <div class="matching-searching" role="status" aria-live="polite">
+        <span class="matching-searching__dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <p class="matching-searching__text"><%= t("matching.searching") %></p>
+        <p class="micro-copy"><%= t("matching.searching_hint") %></p>
+      </div>
+    <% else %>
+      <p class="page-intro"><%= t("matching.intro") %></p>
+      <%= button_to t("matching.find"), matching_path, method: :post, class: "btn btn-primary btn-block btn-lg" %>
+      <p class="micro-copy"><%= t("matching.find_hint") %></p>
+    <% end %>
+  </div>
 </section>

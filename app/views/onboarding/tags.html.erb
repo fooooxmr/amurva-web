@@ -1,19 +1,19 @@
-<% tag_keys = I18n.t("onboarding.tags.options").keys.map(&:to_s) %>
+<%= onboarding_stepper(3) %>
 
-<div class="card stack">
+<section class="card stack">
   <h1 class="page-title"><%= t("onboarding.tags.title") %></h1>
   <p class="page-intro"><%= t("onboarding.tags.intro") %></p>
 
   <%= form_with url: complete_onboarding_path, method: :post, class: "stack" do %>
     <div class="tags-grid">
-      <% tag_keys.each do |key| %>
+      <% I18n.t("onboarding.tags.options").keys.map(&:to_s).each do |key| %>
         <label class="tag-option">
-          <%= check_box_tag "interest_tags[]", key, Array(current_user&.interest_tags).include?(key), id: "interest_tags_#{key}" %>
-          <span><%= t("onboarding.tags.options.#{key}") %></span>
+          <%= check_box_tag "interest_tags[]", key, Array(current_user&.interest_tags).include?(key), id: "interest_tags_#{key}", class: "tag-option__input" %>
+          <span class="tag-option__label"><%= t("onboarding.tags.options.#{key}") %></span>
         </label>
       <% end %>
     </div>
-    <p class="prose-muted"><%= t("onboarding.tags.skip_hint") %></p>
-    <%= submit_tag t("onboarding.tags.submit"), class: "btn btn-primary btn-block" %>
+    <p class="skip-hint"><%= t("onboarding.tags.skip_hint") %></p>
+    <%= submit_tag t("onboarding.tags.submit"), class: "btn btn-primary btn-block btn-lg" %>
   <% end %>
-</div>
+</section>

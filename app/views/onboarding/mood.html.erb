@@ -1,16 +1,22 @@
-<div class="card stack">
+<%= onboarding_stepper(2) %>
+
+<section class="card stack">
   <h1 class="page-title"><%= t("onboarding.mood.title") %></h1>
   <p class="page-intro"><%= t("onboarding.mood.intro") %></p>
 
   <%= form_with url: select_mood_onboarding_path, method: :post, class: "stack" do %>
     <div class="mood-grid" role="group" aria-label="<%= t('onboarding.mood.title') %>">
       <% User::MOODS.each do |mood| %>
-        <label class="mood-option">
-          <%= radio_button_tag :mood, mood, false, required: true %>
-          <span><%= t("onboarding.mood.moods.#{mood}") %></span>
+        <label class="mood-card">
+          <%= radio_button_tag :mood, mood, false, required: true, class: "mood-card__input" %>
+          <span class="mood-card__inner">
+            <span class="mood-card__emoji" aria-hidden="true"><%= mood_emoji(mood) %></span>
+            <span class="mood-card__title"><%= t("onboarding.mood.moods.#{mood}") %></span>
+            <span class="mood-card__hint"><%= mood_hint(mood) %></span>
+          </span>
         </label>
       <% end %>
     </div>
-    <%= submit_tag t("onboarding.mood.submit"), class: "btn btn-primary btn-block" %>
+    <%= submit_tag t("onboarding.mood.submit"), class: "btn btn-primary btn-block btn-lg" %>
   <% end %>
-</div>
+</section>
