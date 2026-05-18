@@ -45,9 +45,10 @@ RSpec.describe "Chat actions", type: :system, js: true do
     @conversation.reload
     expect(@conversation.ended_at).to be_present
 
-    peer_id = (@conversation.peer_a_anon_id == User.first.anon_id ? @conversation.peer_b_anon_id : @conversation.peer_a_anon_id)
+    real_user = User.where("anon_id NOT LIKE 'QA%'").first
+    peer_id = (@conversation.peer_a_anon_id == real_user.anon_id ? @conversation.peer_b_anon_id : @conversation.peer_a_anon_id)
     redis = Rails.application.config.redis
-    blocked_set = redis.smembers("block:user:#{User.first.anon_id}")
+    blocked_set = redis.smembers("block:user:#{real_user.anon_id}")
     expect(blocked_set).to include(peer_id)
   end
 end

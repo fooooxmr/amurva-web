@@ -9,6 +9,7 @@ module Qa
     private
 
     def ensure_qa_tools_enabled!
+      return head :not_found if Rails.env.production?
       return if Rails.application.config.x.qa_tools_enabled
 
       head :not_found

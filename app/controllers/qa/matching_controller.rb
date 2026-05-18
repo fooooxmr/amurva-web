@@ -18,14 +18,14 @@ module Qa
 
     def clear_cooldown
       redis = Rails.application.config.redis
-      keys = redis.keys("match:cooldown:*")
+      keys = redis.scan_each(match: "match:cooldown:*").to_a
       redis.del(*keys) if keys.any?
       redirect_back fallback_location: matching_path, notice: "[QA] Очищено cooldown-ключей: #{keys.size}."
     end
 
     def clear_queue
       redis = Rails.application.config.redis
-      keys = redis.keys("match:*").reject { |k| k.start_with?("match:cooldown:") }
+      keys = redis.scan_each(match: "match:*").reject { |k| k.start_with?("match:cooldown:") }
       redis.del(*keys) if keys.any?
       redirect_back fallback_location: matching_path, notice: "[QA] Очищено очередей matching: #{keys.size}."
     end

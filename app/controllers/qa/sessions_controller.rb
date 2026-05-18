@@ -6,7 +6,6 @@ module Qa
   class SessionsController < BaseController
     COOKIE = :qa_mode
     ADMIN_EMAIL = "admin@amurva.local"
-    ADMIN_PASSWORD = "changeme-dev-only"
 
     def enable
       cookies[COOKIE] = {
@@ -24,9 +23,10 @@ module Qa
     end
 
     def login_admin
+      password = Rails.application.config.x.qa_admin_password
       admin = AdminUser.find_or_create_by!(email: ADMIN_EMAIL) do |a|
-        a.password = ADMIN_PASSWORD
-        a.password_confirmation = ADMIN_PASSWORD
+        a.password = password
+        a.password_confirmation = password
       end
       sign_in(admin)
       redirect_to admin_root_path, notice: "[QA] Залогинены как #{admin.email}."
