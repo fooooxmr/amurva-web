@@ -1,9 +1,19 @@
-<section class="page">
+<section class="page chat"
+         data-controller="chat"
+         data-chat-conversation-id-value="<%= @conversation.id %>"
+         data-chat-self-id-value="<%= @self_anon_id %>">
   <h1><%= t("conversations.title") %></h1>
-  <p class="prose-muted"><%= t("conversations.placeholder") %></p>
-  <ul class="message-list">
+
+  <ul class="chat-messages" data-chat-target="list">
     <% @messages.each do |msg| %>
-      <li><strong><%= msg[:sender] %></strong>: <%= msg[:body] %></li>
+      <li class="chat-message <%= msg[:sender] == @self_anon_id ? 'chat-message--mine' : '' %>">
+        <span class="chat-message__body"><%= msg[:body] %></span>
+      </li>
     <% end %>
   </ul>
+
+  <%= form_with url: "#", html: { class: "chat-form", data: { chat_target: "form", action: "submit->chat#submit" } } do %>
+    <%= text_field_tag :message, nil, class: "chat-input", placeholder: t("conversations.placeholder_input"), data: { chat_target: "input" }, autocomplete: "off" %>
+    <%= submit_tag t("conversations.send"), class: "btn btn-primary" %>
+  <% end %>
 </section>

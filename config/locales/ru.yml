@@ -66,13 +66,15 @@ ru:
 
   conversations:
     title: "Чат"
-    placeholder: "Realtime-чат (ActionCable) — следующий шаг MVP."
+    placeholder_input: "Сообщение…"
+    send: "Отправить"
 
   matching:
     title: "Поиск собеседника"
     hint: "Настроение: %{mood}. Нажмите, чтобы встать в очередь."
+    waiting: "Ожидаем собеседника… Страница обновится автоматически при матче."
     find: "Найти собеседника"
-    enqueued: "Вы в очереди. Скоро подключим чат (MVP)."
+    enqueued: "Вы в очереди."
 
   pages:
     privacy:
