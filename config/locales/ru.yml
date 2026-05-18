@@ -196,4 +196,4 @@ ru:
     shared:
       amurva_notice: "Amurva — учебный pet-проект; данные и правила могут меняться без предупреждения."
       age_notice: "Сервис только для лиц 18+. Если вам нет 18 лет, пожалуйста, покиньте сайт."
-      cross_links_html: 'См. также: <a href="%{privacy}">конфиденциальность</a>, <a href="%{terms}">условия</a>, <a href="%{guidelines}">правила сообщества</a>, <a href="%{about}">о проекте</a>.'
+      cross_links_html: 'См. также: <a href="%{privacy}">Конфиденциальность</a>, <a href="%{terms}">Условия</a>, <a href="%{guidelines}">Правила сообщества</a>, <a href="%{about}">О проекте</a>.'
