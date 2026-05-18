@@ -126,6 +126,11 @@ ru:
       search_placeholder: "anon_id или nickname"
       search: "Найти"
       nickname: "Псевдоним"
+      anon_id: "Анонимный ID"
+      mood: "Настроение"
+      abuse_score: "Abuse-скор"
+      banned_until: "Бан до"
+      created: "Создан"
       moderate: "Модерация"
       recent_reports: "Репорты на пользователя"
       flash:
