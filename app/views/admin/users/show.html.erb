@@ -2,11 +2,24 @@
 
 <section class="page">
   <h1 class="page-title"><%= @user.nickname %></h1>
-  <dl class="admin-dl">
-    <dt>anon_id</dt><dd><code><%= @user.anon_id %></code></dd>
-    <dt>abuse_score</dt><dd><%= @user.abuse_score %></dd>
-    <dt>banned_until</dt><dd><%= @user.banned_until || "—" %></dd>
-    <dt>mood</dt><dd><%= @user.mood %></dd>
+  <dl class="admin-dl" data-testid="admin-user-metadata">
+    <dt><%= t("admin.users.nickname") %></dt><dd><%= @user.nickname %></dd>
+    <dt><%= t("admin.users.anon_id") %></dt><dd><code><%= @user.anon_id %></code></dd>
+    <dt><%= t("admin.users.mood") %></dt>
+    <dd><%= @user.mood.present? ? t("moods.#{@user.mood}", default: @user.mood) : "—" %></dd>
+    <dt><%= t("admin.users.abuse_score") %></dt><dd><%= @user.abuse_score %></dd>
+    <dt><%= t("admin.users.banned_until") %></dt>
+    <dd>
+      <% if @user.banned_until.present? %>
+        <time datetime="<%= @user.banned_until.iso8601 %>"><%= l(@user.banned_until, format: :short) %></time>
+      <% else %>
+        —
+      <% end %>
+    </dd>
+    <dt><%= t("admin.users.created") %></dt>
+    <dd>
+      <time datetime="<%= @user.created_at.iso8601 %>"><%= l(@user.created_at, format: :short) %></time>
+    </dd>
   </dl>
 
   <h2><%= t("admin.users.moderate") %></h2>
