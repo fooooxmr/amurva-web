@@ -9,6 +9,11 @@ class MatchingController < ApplicationController
       return
     end
 
+    if current_user.banned?
+      redirect_to root_path, alert: t("matching.errors.banned")
+      return
+    end
+
     @mood = current_user.mood
   end
 
