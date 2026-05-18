@@ -33,6 +33,18 @@ body.app-body {
 .app-main {
   max-width: var(--max-width);
   padding: 1.25rem 1rem 5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Top-align inner content for narrow/tall viewports so cards don't drift
+   far from the stepper on small screens. */
+@media (max-width: 480px) {
+  .app-main {
+    justify-content: flex-start;
+    padding-top: 0.5rem;
+  }
 }
 
 .page-title {
@@ -280,11 +292,13 @@ body.app-body {
   opacity: 0.45;
 }
 
-/* Choice card (age) */
+/* Choice card (age) — card-as-button pattern with hidden native checkbox.
+   Visual checkmark sits in the top-right corner so title/hint can flow as
+   a single readable column without flex-misalignment artefacts. */
 .choice-card {
-  display: flex;
-  gap: 0.85rem;
-  padding: 1rem 1.1rem;
+  position: relative;
+  display: block;
+  padding: 1rem 3rem 1rem 1.1rem;
   border-radius: var(--radius);
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.03);
@@ -292,9 +306,32 @@ body.app-body {
   transition: border-color 0.15s, background 0.15s;
 }
 
+.choice-card::after {
+  content: "";
+  position: absolute;
+  top: 1.05rem;
+  right: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.choice-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+}
+
 .choice-card:has(.choice-card__input:checked) {
   border-color: rgba(232, 165, 116, 0.55);
   background: rgba(232, 165, 116, 0.08);
+}
+
+.choice-card:has(.choice-card__input:checked)::after {
+  background: var(--accent) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='%231a1208' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-6.5'/></svg>") center / 70% no-repeat;
+  border-color: var(--accent);
 }
 
 .choice-card:has(.choice-card__input:focus-visible) {
@@ -303,9 +340,15 @@ body.app-body {
 }
 
 .choice-card__input {
-  margin-top: 0.2rem;
-  flex-shrink: 0;
-  accent-color: var(--accent);
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+.choice-card__body {
+  display: block;
 }
 
 .choice-card__title {
@@ -326,6 +369,13 @@ body.app-body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.65rem;
+}
+
+/* The 5th tile sits alone in the last row — center it for visual balance. */
+.mood-grid > .mood-card:nth-child(5):last-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 0.325rem);
 }
 
 .mood-card {
@@ -361,6 +411,21 @@ body.app-body {
 .mood-card__input:checked + .mood-card__inner {
   border-color: var(--accent);
   background: rgba(232, 165, 116, 0.12);
+}
+
+.mood-card:hover .mood-card__inner {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mood-card__input:checked + .mood-card__inner,
+.mood-card:active .mood-card__inner {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mood-card__input:checked + .mood-card__inner,
+  .mood-card:active .mood-card__inner { transform: none; }
 }
 
 .mood-card__emoji {
@@ -408,6 +473,10 @@ body.app-body {
 .tag-option__input:checked + .tag-option__label {
   border-color: var(--accent-cool);
   background: rgba(110, 181, 217, 0.15);
+}
+
+.tag-option__label:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* Matching */
@@ -508,6 +577,80 @@ body.app-body {
   line-height: 1.45;
 }
 
+.chat-pii-banner {
+  margin: 0 0 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius);
+  background: rgba(240, 113, 120, 0.12);
+  border: 1px solid rgba(240, 113, 120, 0.45);
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chat-pii-banner[hidden],
+.chat-moderation-banner[hidden] {
+  display: none;
+}
+
+.chat-pii-banner__title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.chat-pii-banner__hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.chat-pii-banner__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chat-pii-banner__actions .btn {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.chat-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(5rem + var(--safe-bottom));
+  transform: translateX(-50%);
+  max-width: calc(var(--max-width) - 2rem);
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius);
+  background: rgba(240, 113, 120, 0.18);
+  border: 1px solid rgba(240, 113, 120, 0.45);
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: center;
+  z-index: 30;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  animation: chat-toast-in 0.18s ease-out;
+  cursor: pointer;
+}
+
+.chat-toast:hover {
+  background: rgba(240, 113, 120, 0.24);
+}
+
+@keyframes chat-toast-in {
+  from { opacity: 0; transform: translate(-50%, 0.5rem); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-toast { animation: none; }
+}
+
 .chat-header {
   padding: 0.5rem 0 0.85rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -520,6 +663,7 @@ body.app-body {
 }
 
 .chat-header__avatar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -528,6 +672,29 @@ body.app-body {
   border-radius: 50%;
   background: var(--surface-raised);
   font-size: 1.25rem;
+}
+
+/* Live indicator: only shown when the chat WS subscription is open. */
+.chat--live .chat-header__avatar::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--safe);
+  box-shadow: 0 0 0 2px var(--bg);
+  animation: chat-live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes chat-live-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 0 rgba(94, 207, 154, 0.45); }
+  50% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px rgba(94, 207, 154, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat--live .chat-header__avatar::after { animation: none; }
 }
 
 .chat-header__title {
@@ -630,6 +797,16 @@ body.app-body {
   background: var(--surface-raised);
   border: 1px solid rgba(255, 255, 255, 0.06);
   align-self: flex-start;
+  animation: chat-message-in 0.18s ease-out;
+}
+
+@keyframes chat-message-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-message { animation: none; }
 }
 
 .chat-message--theirs {
@@ -691,6 +868,11 @@ body.app-body {
   background: rgba(232, 165, 116, 0.1);
   border-color: rgba(232, 165, 116, 0.25);
   color: var(--text);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icebreaker-chip:hover { transform: none; }
 }
 
 .icebreaker-chip:focus-visible {
@@ -712,12 +894,19 @@ body.app-body {
 }
 
 .chat-composer .chat-form {
+  display: flex;
+  align-items: stretch;
   gap: 0.65rem;
+  width: 100%;
 }
 
 .chat-composer .chat-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
   border-color: rgba(255, 255, 255, 0.1);
   background: var(--surface-raised);
+  padding: 0.7rem 0.95rem;
 }
 
 .chat-composer .chat-input:focus {

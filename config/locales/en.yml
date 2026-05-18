@@ -95,6 +95,19 @@ en:
     confirm:
       end: "End this chat?"
       block: "Block this person and leave?"
+    pii_banner:
+      title: "Looks like personal data"
+      hint: "Phone, link or @handle — sharing these raises risk. Send anyway?"
+      send_anyway: "Send anyway"
+      edit: "Edit"
+    send_errors:
+      blocked: "Message blocked by safety rules."
+      banned: "Access restricted."
+      blank: "Type a message."
+      too_long: "Message is too long."
+      conversation_ended: "Chat already ended."
+      forbidden: "Cannot send a message to this chat."
+      generic: "Could not send the message."
 
   matching:
     cta_resume: "Find someone"

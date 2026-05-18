@@ -12,6 +12,7 @@ class MatchingController < ApplicationController
 
     @mood = current_user.mood
     @searching = flash[:matching_enqueued].present?
+    @page_title = t("matching.title")
   end
 
   def create

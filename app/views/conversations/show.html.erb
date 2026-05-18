@@ -5,8 +5,30 @@
          data-chat-conversation-id-value="<%= @conversation.id %>"
          data-chat-self-id-value="<%= @self_anon_id %>"
          data-chat-ended-value="<%= @ended %>"
-         data-chat-pii-warning-value="<%= t('conversations.pii_confirm') %>">
+         data-chat-pii-title-value="<%= t('conversations.pii_banner.title') %>"
+         data-chat-pii-hint-value="<%= t('conversations.pii_banner.hint') %>"
+         data-chat-pii-send-anyway-value="<%= t('conversations.pii_banner.send_anyway') %>"
+         data-chat-pii-edit-value="<%= t('conversations.pii_banner.edit') %>"
+         data-chat-send-errors-value="<%= {
+           blocked: t('conversations.send_errors.blocked'),
+           banned: t('conversations.send_errors.banned'),
+           blank: t('conversations.send_errors.blank'),
+           too_long: t('conversations.send_errors.too_long'),
+           conversation_ended: t('conversations.send_errors.conversation_ended'),
+           forbidden: t('conversations.send_errors.forbidden'),
+           generic: t('conversations.send_errors.generic')
+         }.to_json %>">
   <div class="chat-moderation-banner" data-chat-target="moderationBanner" hidden role="alert"></div>
+  <% unless @ended %>
+    <div class="chat-pii-banner" data-chat-target="piiBanner" hidden role="alert">
+      <p class="chat-pii-banner__title"><%= t("conversations.pii_banner.title") %></p>
+      <p class="chat-pii-banner__hint"><%= t("conversations.pii_banner.hint") %></p>
+      <div class="chat-pii-banner__actions">
+        <button type="button" class="btn btn-secondary" data-action="chat#cancelPii"><%= t("conversations.pii_banner.edit") %></button>
+        <button type="button" class="btn btn-primary" data-action="chat#confirmPii"><%= t("conversations.pii_banner.send_anyway") %></button>
+      </div>
+    </div>
+  <% end %>
   <header class="chat-header">
     <div class="chat-header__peer">
       <span class="chat-header__avatar" aria-hidden="true"><%= mood_emoji(@conversation.mood) %></span>
