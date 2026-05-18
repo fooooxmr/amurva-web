@@ -4,6 +4,11 @@ class MatchingController < ApplicationController
   before_action :require_onboarded!
 
   def show
+    if (paired = active_conversation_for_current_user)
+      redirect_to conversation_path(paired)
+      return
+    end
+
     @mood = current_user.mood
   end
 
@@ -24,5 +29,19 @@ class MatchingController < ApplicationController
     return if current_user&.age_confirmed? && current_user.mood.present?
 
     redirect_to age_onboarding_path, alert: t("onboarding.errors.complete_first")
+  end
+
+  # Resolves the «paired» race: if `Matching::TryPair` finished and
+  # broadcast `paired` to `matching:<anon_id>` BEFORE this peer subscribed
+  # via ActionCable, the user would otherwise stay on /matching forever.
+  # On every render we look for an open conversation that already names
+  # us as a peer and redirect there. See issue #9.
+  def active_conversation_for_current_user
+    return nil unless current_user
+
+    Conversation
+      .active_for(current_user.anon_id)
+      .order(created_at: :desc)
+      .first
   end
 end

@@ -10,6 +10,12 @@ class Conversation < ApplicationRecord
   has_many :reports, inverse_of: :conversation, dependent: :destroy
   has_many :flagged_messages, inverse_of: :conversation, dependent: :destroy
 
+  scope :active, -> { where(ended_at: nil) }
+  scope :for_peer, ->(anon_id) {
+    where("peer_a_anon_id = :id OR peer_b_anon_id = :id", id: anon_id)
+  }
+  scope :active_for, ->(anon_id) { active.for_peer(anon_id) }
+
   before_validation :assign_id, on: :create
 
   validates :id, presence: true, uniqueness: true, format: { with: User::ULID_FORMAT }, on: :create
