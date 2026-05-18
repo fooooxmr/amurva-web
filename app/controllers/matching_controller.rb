@@ -1,0 +1,22 @@
+# frozen_string_literal: true
+
+class MatchingController < ApplicationController
+  before_action :require_onboarded!
+
+  def show
+    @mood = current_user.mood
+  end
+
+  def create
+    Matching::Enqueue.new(mood: current_user.mood, user_id: current_user.anon_id).call
+    redirect_to matching_path, notice: t("matching.enqueued")
+  end
+
+  private
+
+  def require_onboarded!
+    return if current_user&.age_confirmed? && current_user.mood.present?
+
+    redirect_to age_onboarding_path, alert: t("onboarding.errors.complete_first")
+  end
+end

@@ -1,0 +1,113 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.1].define(version: 2026_05_18_193000) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
+  create_table "admin_users", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.datetime "remember_created_at"
+    t.datetime "reset_password_sent_at"
+    t.string "reset_password_token"
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_admin_users_on_email", unique: true
+    t.index ["reset_password_token"], name: "index_admin_users_on_reset_password_token", unique: true
+  end
+
+  create_table "conversations", id: :string, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "end_reason"
+    t.datetime "ended_at"
+    t.boolean "flagged", default: false, null: false
+    t.string "mood", null: false
+    t.string "peer_a_anon_id", null: false
+    t.string "peer_b_anon_id", null: false
+    t.string "reveal_state", default: "anon", null: false
+    t.datetime "started_at"
+    t.datetime "updated_at", null: false
+    t.index ["peer_a_anon_id"], name: "index_conversations_on_peer_a_anon_id"
+    t.index ["peer_b_anon_id"], name: "index_conversations_on_peer_b_anon_id"
+  end
+
+  create_table "favorites", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "peer_anon_id", null: false
+    t.integer "slot", null: false
+    t.datetime "updated_at", null: false
+    t.string "user_anon_id", null: false
+    t.index ["peer_anon_id"], name: "index_favorites_on_peer_anon_id"
+    t.index ["user_anon_id", "slot"], name: "index_favorites_on_user_anon_id_and_slot", unique: true
+  end
+
+  create_table "flagged_messages", force: :cascade do |t|
+    t.text "body_ciphertext", null: false
+    t.string "conversation_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "flagged_at"
+    t.string "reason"
+    t.string "sender_anon_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_flagged_messages_on_conversation_id"
+    t.index ["sender_anon_id"], name: "index_flagged_messages_on_sender_anon_id"
+  end
+
+  create_table "moderation_actions", force: :cascade do |t|
+    t.string "action", null: false
+    t.string "actor_type", null: false
+    t.datetime "created_at", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.text "reason"
+    t.string "target_anon_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["target_anon_id"], name: "index_moderation_actions_on_target_anon_id"
+  end
+
+  create_table "reports", force: :cascade do |t|
+    t.string "action_taken"
+    t.string "conversation_id", null: false
+    t.datetime "created_at", null: false
+    t.string "reason", null: false
+    t.string "reporter_anon_id", null: false
+    t.datetime "reviewed_at"
+    t.string "status", default: "pending", null: false
+    t.string "target_anon_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_reports_on_conversation_id"
+    t.index ["reporter_anon_id"], name: "index_reports_on_reporter_anon_id"
+    t.index ["status"], name: "index_reports_on_status"
+    t.index ["target_anon_id"], name: "index_reports_on_target_anon_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.integer "abuse_score", default: 0, null: false
+    t.boolean "age_confirmed", default: false, null: false
+    t.datetime "age_confirmed_at"
+    t.string "anon_id", null: false
+    t.datetime "banned_until"
+    t.datetime "created_at", null: false
+    t.string "fingerprint_hash"
+    t.jsonb "interest_tags", default: [], null: false
+    t.string "locale", default: "ru", null: false
+    t.string "mood"
+    t.string "nickname", null: false
+    t.integer "nickname_seed", null: false
+    t.integer "reputation_score", default: 50, null: false
+    t.datetime "updated_at", null: false
+    t.index ["anon_id"], name: "index_users_on_anon_id", unique: true
+  end
+
+  add_foreign_key "flagged_messages", "conversations"
+  add_foreign_key "reports", "conversations"
+end

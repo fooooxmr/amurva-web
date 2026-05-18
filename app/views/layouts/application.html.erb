@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title><%= browser_title %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="<%= t('app.name') %>">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <body class="app-body">
+    <div class="app-shell">
+      <% if notice.present? %>
+        <div class="flash flash-notice" role="status"><%= notice %></div>
+      <% end %>
+      <% if alert.present? %>
+        <div class="flash flash-alert" role="alert"><%= alert %></div>
+      <% end %>
+
+      <main class="app-main">
+        <%= yield %>
+      </main>
+
+      <footer class="app-footer">
+        <nav class="app-footer-inner" aria-label="<%= t('layouts.footer.privacy') %>">
+          <%= link_to t("layouts.footer.privacy"), privacy_path %>
+          <%= link_to t("layouts.footer.terms"), terms_path %>
+          <%= link_to t("layouts.footer.guidelines"), community_guidelines_path %>
+          <%= link_to t("layouts.footer.about"), about_path %>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

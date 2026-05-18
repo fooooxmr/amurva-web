@@ -1,0 +1,16 @@
+<section class="stack">
+  <h1 class="page-title"><%= t("onboarding.age.title") %></h1>
+  <p class="page-intro"><%= t("onboarding.age.intro") %></p>
+
+  <%= form_with url: confirm_age_onboarding_path, method: :post, class: "stack" do %>
+    <div class="field">
+      <div class="checkbox-row">
+        <%= check_box_tag :age_confirmed, "1", false, required: true %>
+        <%= label_tag :age_confirmed, t("onboarding.age.checkbox_label") %>
+      </div>
+    </div>
+    <%= submit_tag t("onboarding.age.submit"), class: "btn btn-primary btn-block" %>
+  <% end %>
+
+  <%= link_to t("home.title"), root_path, class: "btn btn-secondary btn-block" %>
+</div>

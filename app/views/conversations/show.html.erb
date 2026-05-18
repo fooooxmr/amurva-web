@@ -1,0 +1,9 @@
+<section class="page">
+  <h1><%= t("conversations.title") %></h1>
+  <p class="prose-muted"><%= t("conversations.placeholder") %></p>
+  <ul class="message-list">
+    <% @messages.each do |msg| %>
+      <li><strong><%= msg[:sender] %></strong>: <%= msg[:body] %></li>
+    <% end %>
+  </ul>
+</section>

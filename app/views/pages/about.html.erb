@@ -1,0 +1,13 @@
+<article class="card prose-muted stack">
+  <h1 class="page-title"><%= t(".title") %></h1>
+  <p><%= t("pages.shared.amurva_notice") %></p>
+  <p><%= t("pages.shared.age_notice") %></p>
+  <p>Amurva — небольшой pet-проект для экспериментов с анонимным общением и настроением. Цели и функции могут меняться; следите за обновлениями на этой странице.</p>
+  <nav class="page-nav">
+    <%= t("pages.shared.cross_links_html",
+          privacy: privacy_path,
+          terms: terms_path,
+          guidelines: community_guidelines_path,
+          about: about_path).html_safe %>
+  </nav>
+</article>

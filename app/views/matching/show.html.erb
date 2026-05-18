@@ -1,0 +1,6 @@
+<section class="page">
+  <h1><%= t("matching.title") %></h1>
+  <p><%= t("matching.hint", mood: t("moods.#{@mood}")) %></p>
+
+  <%= button_to t("matching.find"), matching_path, method: :post, class: "btn btn-primary" %>
+</section>
