@@ -1,12 +1,21 @@
-<section class="stack">
-  <h1 class="hero-title"><%= t(".headline") %></h1>
-  <p class="hero-lead"><%= t(".lead") %></p>
-  <div class="card stack">
+<section class="landing">
+  <div class="landing__hero">
+    <h1 class="hero-title"><%= t(".headline") %></h1>
+    <p class="hero-lead"><%= t(".lead") %></p>
+    <%= render "shared/trust_strip" %>
+  </div>
+
+  <div class="card card--cta stack">
     <% if current_user&.age_confirmed? && current_user.mood.present? %>
-      <%= link_to t("matching.title"), matching_path, class: "btn btn-primary btn-block" %>
+      <%= link_to matching_path, class: "btn btn-primary btn-block btn-lg" do %>
+        <%= t("matching.cta_resume") %>
+      <% end %>
+      <p class="micro-copy"><%= t("matching.resume_hint", mood: t("moods.#{current_user.mood}")) %></p>
     <% else %>
-      <%= link_to t(".cta"), age_onboarding_path, class: "btn btn-primary btn-block" %>
+      <%= link_to age_onboarding_path, class: "btn btn-primary btn-block btn-lg" do %>
+        <%= t(".cta") %>
+      <% end %>
+      <p class="micro-copy"><%= t(".cta_hint") %></p>
     <% end %>
-    <p class="prose-muted" style="margin: 0; font-size: 0.875rem;"><%= t("pages.shared.age_notice") %></p>
   </div>
 </section>

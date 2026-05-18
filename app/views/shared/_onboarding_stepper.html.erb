@@ -1,0 +1,12 @@
+<nav class="stepper" aria-label="<%= t("onboarding.stepper_aria") %>">
+  <% (1..total_steps).each do |step| %>
+    <% state = step < current_step ? "done" : (step == current_step ? "current" : "upcoming") %>
+    <span class="stepper__step stepper__step--<%= state %>">
+      <span class="stepper__dot" aria-hidden="true"></span>
+      <span class="stepper__label"><%= t("onboarding.steps.#{step}") %></span>
+    </span>
+    <% if step < total_steps %>
+      <span class="stepper__line stepper__line--<%= step < current_step ? 'done' : 'pending' %>" aria-hidden="true"></span>
+    <% end %>
+  <% end %>
+</nav>

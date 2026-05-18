@@ -3,7 +3,7 @@ import { createConsumer } from "@rails/actioncable"
 
 export default class extends Controller {
   static values = { conversationId: String, selfId: String, ended: Boolean }
-  static targets = ["list", "input", "form"]
+  static targets = ["list", "input", "form", "scroll"]
 
   connect() {
     if (this.endedValue) return
@@ -18,6 +18,7 @@ export default class extends Controller {
         connected: () => this.element.classList.add("chat--live")
       }
     )
+    this.scrollToBottom()
   }
 
   disconnect() {
@@ -30,8 +31,18 @@ export default class extends Controller {
     const body = this.inputTarget.value.trim()
     if (!body) return
 
+    this.clearEmptyState()
     this.subscription.perform("speak", { message: body })
     this.inputTarget.value = ""
+  }
+
+  useIcebreaker(event) {
+    if (this.endedValue) return
+    const prompt = event.params.prompt
+    if (!prompt) return
+
+    this.inputTarget.value = prompt
+    this.inputTarget.focus()
   }
 
   appendMessage(data) {
@@ -41,12 +52,23 @@ export default class extends Controller {
     }
     if (data.event !== "message") return
 
+    this.clearEmptyState()
+
     const li = document.createElement("li")
     const mine = data.sender === this.selfIdValue
-    li.className = mine ? "chat-message chat-message--mine" : "chat-message"
+    li.className = mine ? "chat-message chat-message--mine" : "chat-message chat-message--theirs"
     li.innerHTML = `<span class="chat-message__body">${this.escape(data.body)}</span>`
     this.listTarget.appendChild(li)
-    this.listTarget.scrollTop = this.listTarget.scrollHeight
+    this.scrollToBottom()
+  }
+
+  clearEmptyState() {
+    this.element.querySelector(".chat-empty")?.remove()
+  }
+
+  scrollToBottom() {
+    const el = this.hasScrollTarget ? this.scrollTarget : this.listTarget
+    el.scrollTop = el.scrollHeight
   }
 
   escape(text) {

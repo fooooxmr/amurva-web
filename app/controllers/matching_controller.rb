@@ -11,12 +11,13 @@ class MatchingController < ApplicationController
     end
 
     @mood = current_user.mood
+    @searching = flash[:matching_enqueued].present?
   end
 
   def create
     Matching::Enqueue.new(mood: current_user.mood, user_id: current_user.anon_id).call
     Matching::TryPairJob.perform_later(current_user.mood)
-    redirect_to matching_path, notice: t("matching.enqueued")
+    redirect_to matching_path, flash: { matching_enqueued: true }
   end
 
   private

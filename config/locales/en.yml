@@ -1,31 +1,108 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
 en:
-  hello: "Hello world"
+  app:
+    name: "Amurva"
+
+  layouts:
+    footer:
+      privacy: "Privacy"
+      terms: "Terms"
+      guidelines: "Community guidelines"
+      about: "About"
+
+  home:
+    title: "Home"
+    trust_aria: "Why Amurva is safer than random roulette"
+    trust:
+      age: "18+ only"
+      no_photo: "No photos"
+      moderation: "Live moderation"
+    index:
+      headline: "Talk without a face. No photos. No swipes."
+      lead: "A short chat with a stranger in the same mood — no profile, no looks."
+      cta: "Start a conversation"
+      cta_hint: "About a minute: age → mood → match"
+
+  onboarding:
+    stepper_aria: "Onboarding steps"
+    steps:
+      1: "Age"
+      2: "Mood"
+      3: "Interests"
+    age:
+      title: "Age confirmation"
+      intro: "Amurva is for adults only. We don't store photos or ask for a phone number."
+      checkbox_label: "I am 18 or older"
+      checkbox_hint: "I accept the community rules and understand conversations are moderated."
+      submit: "Continue"
+    mood:
+      title: "What's your mood?"
+      intro: "We'll match someone with a similar vibe — not random roulette."
+      moods:
+        talk: "Talk"
+        argue: "Debate"
+        quiet: "Quiet"
+        sad: "Down"
+        flirt: "Flirt"
+      hints:
+        talk: "Open chat, no agenda"
+        argue: "Sharp but respectful"
+        quiet: "Calm, unhurried"
+        sad: "Support and warmth"
+        flirt: "Light flirt, no pressure"
+      submit: "Continue"
+    tags:
+      title: "Interests"
+      intro: "Optional: pick tags to find common ground faster."
+      skip_hint: "You can skip and submit without selecting."
+      submit: "Finish"
+      options:
+        music: "Music"
+        books: "Books"
+        games: "Games"
+        travel: "Travel"
+        art: "Art"
+        tech: "Tech"
+        sport: "Sport"
+        cinema: "Cinema"
+    errors:
+      complete_first: "Complete onboarding first."
+
+  moods:
+    talk: "Talk"
+    argue: "Debate"
+    quiet: "Quiet"
+    sad: "Down"
+    flirt: "Flirt"
+
+  conversations:
+    peer_label: "Partner"
+    safety_menu: "Safety & exit"
+    report_reason_label: "Report reason"
+    empty_title: "Start simple"
+    empty_hint: "Ask about their day, music, or mood — no \"M? F?\"."
+    icebreakers_aria: "Conversation starters"
+    icebreakers:
+      - "How was your day?"
+      - "What are you listening to / watching?"
+      - "What have you wanted to talk about?"
+    placeholder_input: "Message…"
+    send: "Send"
+    end: "End chat"
+    report: "Report"
+    block: "Block"
+    ended_notice: "Chat ended."
+    find_new: "Find someone new"
+    confirm:
+      end: "End this chat?"
+      block: "Block this person and leave?"
+
+  matching:
+    cta_resume: "Find someone"
+    resume_hint: "Mood: %{mood}"
+    your_mood: "Your mood"
+    intro: "We'll match someone in the same mood. No photos, no profile."
+    find: "Find someone"
+    find_hint: "Usually seconds to a couple of minutes"
+    searching: "Looking for a match…"
+    searching_hint: "Keep this tab open — you'll enter chat automatically"
+    enqueued: "You're in the queue."
