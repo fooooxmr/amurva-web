@@ -57,6 +57,9 @@ export default class extends Controller {
 
   received(data) {
     if (data.event === "ended") {
+      if (data.actor_anon_id && data.actor_anon_id === this.selfIdValue) {
+        return
+      }
       window.location.reload()
       return
     }

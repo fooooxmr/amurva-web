@@ -407,3 +407,59 @@ body.app-body {
 .flash-alert {
   color: var(--danger);
 }
+
+.qa-tools {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: 1px dashed #f0ad4e;
+  border-radius: 4px;
+  background: rgba(240, 173, 78, 0.08);
+}
+
+.qa-tools__note {
+  margin: 0 0 0.5rem;
+  color: #f0ad4e;
+  font-size: 0.85rem;
+}
+
+.btn-qa {
+  background: #f0ad4e;
+  color: #1b1b1b;
+  border: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qa-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed rgba(240, 173, 78, 0.4);
+  font-size: 0.8rem;
+}
+
+.qa-toolbar__badge {
+  color: #f0ad4e;
+  font-weight: 700;
+}
+
+.qa-toolbar__anon {
+  background: rgba(240, 173, 78, 0.12);
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  font-size: 0.78rem;
+}
+
+.qa-toolbar__btn {
+  background: transparent;
+  color: #f0ad4e;
+  border: 1px solid #f0ad4e;
+  padding: 0.2rem 0.6rem;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}

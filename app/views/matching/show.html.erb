@@ -24,4 +24,15 @@
       <p class="micro-copy"><%= t("matching.find_hint") %></p>
     <% end %>
   </div>
+
+  <% if qa_mode? %>
+    <div class="qa-tools" role="region" aria-label="QA test kit">
+      <p class="qa-tools__note">[QA] Test kit активирован.</p>
+      <%= button_to "[QA] Подсоединить фейкового собеседника",
+                    qa_matching_fake_peer_path,
+                    method: :post,
+                    class: "btn btn-qa",
+                    data: { turbo: false } %>
+    </div>
+  <% end %>
 </section>

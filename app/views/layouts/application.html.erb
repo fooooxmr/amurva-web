@@ -48,6 +48,33 @@
           <%= link_to t("layouts.footer.guidelines"), community_guidelines_path %>
           <%= link_to t("layouts.footer.about"), about_path %>
         </nav>
+
+        <% if qa_tools_enabled? %>
+          <div class="qa-toolbar" data-testid="qa-toolbar">
+            <% if qa_mode? %>
+              <span class="qa-toolbar__badge">[QA]</span>
+              <% if current_user %>
+                <code class="qa-toolbar__anon" data-testid="qa-anon-id"
+                      title="anon_id"><%= current_user.anon_id %></code>
+                <code class="qa-toolbar__anon" data-testid="qa-banned"
+                      title="banned_until"><%= current_user.banned_until&.iso8601 || "—" %></code>
+              <% end %>
+              <%= button_to "Выключить QA", qa_session_disable_path, method: :post, class: "qa-toolbar__btn" %>
+              <%= button_to "Clear cooldown", qa_matching_clear_cooldown_path, method: :post, class: "qa-toolbar__btn" %>
+              <%= button_to "Clear queue", qa_matching_clear_queue_path, method: :post, class: "qa-toolbar__btn" %>
+              <% if current_user %>
+                <% if current_user.banned? %>
+                  <%= button_to "Unban self", qa_users_unban_self_path, method: :post, class: "qa-toolbar__btn" %>
+                <% else %>
+                  <%= button_to "Ban self (60s)", qa_users_ban_self_path, method: :post, class: "qa-toolbar__btn" %>
+                <% end %>
+              <% end %>
+              <%= button_to "Login as admin", qa_session_login_admin_path, method: :post, class: "qa-toolbar__btn" %>
+            <% else %>
+              <%= button_to "Включить QA mode", qa_session_enable_path, method: :post, class: "qa-toolbar__btn" %>
+            <% end %>
+          </div>
+        <% end %>
       </footer>
     </div>
   </body>
