@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <title><%= browser_title %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="<%= t('app.name') %>">
     <meta name="mobile-web-app-capable" content="yes">
@@ -12,9 +12,6 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -23,12 +20,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
     <meta name="theme-color" content="#080c12">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "app", "amurva-ui", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body class="app-body">
+  <body class="app-body <%= content_for?(:body_class) ? yield(:body_class) : '' %>">
     <div class="app-shell">
       <%= render "shared/header" %>
       <% if notice.present? %>
@@ -36,6 +32,9 @@
       <% end %>
       <% if alert.present? %>
         <div class="flash flash-alert" role="alert"><%= alert %></div>
+      <% end %>
+      <% if flash[:matching_enqueued] %>
+        <div class="flash flash-status" role="status"><%= t("matching.enqueued") %></div>
       <% end %>
 
       <main class="app-main">

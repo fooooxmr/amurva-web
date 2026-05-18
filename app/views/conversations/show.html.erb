@@ -1,3 +1,5 @@
+<% content_for :body_class, "page-chat" %>
+
 <section class="chat-page <%= 'chat-page--ended' if @ended %>"
          data-controller="chat"
          data-chat-conversation-id-value="<%= @conversation.id %>"
@@ -15,7 +17,10 @@
 
   <% unless @ended %>
     <details class="chat-safety">
-      <summary class="chat-safety__summary"><%= t("conversations.safety_menu") %></summary>
+      <summary class="chat-safety__summary">
+        <span class="chat-safety__chevron" aria-hidden="true"></span>
+        <%= t("conversations.safety_menu") %>
+      </summary>
       <div class="chat-safety__panel stack">
         <%= button_to t("conversations.end"), end_conversation_path(@conversation), method: :post, class: "btn btn-secondary btn-block btn-sm", form: { data: { turbo_confirm: t("conversations.confirm.end") } } %>
         <%= form_with url: report_conversation_path(@conversation), method: :post, class: "chat-safety__report stack" do %>
@@ -27,22 +32,13 @@
       </div>
     </details>
   <% else %>
-    <p class="chat-ended-banner" role="status"><%= t("conversations.ended_notice") %></p>
+    <div class="chat-ended-banner" role="status">
+      <p class="chat-ended-banner__text"><%= t("conversations.ended_notice") %></p>
+      <%= link_to t("conversations.find_new"), matching_path, class: "btn btn-primary btn-block" %>
+    </div>
   <% end %>
 
-  <div class="chat-body">
-    <% if @messages.empty? && !@ended %>
-      <div class="chat-empty">
-        <p class="chat-empty__title"><%= t("conversations.empty_title") %></p>
-        <p class="chat-empty__hint"><%= t("conversations.empty_hint") %></p>
-        <ul class="icebreakers" aria-label="<%= t('conversations.icebreakers_aria') %>">
-          <% t("conversations.icebreakers").each do |prompt| %>
-            <li><span class="icebreaker-chip"><%= prompt %></span></li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
-
+  <div class="chat-body" data-chat-target="scroll">
     <ul class="chat-messages" data-chat-target="list" aria-live="polite">
       <% @messages.each do |msg| %>
         <li class="chat-message <%= msg[:sender] == @self_anon_id ? 'chat-message--mine' : 'chat-message--theirs' %>">
@@ -50,13 +46,32 @@
         </li>
       <% end %>
     </ul>
+
+    <% if @messages.empty? && !@ended %>
+      <div class="chat-empty">
+        <p class="chat-empty__title"><%= t("conversations.empty_title") %></p>
+        <p class="chat-empty__hint"><%= t("conversations.empty_hint") %></p>
+        <ul class="icebreakers" aria-label="<%= t('conversations.icebreakers_aria') %>">
+          <% t("conversations.icebreakers").each do |prompt| %>
+            <li>
+              <button type="button"
+                      class="icebreaker-chip"
+                      data-action="click->chat#useIcebreaker"
+                      data-chat-prompt-param="<%= prompt %>">
+                <%= prompt %>
+              </button>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
   </div>
 
   <% unless @ended %>
     <footer class="chat-composer">
       <%= form_with url: "#", html: { class: "chat-form", data: { chat_target: "form", action: "submit->chat#submit" } } do %>
         <%= text_field_tag :message, nil, class: "chat-input", placeholder: t("conversations.placeholder_input"), data: { chat_target: "input" }, autocomplete: "off", aria: { label: t("conversations.placeholder_input") } %>
-        <%= submit_tag t("conversations.send"), class: "btn btn-primary" %>
+        <%= submit_tag t("conversations.send"), class: "btn btn-primary btn-send" %>
       <% end %>
     </footer>
   <% end %>
