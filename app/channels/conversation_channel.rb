@@ -3,10 +3,12 @@
 class ConversationChannel < ApplicationCable::Channel
   def subscribed
     conversation = Conversation.find_by(id: params[:conversation_id])
-    reject unless conversation && participant?(conversation)
+    return reject unless conversation && participant?(conversation)
 
     @conversation_id = conversation.id
     stream_for conversation
+
+    replay_ended_if_already_closed(conversation)
   end
 
   def speak(data)
@@ -37,5 +39,24 @@ class ConversationChannel < ApplicationCable::Channel
 
   def participant?(conversation)
     [ conversation.peer_a_anon_id, conversation.peer_b_anon_id ].include?(current_user.anon_id)
+  end
+
+  # Resolves the `ended` race: if `Conversations::End` ran and broadcast
+  # `{event: "ended", ...}` BEFORE this peer's `ConversationChannel`
+  # subscription was established (e.g. the other peer ended/reported/blocked
+  # while this tab was navigating or its WS was throttled), the second peer
+  # would otherwise keep the active toolbar + input until a manual reload.
+  # We replay the broadcast once on subscribe so the existing JS handler
+  # in chat_controller.js can switch the UI to read-only mode. See issue #8.
+  def replay_ended_if_already_closed(conversation)
+    return if conversation.ended_at.blank?
+
+    transmit(
+      {
+        event: "ended",
+        conversation_id: conversation.id,
+        reason: conversation.end_reason
+      }
+    )
   end
 end

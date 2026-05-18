@@ -28,6 +28,44 @@ RSpec.describe ConversationChannel, type: :channel do
 
       expect(subscription).to be_rejected
     end
+
+    it "does not crash when the conversation_id does not exist" do
+      subscribe(conversation_id: "missing-conversation-id")
+
+      expect(subscription).to be_rejected
+    end
+
+    context "when the conversation is already ended" do
+      let(:ended_conversation) do
+        a_id, b_id = [ alice.anon_id, bob.anon_id ].minmax
+        create(
+          :conversation,
+          peer_a_anon_id: a_id,
+          peer_b_anon_id: b_id,
+          ended_at: 1.minute.ago,
+          end_reason: "reported"
+        )
+      end
+
+      it "replays the `ended` event on subscribe (resolves race when End broadcast before subscription)" do
+        subscribe(conversation_id: ended_conversation.id)
+
+        expect(subscription).to be_confirmed
+        expect(transmissions.last).to eq(
+          "event" => "ended",
+          "conversation_id" => ended_conversation.id,
+          "reason" => "reported"
+        )
+      end
+    end
+
+    context "when the conversation is still active" do
+      it "does not transmit a stale `ended` event" do
+        subscribe(conversation_id: conversation.id)
+
+        expect(transmissions).to be_empty
+      end
+    end
   end
 
   describe "#speak" do
