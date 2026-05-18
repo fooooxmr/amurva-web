@@ -11,6 +11,7 @@ class ConversationsController < ApplicationController
     @peer_anon_id = peer_anon_id
     @ended = @conversation.ended_at.present?
     @messages = Messages::Store.new(@conversation.id).recent
+    @page_title = t("conversations.title")
   end
 
   def end

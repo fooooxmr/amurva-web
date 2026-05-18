@@ -82,7 +82,7 @@ RSpec.describe Messages::Send do
       outcome = described_class.new(
         conversation_id: conversation.id,
         sender_anon_id: alice.anon_id,
-        body: "pet_threat_ban_trigger",
+        body: "pet_threat_block_trigger",
         redis: redis
       ).call
 

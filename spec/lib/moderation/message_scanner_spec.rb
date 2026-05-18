@@ -16,7 +16,7 @@ RSpec.describe Moderation::MessageScanner do
     end
 
     it "blocks threat triggers" do
-      result = described_class.scan("pet_threat_ban_trigger в чате")
+      result = described_class.scan("pet_threat_block_trigger в чате")
       expect(result).to be_block
     end
 

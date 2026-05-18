@@ -7,9 +7,20 @@ const PII_PATTERNS = [
   /https?:\/\//i
 ]
 
+const TOAST_TTL_MS = 4500
+
 export default class extends Controller {
-  static values = { conversationId: String, selfId: String, ended: Boolean, piiWarning: String }
-  static targets = ["list", "input", "form", "scroll", "moderationBanner"]
+  static values = {
+    conversationId: String,
+    selfId: String,
+    ended: Boolean,
+    sendErrors: Object,
+    piiTitle: String,
+    piiHint: String,
+    piiSendAnyway: String,
+    piiEdit: String
+  }
+  static targets = ["list", "input", "form", "scroll", "moderationBanner", "piiBanner"]
 
   connect() {
     if (this.endedValue) return
@@ -30,6 +41,7 @@ export default class extends Controller {
   disconnect() {
     this.subscription?.unsubscribe()
     this.consumer?.disconnect()
+    if (this.toastTimer) clearTimeout(this.toastTimer)
   }
 
   submit(event) {
@@ -37,13 +49,12 @@ export default class extends Controller {
     const body = this.inputTarget.value.trim()
     if (!body) return
 
-    if (this.containsPii(body) && !window.confirm(this.piiWarningValue)) {
+    if (this.containsPii(body)) {
+      this.showPiiBanner(body)
       return
     }
 
-    this.clearEmptyState()
-    this.subscription.perform("speak", { message: body })
-    this.inputTarget.value = ""
+    this.deliver(body)
   }
 
   useIcebreaker(event) {
@@ -53,6 +64,17 @@ export default class extends Controller {
 
     this.inputTarget.value = prompt
     this.inputTarget.focus()
+  }
+
+  confirmPii() {
+    const body = this.pendingPiiBody
+    this.hidePiiBanner()
+    if (body) this.deliver(body)
+  }
+
+  cancelPii() {
+    this.hidePiiBanner()
+    this.inputTarget?.focus()
   }
 
   received(data) {
@@ -78,6 +100,12 @@ export default class extends Controller {
     }
   }
 
+  deliver(body) {
+    this.clearEmptyState()
+    this.subscription.perform("speak", { message: body })
+    this.inputTarget.value = ""
+  }
+
   appendMessage(data) {
     this.clearEmptyState()
 
@@ -96,16 +124,47 @@ export default class extends Controller {
     this.moderationBannerTarget.hidden = false
   }
 
-  showSendError(code) {
-    const messages = {
-      blocked: "Сообщение заблокировано правилами безопасности.",
-      banned: "Доступ ограничен.",
-      blank: "Введите сообщение.",
-      too_long: "Сообщение слишком длинное.",
-      conversation_ended: "Разговор уже завершён.",
-      forbidden: "Нельзя отправить сообщение в этот чат."
+  showPiiBanner(body) {
+    this.pendingPiiBody = body
+    if (!this.hasPiiBannerTarget) {
+      if (window.confirm(this.piiHintValue)) this.deliver(body)
+      return
     }
-    window.alert(messages[code] || "Не удалось отправить сообщение.")
+    this.piiBannerTarget.hidden = false
+  }
+
+  hidePiiBanner() {
+    this.pendingPiiBody = null
+    if (this.hasPiiBannerTarget) this.piiBannerTarget.hidden = true
+  }
+
+  showSendError(code) {
+    const messages = this.sendErrorsValue || {}
+    const message = messages[code] || messages.generic || ""
+    if (!message) {
+      console.warn("[chat] no send-error i18n for", code, messages)
+      return
+    }
+    this.showToast(message)
+  }
+
+  showToast(message) {
+    if (this.toastEl) this.toastEl.remove()
+    const toast = document.createElement("div")
+    toast.className = "chat-toast"
+    toast.setAttribute("role", "status")
+    toast.setAttribute("tabindex", "0")
+    toast.textContent = message
+    const dismiss = () => {
+      toast.remove()
+      this.toastEl = null
+      if (this.toastTimer) clearTimeout(this.toastTimer)
+    }
+    toast.addEventListener("click", dismiss)
+    this.element.appendChild(toast)
+    this.toastEl = toast
+    if (this.toastTimer) clearTimeout(this.toastTimer)
+    this.toastTimer = setTimeout(dismiss, TOAST_TTL_MS)
   }
 
   containsPii(text) {
