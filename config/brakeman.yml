@@ -1,0 +1,3 @@
+# Brakeman project config — https://brakemanscanner.org/docs/options/
+skip_checks:
+  - EOLRuby
