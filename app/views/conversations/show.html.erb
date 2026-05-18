@@ -77,4 +77,27 @@
       <% end %>
     </footer>
   <% end %>
+
+  <% if qa_mode? %>
+    <aside class="qa-tools" role="region" aria-label="QA chat helpers" data-testid="qa-chat-tools">
+      <p class="qa-tools__note">[QA] Действия от имени собеседника (через ActionCable).</p>
+      <%= button_to "[QA] Peer пишет случайное",
+                    fake_peer_message_qa_conversation_path(@conversation),
+                    method: :post,
+                    params: { kind: "random" },
+                    class: "btn btn-qa",
+                    data: { turbo: false } %>
+      <%= button_to "[QA] Peer пишет ссылку (модерация)",
+                    fake_peer_message_qa_conversation_path(@conversation),
+                    method: :post,
+                    params: { kind: "link" },
+                    class: "btn btn-qa",
+                    data: { turbo: false } %>
+      <%= button_to "[QA] Peer завершает разговор",
+                    fake_peer_end_qa_conversation_path(@conversation),
+                    method: :post,
+                    class: "btn btn-qa",
+                    data: { turbo: false } %>
+    </aside>
+  <% end %>
 </section>

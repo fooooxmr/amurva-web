@@ -76,3 +76,8 @@ end
 gem "rspec-rails", "~> 8.0", groups: [ :development, :test ]
 gem "factory_bot_rails", "~> 6.5", groups: [ :development, :test ]
 gem "mock_redis", ">= 0.46", group: :test
+
+# Capybara + Cuprite — real headless Chromium for system specs.
+# Replaces hand-rolled manual regression for stable flows.
+gem "capybara", "~> 3.40", group: :test
+gem "cuprite", "~> 0.15", group: :test

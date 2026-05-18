@@ -46,4 +46,29 @@ Rails.application.routes.draw do
     resources :users, only: %i[index show], param: :anon_id
     post "users/:anon_id/moderate", to: "moderations#create", as: :user_moderate
   end
+
+  # QA test kit — pair with a fake peer, toggle the helper UI. Routes only
+  # exist in environments where `Rails.application.config.qa_tools_enabled`
+  # is true (development + test); see `config/initializers/qa_tools.rb`.
+  if Rails.application.config.x.qa_tools_enabled
+    namespace :qa do
+      post "session/enable",      to: "sessions#enable",      as: :session_enable
+      post "session/disable",     to: "sessions#disable",     as: :session_disable
+      post "session/login_admin", to: "sessions#login_admin", as: :session_login_admin
+
+      post "matching/fake_peer",      to: "matching#fake_peer",      as: :matching_fake_peer
+      post "matching/clear_cooldown", to: "matching#clear_cooldown", as: :matching_clear_cooldown
+      post "matching/clear_queue",    to: "matching#clear_queue",    as: :matching_clear_queue
+
+      post "users/ban_self",   to: "users#ban_self",   as: :users_ban_self
+      post "users/unban_self", to: "users#unban_self", as: :users_unban_self
+
+      resources :conversations, only: [] do
+        member do
+          post :fake_peer_message
+          post :fake_peer_end
+        end
+      end
+    end
+  end
 end
