@@ -23,11 +23,6 @@ RSpec.describe "Matching", type: :system, js: true do
   end
 
   it "redirects banned users away from /matching with an alert (R14)" do
-    # NOTE: Will pass once https://github.com/fooooxmr/amurva-web/pull/7 (F4 fix
-    # adding `current_user.banned?` guard to MatchingController#show) is merged
-    # into main and this branch is rebased.
-    skip "R14 banned-guard lives on PR #7; rebase this branch after merge."
-
     enable_qa_mode!
     pass_onboarding!(mood: "talk")
 
