@@ -78,6 +78,7 @@ RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
   config.include ActionCable::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers
+  config.include Devise::Test::IntegrationHelpers, type: :request
 
   config.before do
     if ActionCable::SubscriptionAdapter::Test === ActionCable.server.pubsub

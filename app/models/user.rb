@@ -15,6 +15,10 @@ class User < ApplicationRecord
     age_confirmed && age_confirmed_at.present?
   end
 
+  def banned?
+    banned_until.present? && banned_until > Time.current
+  end
+
   private
 
   def interest_tags_are_strings

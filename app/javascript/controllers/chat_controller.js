@@ -2,10 +2,11 @@ import { Controller } from "@hotwired/stimulus"
 import { createConsumer } from "@rails/actioncable"
 
 export default class extends Controller {
-  static values = { conversationId: String, selfId: String }
+  static values = { conversationId: String, selfId: String, ended: Boolean }
   static targets = ["list", "input", "form"]
 
   connect() {
+    if (this.endedValue) return
     this.consumer = createConsumer()
     this.subscription = this.consumer.subscriptions.create(
       {
@@ -34,6 +35,10 @@ export default class extends Controller {
   }
 
   appendMessage(data) {
+    if (data.event === "ended") {
+      window.location.reload()
+      return
+    }
     if (data.event !== "message") return
 
     const li = document.createElement("li")

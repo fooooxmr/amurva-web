@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title><%= content_for?(:title) ? yield(:title) : "Admin" %> · Amurva</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "app", "data-turbo-track": "reload" %>
+  </head>
+  <body class="app-body admin-body">
+    <header class="admin-header">
+      <strong>Amurva Admin</strong>
+      <% if admin_user_signed_in? %>
+        <nav class="admin-nav">
+          <%= link_to "Дашборд", admin_root_path %>
+          <%= link_to "Репорты", admin_reports_path %>
+          <%= link_to "Пользователи", admin_users_path %>
+          <%= link_to "Выйти", destroy_admin_user_session_path, data: { turbo_method: :delete } %>
+        </nav>
+      <% end %>
+    </header>
+    <main class="app-main admin-main">
+      <% if flash[:notice] %><p class="flash flash-notice"><%= flash[:notice] %></p><% end %>
+      <% if flash[:alert] %><p class="flash flash-alert"><%= flash[:alert] %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

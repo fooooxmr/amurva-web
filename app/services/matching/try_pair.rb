@@ -42,6 +42,7 @@ module Matching
       chosen = []
       ids.each do |uid|
         next if on_cooldown?(uid)
+        next if chosen.one? && blocked_pair?(chosen.first, uid)
 
         chosen << uid
         break if chosen.size == 2
@@ -63,6 +64,11 @@ module Matching
 
     def on_cooldown?(anon_id)
       client.exists?(cooldown_key(anon_id))
+    end
+
+    def blocked_pair?(a_id, b_id)
+      Users::BlockPeer.blocked?(a_id, b_id, redis: client) ||
+        Users::BlockPeer.blocked?(b_id, a_id, redis: client)
     end
 
     def set_cooldown(anon_id)

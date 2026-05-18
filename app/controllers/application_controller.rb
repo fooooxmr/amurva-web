@@ -29,4 +29,10 @@ class ApplicationController < ActionController::Base
   end
 
   helper_method :current_user, :anon_id
+
+  def after_sign_in_path_for(resource)
+    return admin_root_path if resource.is_a?(AdminUser)
+
+    super
+  end
 end

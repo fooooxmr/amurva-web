@@ -68,6 +68,29 @@ ru:
     title: "Чат"
     placeholder_input: "Сообщение…"
     send: "Отправить"
+    end: "Завершить"
+    report: "Пожаловаться"
+    block: "Заблокировать"
+    toolbar_aria: "Действия в чате"
+    ended_notice: "Разговор завершён."
+    confirm:
+      end: "Завершить чат?"
+      block: "Заблокировать собеседника и выйти?"
+    flash:
+      ended: "Чат завершён."
+      reported: "Жалоба отправлена. Спасибо."
+      blocked: "Собеседник заблокирован."
+    errors:
+      generic: "Не удалось выполнить действие."
+      block_failed: "Не удалось заблокировать."
+
+  reports:
+    reasons:
+      harassment: "Оскорбления / домогательства"
+      spam: "Спам"
+      csam_suspect: "Подозрение на контент с несовершеннолетними"
+      scam: "Мошенничество"
+      other: "Другое"
 
   matching:
     title: "Поиск собеседника"
@@ -75,6 +98,49 @@ ru:
     waiting: "Ожидаем собеседника… Страница обновится автоматически при матче."
     find: "Найти собеседника"
     enqueued: "Вы в очереди."
+    errors:
+      banned: "Доступ ограничен. Обратитесь в поддержку, если это ошибка."
+
+  admin:
+    dashboard:
+      title: "Дашборд"
+      dau: "Новых за 24ч"
+      pending_reports: "Репортов в очереди"
+      total_users: "Всего пользователей"
+    reports:
+      index_title: "Очередь репортов"
+      show_title: "Репорт #%{id}"
+      status: "Статус"
+      reason: "Причина"
+      target: "Цель"
+      reporter: "Отправитель"
+      conversation: "Разговор"
+      created: "Создан"
+      messages_snapshot: "Снимок сообщений"
+      actions: "Действия"
+      flash:
+        resolved: "Решение применено."
+        failed: "Не удалось применить."
+    users:
+      index_title: "Пользователи"
+      search_placeholder: "anon_id или nickname"
+      search: "Найти"
+      nickname: "Псевдоним"
+      moderate: "Модерация"
+      recent_reports: "Репорты на пользователя"
+      flash:
+        moderated: "Действие применено."
+        failed: "Ошибка модерации."
+    moderation:
+      actions:
+        warn: "Предупреждение"
+        mute: "Мьют 24ч"
+        ban: "Бан"
+        dismiss: "Отклонить"
+
+  time:
+    formats:
+      short: "%d.%m %H:%M"
 
   pages:
     privacy:
