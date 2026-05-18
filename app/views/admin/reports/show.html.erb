@@ -2,12 +2,16 @@
 
 <section class="page">
   <h1 class="page-title"><%= t("admin.reports.show_title", id: @report.id) %></h1>
-  <dl class="admin-dl">
+  <dl class="admin-dl" data-testid="admin-report-metadata">
     <dt><%= t("admin.reports.status") %></dt><dd><%= @report.status %></dd>
     <dt><%= t("admin.reports.reason") %></dt><dd><%= t("reports.reasons.#{@report.reason}", default: @report.reason) %></dd>
     <dt><%= t("admin.reports.target") %></dt><dd><%= link_to @report.target_anon_id, admin_user_path(@report.target_anon_id) %></dd>
     <dt><%= t("admin.reports.reporter") %></dt><dd><code><%= @report.reporter_anon_id %></code></dd>
     <dt><%= t("admin.reports.conversation") %></dt><dd><code><%= @report.conversation_id %></code></dd>
+    <dt><%= t("admin.reports.created") %></dt>
+    <dd>
+      <time datetime="<%= @report.created_at.iso8601 %>"><%= l(@report.created_at, format: :short) %></time>
+    </dd>
   </dl>
 
   <h2><%= t("admin.reports.messages_snapshot") %></h2>

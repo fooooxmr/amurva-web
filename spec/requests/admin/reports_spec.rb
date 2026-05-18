@@ -29,6 +29,28 @@ RSpec.describe "Admin reports", type: :request do
     expect(response.body).to include("harassment").or include("Оскорбления")
   end
 
+  it "renders the full metadata block on report show" do
+    get admin_report_path(report)
+
+    expect(response).to have_http_status(:ok)
+    body = response.body
+
+    expect(body).to include('data-testid="admin-report-metadata"')
+
+    expect(body).to include("Статус")
+    expect(body).to include("Причина")
+    expect(body).to include("Цель")
+    expect(body).to include("Отправитель")
+    expect(body).to include("Разговор")
+    expect(body).to include("Создан")
+
+    expect(body).to include(report.target_anon_id)
+    expect(body).to include(report.reporter_anon_id)
+    expect(body).to include(report.conversation_id)
+    expect(body).to include("Оскорбления")
+    expect(body).to include(report.created_at.iso8601)
+  end
+
   it "applies ban from report show" do
     patch admin_report_path(report), params: { moderation_action: "ban" }
 
