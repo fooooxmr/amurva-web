@@ -161,20 +161,3 @@ ru:
       amurva_notice: "Amurva — учебный pet-проект; данные и правила могут меняться без предупреждения."
       age_notice: "Сервис только для лиц 18+. Если вам нет 18 лет, пожалуйста, покиньте сайт."
       cross_links_html: 'См. также: <a href="%{privacy}">Конфиденциальность</a>, <a href="%{terms}">Условия</a>, <a href="%{guidelines}">Правила сообщества</a>, <a href="%{about}">О проекте</a>.'
-
-  devise:
-    failure:
-      already_authenticated: "Вы уже вошли в систему."
-      admin_user:
-        already_authenticated: "Вы уже вошли как администратор."
-        invalid: "Неверный email или пароль."
-        timeout: "Сессия истекла, войдите ещё раз."
-        unauthenticated: "Сначала войдите в систему."
-        unconfirmed: "Подтвердите учётную запись, чтобы продолжить."
-        locked: "Учётная запись заблокирована."
-      sessions:
-        signed_in: "Вход выполнен."
-        signed_out: "Вы вышли из системы."
-        admin_user:
-          signed_in: "Вход выполнен."
-          signed_out: "Вы вышли из системы."
