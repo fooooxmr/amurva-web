@@ -37,7 +37,12 @@ module Conversations
     end
 
     def broadcast_ended!(conversation)
-      payload = { event: "ended", conversation_id: conversation.id, reason: conversation.end_reason }
+      payload = {
+        event: "ended",
+        conversation_id: conversation.id,
+        reason: conversation.end_reason,
+        actor_anon_id: @actor_anon_id
+      }
       ConversationChannel.broadcast_to(conversation, payload)
     end
   end
