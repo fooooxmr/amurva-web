@@ -1,8 +1,14 @@
 {
   "name": "app",
   "private": true,
+  "scripts": {
+    "build": "esbuild app/javascript/application.js --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets"
+  },
   "dependencies": {
     "@hotwired/stimulus": "^3.2.2",
     "@rails/actioncable": "^8.1.300"
+  },
+  "devDependencies": {
+    "esbuild": "0.21.5"
   }
 }
