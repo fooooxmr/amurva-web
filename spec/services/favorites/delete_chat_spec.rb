@@ -37,6 +37,22 @@ RSpec.describe Favorites::DeleteChat do
       expect(fav_actor.reload.removed_at).to be_present
       expect(fav_peer.reload.removed_at).to be_nil
     end
+
+    it "closes the conversation for both peers (ended_at + persistent=false)" do
+      described_class.new(actor_anon_id: actor.anon_id, peer_anon_id: peer.anon_id, scope: :self).call
+
+      expect(conversation.reload.ended_at).to be_present
+      expect(conversation.persistent?).to be false
+      expect(conversation.end_reason).to eq("ended")
+    end
+
+    it "broadcasts an `ended` event so peer's open chat goes read-only" do
+      expect {
+        described_class.new(actor_anon_id: actor.anon_id, peer_anon_id: peer.anon_id, scope: :self).call
+      }.to have_broadcasted_to(conversation).from_channel(ConversationChannel).with(
+        hash_including(event: "ended", actor_anon_id: actor.anon_id)
+      )
+    end
   end
 
   describe "scope: :all" do

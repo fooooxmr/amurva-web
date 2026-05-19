@@ -10,6 +10,16 @@
       </div>
     </div>
 
+    <% if (q = mood_quote(@mood)).present? %>
+      <p class="mood-quote mood-quote--lg"
+         data-controller="mood-quote"
+         data-mood-quote-pool-value="<%= I18n.t("mood_quotes.#{@mood}", default: []).to_json %>"
+         data-mood-quote-interval-value="7000">
+        <span class="mood-quote__mark" aria-hidden="true">“</span>
+        <span class="mood-quote__text" data-mood-quote-target="text"><%= q %></span>
+      </p>
+    <% end %>
+
     <div class="matching-searching" role="status" aria-live="polite">
       <span class="matching-searching__dots" aria-hidden="true">
         <span></span><span></span><span></span>

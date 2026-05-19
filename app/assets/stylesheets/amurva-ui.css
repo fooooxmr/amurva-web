@@ -85,17 +85,23 @@ body.app-body {
   background-repeat: no-repeat, repeat;
   background-size: auto, 720px 720px;
   background-position: top center, center;
-  background-attachment: fixed, fixed;
+  /* `background-attachment: fixed` на body тригерил полный repaint при
+     скролле на mobile (Safari особенно), что давало явные лаги при
+     переключении настроения. Сам фон визуально статичен и без fixed —
+     repaint остаётся только в зоне overlay (::before), которая и так
+     position: fixed. */
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 600ms ease;
+  transition: background-color 320ms ease;
   position: relative;
 }
 
 /* Mood-art накладывается отдельным слоем под контентом — даёт
    уникальный фон без потери читаемости (плотность регулируется
-   `--mood-art-opacity` per-mood). При отключённой анимации (motion
-   reduce) арт остаётся, но без медленного брезинга. */
+   `--mood-art-opacity` per-mood). Анимация перенесена на GPU
+   (`transform` + `opacity`, без `filter` — он не композитный и
+   запускал полный repaint каждый кадр). При prefers-reduced-motion
+   арт замирает, при смене настроения — мягко исчезает и появляется. */
 body.app-body::before {
   content: "";
   position: fixed;
@@ -107,13 +113,15 @@ body.app-body::before {
   background-position: center;
   background-repeat: no-repeat;
   opacity: var(--mood-art-opacity);
-  transition: opacity 600ms ease, background-image 600ms ease;
-  animation: mood-art-breath 18s ease-in-out infinite;
+  transition: opacity 320ms ease;
+  animation: mood-art-breath 24s ease-in-out infinite;
+  will-change: transform, opacity;
+  transform: translateZ(0);
 }
 
 @keyframes mood-art-breath {
-  0%, 100% { transform: scale(1) translate3d(0, 0, 0); filter: brightness(1); }
-  50%      { transform: scale(1.04) translate3d(0, -0.6%, 0); filter: brightness(1.06); }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(0, -0.5%, 0) scale(1.03); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -244,11 +252,52 @@ body.body-modal-open {
 }
 .chat-promoted-banner__cta:hover { background: rgba(232, 165, 116, 0.18); }
 
-/* Toast notifications (UI/UX v3): bottom-anchored, auto-dismiss */
+/* Mood-quote: цитата под кнопкой поиска / в карточке матчинга, чтобы
+   ожидание не казалось «сухим». Шрифт мягко курсивный, авто-fade
+   при ротации через Stimulus `mood-quote_controller`. */
+.mood-quote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.4rem auto 0;
+  padding: 0.6rem 0.85rem;
+  max-width: 26rem;
+  color: var(--muted);
+  font-style: italic;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 14px;
+  border-left: 2px solid var(--accent);
+  opacity: 1;
+  transition: opacity 260ms ease;
+}
+.mood-quote--fade-out { opacity: 0; }
+.mood-quote--lg {
+  font-size: 0.95rem;
+  padding: 0.75rem 1rem;
+  margin-top: 0.85rem;
+}
+.mood-quote__mark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: normal;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.75;
+  flex-shrink: 0;
+  transform: translateY(2px);
+}
+.mood-quote__text { flex: 1; min-width: 0; }
+
+/* Toast notifications: top-anchored (фидбэк 2026-05-19 — снизу
+   перекрывает поле ввода и tabbar). Появляются под header'ом по
+   центру, мягко съезжая сверху. Auto-dismiss через toast-controller. */
 .toast-stack {
   position: fixed;
   left: 50%;
-  bottom: calc(1rem + var(--safe-bottom));
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -275,7 +324,7 @@ body.body-modal-open {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   border: 1px solid rgba(255, 255, 255, 0.06);
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(-12px);
   transition: opacity 200ms ease, transform 200ms ease;
 }
 
@@ -295,7 +344,7 @@ body.body-modal-open {
 
 .toast--out {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(-12px);
 }
 
 .toast__body {
@@ -1971,9 +2020,9 @@ body.body-modal-open {
     padding-bottom: calc(4.5rem + var(--safe-bottom));
   }
 
-  .toast-stack {
-    bottom: calc(4.75rem + var(--safe-bottom));
-  }
+  /* Сверху на мобиле header не занимает viewport (он inline в .app-shell),
+     но safe-area-inset-top + status-bar мы уже учитываем в toast-stack
+     базовой позицией. */
 }
 
 @media (min-width: 721px) {

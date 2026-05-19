@@ -3,9 +3,13 @@
 module Favorites
   # Removes a saved conversation from /favorites with two modes:
   #
-  # - `scope: :self` — soft-hide for the actor only. The persistent
-  #   messages stay (peer can still see them) and the actor's
-  #   `Favorite` row is soft-deleted.
+  # - `scope: :self` — soft-hide history for the actor; peer keeps the
+  #   transcript as a read-only archive. **The conversation is closed
+  #   for both peers** (persistent=false + ended_at) so the silent
+  #   side of the chat does not keep receiving messages from the peer
+  #   while the actor walked away. This matches the owner's wording
+  #   2026-05-19: «из избранного при завершении чата он должен
+  #   завершаться у обоих».
   # - `scope: :all` — hard-delete the entire persistent transcript,
   #   end the conversation for both peers, and soft-delete both
   #   `Favorite` rows. Use when a user wants the whole chat gone.
@@ -62,16 +66,18 @@ module Favorites
       Favorite.alive
               .where(user_anon_id: @actor_anon_id, peer_anon_id: @peer_anon_id)
               .find_each(&:soft_destroy!)
+
+      # «При завершении чат должен заканчиваться у обоих». Peer
+      # сохраняет читаемый архив, но писать дальше уже нельзя —
+      # `persistent: false` + `ended_at` приводят `Messages::Send` и
+      # `ConversationsController#show` к закрытому состоянию.
+      close_for_both!(conversation)
     end
 
     def hard_delete(conversation)
       PersistentMessage.where(conversation_id: conversation.id).delete_all
 
-      if conversation.ended_at.nil?
-        conversation.update!(ended_at: Time.current, end_reason: "ended", persistent: false)
-      else
-        conversation.update!(persistent: false)
-      end
+      close_for_both!(conversation)
 
       Favorite.alive
               .where(
@@ -79,6 +85,28 @@ module Favorites
                 me: @actor_anon_id, them: @peer_anon_id
               )
               .find_each(&:soft_destroy!)
+    end
+
+    def close_for_both!(conversation)
+      if conversation.ended_at.nil?
+        conversation.update!(ended_at: Time.current, end_reason: "ended", persistent: false)
+      elsif conversation.persistent?
+        # promoted conversation уже имеет ended_at, но persistent=true
+        # делает её «открытой» для записи. Сбрасываем persistent, чтобы
+        # peer тоже потерял возможность писать.
+        conversation.update!(persistent: false)
+      end
+
+      # Транслируем «ended» для open `ConversationChannel`-подписок
+      # peer'а, чтобы он увидел закрытый чат без F5.
+      ConversationChannel.broadcast_to(conversation, {
+                                         event: "ended",
+                                         conversation_id: conversation.id,
+                                         reason: conversation.end_reason,
+                                         actor_anon_id: @actor_anon_id
+                                       })
+    rescue StandardError => e
+      Rails.logger.warn("DeleteChat#close_for_both! broadcast failed: #{e.message}")
     end
 
     def success
