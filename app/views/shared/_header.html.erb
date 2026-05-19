@@ -4,6 +4,10 @@
     <span class="brand__name"><%= t("app.name") %></span>
   <% end %>
 
+  <%# Desktop-only — на mobile он скрыт (display:none). Mobile-tabbar
+      рендерится отдельно: см. shared/mobile_tabbar — он живёт вне header,
+      потому что у `.app-header` есть `backdrop-filter`, который создаёт
+      новый containing block и ломает position:fixed дочерних элементов. %>
   <% if current_user&.age_confirmed? && current_user.mood.present? %>
     <%= render "shared/tabbar" %>
   <% end %>

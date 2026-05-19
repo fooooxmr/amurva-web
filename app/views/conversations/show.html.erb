@@ -219,13 +219,6 @@
     </aside>
   <% end %>
 
-  <% if @ended %>
-    <div class="chat-ended-banner" role="status">
-      <p class="chat-ended-banner__text"><%= t("conversations.ended_notice") %></p>
-      <%= link_to t("conversations.find_new"), matching_path, class: "btn btn-primary btn-block" %>
-    </div>
-  <% end %>
-
   <div class="chat-body" data-chat-target="scroll">
     <ul class="chat-messages" data-chat-target="list" aria-live="polite">
       <% @messages.each do |msg| %>
@@ -236,6 +229,7 @@
     </ul>
 
     <% if @messages.empty? && !@ended %>
+      <%# Composer-anchored empty state (icebreakers). %>
       <div class="chat-empty"
            data-controller="icebreakers"
            data-icebreakers-pool-value="<%= icebreaker_pool.to_json %>"
@@ -260,6 +254,17 @@
       </div>
     <% end %>
   </div>
+
+  <%# `chat-ended-banner` рендерится ВНИЗУ диалога — сразу после ленты
+      сообщений (и на мобиле, и на desktop, см. CSS). Раньше он был
+      сверху, и пользователю было непонятно «я только что закончил, но
+      сообщение об этом наверху страницы и его не видно». %>
+  <% if @ended %>
+    <div class="chat-ended-banner" role="status">
+      <p class="chat-ended-banner__text"><%= t("conversations.ended_notice") %></p>
+      <%= link_to t("conversations.find_new"), matching_path, class: "btn btn-primary btn-block" %>
+    </div>
+  <% end %>
 
   <% unless @ended %>
     <footer class="chat-composer">

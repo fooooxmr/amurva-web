@@ -31,7 +31,7 @@ Rails.application.routes.draw do
 
   get "health", to: "health#show"
 
-  resource :matching, only: %i[show create], controller: "matching"
+  resource :matching, only: %i[show create destroy], controller: "matching"
   resources :conversations, only: %i[show] do
     member do
       post :end

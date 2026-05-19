@@ -222,15 +222,18 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
   .page-matching { --page-max: 44rem; }
   .page-matching .matching-page { max-width: 32rem; margin-inline: auto; }
 
-  /* ── /conversations/:id: чат в центре, peer-aside справа ────────── */
+  /* ── /conversations/:id: чат в центре, peer-aside справа ──────────
+     `ended-banner` живёт ВНИЗУ диалога (после ленты сообщений),
+     чтобы пользователю было сразу видно «я закончил» — раньше он
+     висел сверху и его легко было пропустить. */
   .page-chat { --page-max: 72rem; }
   .page-chat .chat-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 19rem;
     grid-template-areas:
-      "header  aside"
-      "ended   aside"
-      "body    aside"
+      "header   aside"
+      "body     aside"
+      "ended    aside"
       "composer aside";
     column-gap: 1.5rem;
     align-items: start;
@@ -470,13 +473,19 @@ body.body-modal-open {
 /* Mood-quote: цитата под кнопкой поиска / в карточке матчинга, чтобы
    ожидание не казалось «сухим». Шрифт мягко курсивный, авто-fade
    при ротации через Stimulus `mood-quote_controller`. */
+/* Контейнер цитат имеет фиксированную min-height, чтобы не прыгал
+   layout при ротации между «А.» (6 символов) и «Длинной цитатой со
+   смыслом в 3 строки». На текст внутри даём flex+align-items:center,
+   плюс безопасный line-clamp: 4 — чтобы любые краевые случаи (новая
+   цитата на 5+ строк) не разъезжались. */
 .mood-quote {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.4rem;
   margin: 0.4rem auto 0;
   padding: 0.6rem 0.85rem;
   max-width: 26rem;
+  min-height: 4.25rem;
   color: var(--muted);
   font-style: italic;
   font-size: 0.88rem;
@@ -491,8 +500,9 @@ body.body-modal-open {
 .mood-quote--fade-out { opacity: 0; }
 .mood-quote--lg {
   font-size: 0.95rem;
-  padding: 0.75rem 1rem;
+  padding: 0.95rem 1.1rem;
   margin-top: 0.85rem;
+  min-height: 5.75rem;
 }
 .mood-quote__mark {
   font-family: Georgia, "Times New Roman", serif;
@@ -504,7 +514,14 @@ body.body-modal-open {
   flex-shrink: 0;
   transform: translateY(2px);
 }
-.mood-quote__text { flex: 1; min-width: 0; }
+.mood-quote__text {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 /* Toast notifications: top-anchored. Header теперь sticky с z-index 70,
    а toast — 60: toast «выезжает» из-под шапки, а не накладывается
@@ -2189,6 +2206,18 @@ body.body-modal-open {
   box-shadow: var(--shadow), 0 0 0 1px rgba(232, 165, 116, 0.08);
 }
 
+/* «Отменить поиск» — секондари-кнопка под индикатором ожидания. Если
+   пользователь передумал — один клик уводит обратно на главную и
+   очищает Redis-очередь. Btn-block + max-width делает её
+   нерастягивающейся (важно на широких экранах). */
+.matching-card__actions {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: center;
+}
+.matching-card__actions .btn { max-width: 16rem; }
+.matching-card__actions form { width: 100%; max-width: 16rem; margin: 0; }
+
 .matching-page .page-intro {
   margin-bottom: 0.5rem;
 }
@@ -2259,7 +2288,10 @@ body.body-modal-open {
   display: none;
 }
 
-/* Bottom tab-bar (mobile-first navigation, UI/UX v3) */
+/* ─── Tabbar (desktop) ────────────────────────────────────────────────
+   Desktop-навигация — в шапке как inline pill row. На mobile этот
+   элемент полностью скрыт; mobile-tabbar — отдельный partial вне
+   header'a (см. `.app-mobile-tabbar`). */
 .app-tabbar {
   display: none;
 }
@@ -2268,25 +2300,81 @@ body.body-modal-open {
   padding-bottom: calc(4.5rem + var(--safe-bottom));
 }
 
-@media (max-width: 720px) {
+@media (min-width: 721px) {
   .app-tabbar {
+    display: inline-flex;
+    align-items: center;
+    position: static;
+    gap: 0.25rem;
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    padding: 0;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+
+  .app-tabbar__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background 120ms ease, color 120ms ease;
+  }
+
+  .app-tabbar__icon {
+    font-size: 0.95rem;
+    line-height: 1;
+    opacity: 0.8;
+  }
+
+  .app-tabbar__label { white-space: nowrap; }
+
+  .app-tabbar__item:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .app-tabbar__item--active {
+    color: var(--accent);
+    background: rgba(232, 165, 116, 0.14);
+  }
+
+  .app-tabbar__item--active .app-tabbar__icon { opacity: 1; }
+}
+
+/* ─── Mobile tabbar (fixed bottom) ────────────────────────────────────
+   Рендерится отдельным partial'ом вне `<header>`, потому что у шапки
+   есть `backdrop-filter` — это создаёт новый containing block и
+   ломает position:fixed (вкладки уезжали вверх). На desktop полностью
+   скрыт. */
+.app-mobile-tabbar { display: none; }
+
+@media (max-width: 720px) {
+  .app-mobile-tabbar {
     display: flex;
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 40;
+    z-index: 80;
     padding: 0.4rem 0.5rem calc(0.4rem + var(--safe-bottom));
-    background: rgba(12, 18, 28, 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(12, 18, 28, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     justify-content: space-around;
     align-items: stretch;
     gap: 0.25rem;
   }
 
-  .app-tabbar__item {
+  .app-mobile-tabbar__item {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -2302,64 +2390,18 @@ body.body-modal-open {
     transition: background 120ms ease, color 120ms ease;
   }
 
-  .app-tabbar__icon {
-    font-size: 1.05rem;
+  .app-mobile-tabbar__icon {
+    font-size: 1.1rem;
     line-height: 1;
   }
 
-  .app-tabbar__item--active {
+  .app-mobile-tabbar__item--active {
     color: var(--accent);
-    background: rgba(232, 165, 116, 0.12);
+    background: rgba(232, 165, 116, 0.14);
   }
 
   .app-footer {
     padding-bottom: calc(4.5rem + var(--safe-bottom));
-  }
-
-  /* Сверху на мобиле header не занимает viewport (он inline в .app-shell),
-     но safe-area-inset-top + status-bar мы уже учитываем в toast-stack
-     базовой позицией. */
-}
-
-@media (min-width: 721px) {
-  .app-tabbar {
-    display: flex;
-    position: static;
-    gap: 0.35rem;
-    background: rgba(16, 22, 32, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 999px;
-    padding: 0.25rem;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    z-index: 30;
-    flex-shrink: 0;
-  }
-
-  .app-tabbar__item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--muted);
-    text-decoration: none;
-    padding: 0.35rem 0.75rem;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    transition: background 120ms ease, color 120ms ease;
-  }
-
-  .app-tabbar__icon {
-    font-size: 0.95rem;
-    line-height: 1;
-  }
-
-  .app-tabbar__item:hover {
-    color: var(--text);
-  }
-
-  .app-tabbar__item--active {
-    color: var(--accent);
-    background: rgba(232, 165, 116, 0.14);
   }
 }
 
