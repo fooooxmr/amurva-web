@@ -32,11 +32,6 @@
           <%= t("home.resume_chat.cta") %>
         <% end %>
         <p class="micro-copy"><%= t("home.resume_chat.hint", mood: t("moods.#{@active_conversation.mood}")) %></p>
-        <% if @active_conversation.persistent? %>
-          <%= link_to matching_path, class: "btn btn-secondary btn-block" do %>
-            <%= t("home.active_chats.find_more") %>
-          <% end %>
-        <% end %>
       <% elsif current_user&.age_confirmed? && current_user.mood.present? %>
         <%= link_to matching_path, class: "btn btn-primary btn-block btn-lg" do %>
           <%= t("matching.cta_resume") %>

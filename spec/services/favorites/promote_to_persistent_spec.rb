@@ -26,6 +26,14 @@ RSpec.describe Favorites::PromoteToPersistent do
       expect(conversation.reload.persistent?).to be true
     end
 
+    it "ends the active session with reason='promoted' (chat moves to /favorites)" do
+      expect {
+        described_class.new(actor_anon_id: actor.anon_id, peer_anon_id: peer.anon_id).call
+      }.to change { conversation.reload.ended_at }.from(nil)
+
+      expect(conversation.end_reason).to eq("promoted")
+    end
+
     it "backfills the existing Redis transcript" do
       redis_store = Messages::Store.new(conversation.id)
       redis_store.append(sender_anon_id: actor.anon_id, body: "hi")

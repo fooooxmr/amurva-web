@@ -18,7 +18,10 @@ export default class extends Controller {
     piiTitle: String,
     piiHint: String,
     piiSendAnyway: String,
-    piiEdit: String
+    piiEdit: String,
+    promotedTitle: String,
+    promotedHint: String,
+    promotedCta: String
   }
   static targets = ["list", "input", "form", "scroll", "moderationBanner", "piiBanner"]
 
@@ -86,6 +89,11 @@ export default class extends Controller {
       return
     }
 
+    if (data.event === "promoted_to_persistent") {
+      this.showPromotedBanner()
+      return
+    }
+
     if (data.event === "error") {
       this.showSendError(data.code)
       return
@@ -101,6 +109,26 @@ export default class extends Controller {
     if (data.event === "message") {
       this.appendMessage(data)
     }
+  }
+
+  showPromotedBanner() {
+    if (this.promotedBannerEl) return
+    const banner = document.createElement("div")
+    banner.className = "chat-promoted-banner"
+    banner.setAttribute("role", "status")
+    banner.innerHTML = `
+      <span class="chat-promoted-banner__icon" aria-hidden="true">★★</span>
+      <span class="chat-promoted-banner__body">
+        <span class="chat-promoted-banner__title"></span>
+        <span class="chat-promoted-banner__hint"></span>
+      </span>
+      <a class="chat-promoted-banner__cta" href="/favorites"></a>
+    `
+    banner.querySelector(".chat-promoted-banner__title").textContent = this.promotedTitleValue || "Чат сохранён в Избранном"
+    banner.querySelector(".chat-promoted-banner__hint").textContent  = this.promotedHintValue  || "Продолжайте общение оттуда"
+    banner.querySelector(".chat-promoted-banner__cta").textContent   = this.promotedCtaValue   || "Открыть Избранное →"
+    this.element.prepend(banner)
+    this.promotedBannerEl = banner
   }
 
   deliver(body) {

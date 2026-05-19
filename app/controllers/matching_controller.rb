@@ -4,17 +4,9 @@ class MatchingController < ApplicationController
   before_action :require_onboarded!
   before_action :require_not_banned!
 
-  MAX_PARALLEL_CONVERSATIONS = 3
-
   def show
     if (paired = blocking_conversation_for_current_user)
       redirect_to conversation_path(paired)
-      return
-    end
-
-    if at_parallel_limit?
-      redirect_to root_path, alert: t("matching.errors.parallel_limit",
-                                      limit: MAX_PARALLEL_CONVERSATIONS)
       return
     end
 
@@ -26,17 +18,10 @@ class MatchingController < ApplicationController
 
     @mood = current_user.mood
     @searching = true
-    @parallel_count = active_persistent_conversations_count
     @page_title = t("matching.title")
   end
 
   def create
-    if at_parallel_limit?
-      redirect_to root_path, alert: t("matching.errors.parallel_limit",
-                                      limit: MAX_PARALLEL_CONVERSATIONS)
-      return
-    end
-
     enqueue_for_current_user!
     redirect_to matching_path, flash: { matching_enqueued: true }
   end
@@ -55,31 +40,19 @@ class MatchingController < ApplicationController
     redirect_to root_path, alert: t("matching.errors.banned")
   end
 
-  # Returns an active conversation that should pre-empt the matching
-  # screen. Non-persistent (ephemeral) chats always do — we redirect
-  # straight into them. Persistent (mutual-favorite) chats do NOT block
-  # matching, so the user can search for someone new in parallel.
+  # Активный (`ended_at IS NULL`) чат «забирает» страницу /matching и
+  # ведёт юзера обратно в свой чат — это и эфемерные, и не закрытые
+  # persistent (если такие вдруг остались). После mutual favorite
+  # promote ставит `ended_at` и `end_reason="promoted"`, поэтому
+  # persistent перестают быть «активными» и больше не блокируют
+  # поиск нового собеседника — сохранённый чат живёт в /favorites.
   def blocking_conversation_for_current_user
     return nil unless current_user
 
     Conversation
       .active_for(current_user.anon_id)
-      .where(persistent: false)
       .order(created_at: :desc)
       .first
-  end
-
-  def active_persistent_conversations_count
-    return 0 unless current_user
-
-    Conversation
-      .active_for(current_user.anon_id)
-      .where(persistent: true)
-      .count
-  end
-
-  def at_parallel_limit?
-    active_persistent_conversations_count >= MAX_PARALLEL_CONVERSATIONS
   end
 
   def enqueue_for_current_user!

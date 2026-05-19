@@ -32,16 +32,26 @@ RSpec.describe "Favorites", type: :system, js: true do
     expect(page).to have_css(".favorite-card")
   end
 
-  it "removes a partner from the favorites listing" do
+  it "removes a partner via the action menu (delete-self)" do
+    real_user = User.where("anon_id NOT LIKE 'QA%'").first
     create(:favorite,
-           user_anon_id: User.where("anon_id NOT LIKE 'QA%'").first.anon_id,
+           user_anon_id: real_user.anon_id,
            peer_anon_id: @conversation.peer_b_anon_id)
 
     visit favorites_path
     expect(page).to have_css(".favorite-card")
 
-    within(".favorite-card") { click_button I18n.t("favorites.remove") }
+    within(".favorite-card") do
+      # «⋮» открывает details-меню; затем выбираем «Удалить у себя»
+      find("summary.favorite-card__menu-trigger").click
+      click_button I18n.t("favorites.actions.delete_self")
+    end
 
-    expect(page).to have_content(I18n.t("favorites.empty_title"))
+    # confirm dialog
+    within(".modal__dialog", text: I18n.t("favorites.delete_self_dialog.title")) do
+      click_button I18n.t("favorites.delete_self_dialog.confirm")
+    end
+
+    expect(page).to have_content(I18n.t("favorites.empty_title"), wait: 5)
   end
 end

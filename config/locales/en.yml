@@ -123,6 +123,10 @@ en:
       cancel: "Cancel"
     mutual_badge: "★★ Mutual"
     persistent_badge: "Mutual — chat history kept"
+    promoted_banner:
+      title: "Chat saved to Favorites"
+      hint: "The active session is closed — continue from Favorites whenever you like."
+      cta: "Open Favorites →"
 
   favorites:
     title: "Favorites"
