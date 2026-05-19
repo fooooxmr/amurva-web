@@ -35,3 +35,6 @@ application.register("consent-banner", ConsentBannerController)
 
 import MoodPreviewController from "./mood_preview_controller"
 application.register("mood-preview", MoodPreviewController)
+
+import AutoSaveController from "./auto_save_controller"
+application.register("auto-save", AutoSaveController)

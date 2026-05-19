@@ -313,6 +313,11 @@ en:
       bio_hint: "Up to 280 characters. Peer sees it at the start of a chat. No contacts or links."
       submit: "Save"
       cancel: "Cancel"
+      close: "Close"
+      auto_save:
+        saving: "Saving…"
+        saved: "Saved"
+        error: "Couldn't save — try again"
     flash:
       updated: "Profile saved."
 
