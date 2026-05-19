@@ -1,0 +1,43 @@
+<% content_for :title, t("peer_ratings.new.title") %>
+
+<section class="page peer-rating-page">
+  <header class="peer-rating-header">
+    <h1 class="page-title"><%= t("peer_ratings.new.title") %></h1>
+    <p class="peer-rating-hint"><%= t("peer_ratings.new.hint") %></p>
+  </header>
+
+  <% if @existing.present? %>
+    <p class="peer-rating-thanks"><%= t("peer_ratings.new.already_rated") %></p>
+    <%= link_to t("peer_ratings.new.back_home"), root_path, class: "btn btn-primary" %>
+  <% else %>
+    <%= form_with url: conversation_rating_path(@conversation), method: :post, class: "peer-rating-form" do %>
+      <fieldset class="peer-rating-sentiment">
+        <legend class="sr-only"><%= t("peer_ratings.new.sentiment_label") %></legend>
+        <% PeerRating::SENTIMENTS.each_with_index do |sent, i| %>
+          <label class="peer-rating-option">
+            <%= radio_button_tag :sentiment, sent, i == 1, required: true, class: "peer-rating-option__input" %>
+            <span class="peer-rating-option__label"><%= t("peer_ratings.sentiments.#{sent}") %></span>
+          </label>
+        <% end %>
+      </fieldset>
+
+      <fieldset class="peer-rating-tags">
+        <legend><%= t("peer_ratings.new.tags_label") %></legend>
+        <p class="peer-rating-tags__hint"><%= t("peer_ratings.new.tags_hint") %></p>
+        <div class="peer-rating-tags__grid">
+          <% PeerRating::TAGS.each do |tag| %>
+            <label class="peer-rating-tag">
+              <%= check_box_tag "tags[]", tag, false, class: "peer-rating-tag__input" %>
+              <span class="peer-rating-tag__label"><%= t("peer_ratings.tags.#{tag}") %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <div class="peer-rating-actions">
+        <%= submit_tag t("peer_ratings.new.submit"), class: "btn btn-primary" %>
+        <%= link_to t("peer_ratings.new.skip"), root_path, class: "btn btn-secondary" %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

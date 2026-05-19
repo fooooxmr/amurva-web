@@ -73,6 +73,10 @@ Rails.application.routes.draw do
       post :report
       post :block
     end
+
+    # Post-chat opinion: пользователь может (опционально) поставить
+    # тёплый/нейтральный/холодный rating + теги после завершения чата.
+    resource :rating, only: %i[new create], controller: "peer_ratings"
   end
 
   resources :favorites, only: %i[index create destroy], param: :peer_anon_id do
