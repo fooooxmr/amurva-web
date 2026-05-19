@@ -35,6 +35,52 @@
       <% unless @ended %>
         <nav class="chat-toolbar" aria-label="<%= t('conversations.toolbar_aria') %>">
           <div class="chat-toolbar__slot" data-controller="modal">
+            <% if @favorite %>
+              <button type="button"
+                      class="chat-toolbar__btn chat-toolbar__btn--favorite chat-toolbar__btn--favorite-on"
+                      data-action="modal#open"
+                      aria-label="<%= t('conversations.favorite_added') %>">
+                <span class="chat-toolbar__icon" aria-hidden="true">★</span>
+                <span class="chat-toolbar__label"><%= t("conversations.favorite_added") %></span>
+              </button>
+              <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
+                <div class="modal__dialog" role="alertdialog" aria-modal="true">
+                  <h2 class="modal__title"><%= t("conversations.favorite_dialog.remove_title") %></h2>
+                  <p class="modal__hint"><%= t("conversations.favorite_dialog.remove_hint") %></p>
+                  <div class="modal__actions">
+                    <button type="button" class="btn btn-secondary" data-action="modal#close"><%= t("conversations.favorite_dialog.cancel") %></button>
+                    <%= button_to t("conversations.favorite_dialog.remove_confirm"),
+                                  favorite_path(peer_anon_id: @peer_anon_id),
+                                  method: :delete,
+                                  class: "btn btn-secondary" %>
+                  </div>
+                </div>
+              </div>
+            <% else %>
+              <button type="button"
+                      class="chat-toolbar__btn chat-toolbar__btn--favorite"
+                      data-action="modal#open"
+                      aria-label="<%= t('conversations.favorite_add') %>">
+                <span class="chat-toolbar__icon" aria-hidden="true">☆</span>
+                <span class="chat-toolbar__label"><%= t("conversations.favorite_add") %></span>
+              </button>
+              <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
+                <div class="modal__dialog" role="dialog" aria-modal="true">
+                  <h2 class="modal__title"><%= t("conversations.favorite_dialog.add_title") %></h2>
+                  <p class="modal__hint"><%= t("conversations.favorite_dialog.add_hint") %></p>
+                  <div class="modal__actions">
+                    <button type="button" class="btn btn-secondary" data-action="modal#close"><%= t("conversations.favorite_dialog.cancel") %></button>
+                    <%= button_to t("conversations.favorite_dialog.add_confirm"),
+                                  favorites_path(peer_anon_id: @peer_anon_id),
+                                  method: :post,
+                                  class: "btn btn-primary" %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="chat-toolbar__slot" data-controller="modal">
             <button type="button"
                     class="chat-toolbar__btn chat-toolbar__btn--report"
                     data-action="modal#open"
@@ -111,8 +157,11 @@
       <% end %>
     </div>
 
-    <% if peer_bio.present? || @common_interests.any? %>
+    <% if peer_bio.present? || @common_interests.any? || @mutual_favorite %>
       <div class="chat-intro">
+        <% if @mutual_favorite %>
+          <p class="chat-intro__mutual"><%= t("conversations.mutual_badge") %></p>
+        <% end %>
         <% if peer_bio.present? %>
           <p class="chat-intro__bio">
             <span class="chat-intro__bio-label"><%= t("conversations.bio_label") %></span>

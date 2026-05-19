@@ -6,6 +6,9 @@ class User < ApplicationRecord
 
   BIO_MAX = 280
 
+  has_many :favorites, primary_key: :anon_id, foreign_key: :user_anon_id,
+                       inverse_of: :user, dependent: :destroy
+
   validates :anon_id, presence: true, uniqueness: true
   validates :nickname, presence: true
   validates :nickname_seed, presence: true

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,12 +43,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_000000) do
 
   create_table "favorites", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "last_message_at"
     t.string "peer_anon_id", null: false
-    t.integer "slot", null: false
+    t.datetime "removed_at"
+    t.integer "slot"
     t.datetime "updated_at", null: false
     t.string "user_anon_id", null: false
     t.index ["peer_anon_id"], name: "index_favorites_on_peer_anon_id"
-    t.index ["user_anon_id", "slot"], name: "index_favorites_on_user_anon_id_and_slot", unique: true
+    t.index ["user_anon_id", "peer_anon_id"], name: "index_favorites_on_pair_alive", unique: true, where: "(removed_at IS NULL)"
   end
 
   create_table "flagged_messages", force: :cascade do |t|

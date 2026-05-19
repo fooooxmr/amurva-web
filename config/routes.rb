@@ -40,6 +40,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :favorites, only: %i[index create destroy], param: :peer_anon_id
+
   namespace :admin do
     root to: "dashboard#show"
     resources :reports, only: %i[index show update]

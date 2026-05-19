@@ -13,6 +13,11 @@ class ConversationsController < ApplicationController
     @common_interests = compute_common_interests
     @ended = @conversation.ended_at.present?
     @messages = Messages::Store.new(@conversation.id).recent
+    @favorite = Favorite.alive
+                        .find_by(user_anon_id: @self_anon_id, peer_anon_id: @peer_anon_id)
+    @mutual_favorite = @favorite.present? &&
+                       Favorite.alive.exists?(user_anon_id: @peer_anon_id,
+                                              peer_anon_id: @self_anon_id)
     @page_title = t("conversations.title")
   end
 
