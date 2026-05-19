@@ -42,6 +42,14 @@ RSpec.describe "Chat actions", type: :system, js: true do
     expect(Report.last.reason).to eq("spam")
   end
 
+  it "«Дальше»: завершает чат и сразу запускает новый поиск" do
+    click_link_or_button I18n.t("conversations.end_and_next")
+
+    expect(page).to have_current_path(matching_path, ignore_query: true)
+    @conversation.reload
+    expect(@conversation.ended_at).to be_present
+  end
+
   it "blocks the peer (Redis block:user key) and ends the chat (R09)" do
     open_chat_action!(I18n.t("conversations.block")) do |modal|
       within(modal) { click_button I18n.t("conversations.block_dialog.confirm") }
