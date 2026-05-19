@@ -3,6 +3,10 @@
 module Messages
   class Store
     TTL = 1.hour
+    # Активная сессия (открытый чат) продлевает TTL до 24 ч, чтобы reload
+    # страницы или короткий уход с устройства не уносили историю.
+    # См. `docs/08-security-privacy.md` § Data lifecycle.
+    ACTIVE_TTL = 24.hours
     KEY_PREFIX = "conv"
 
     def initialize(conversation_id, redis: nil)
@@ -22,7 +26,20 @@ module Messages
       []
     end
 
+    # Продлевает TTL до ACTIVE_TTL — вызываем, когда участник открывает чат,
+    # чтобы не потерять историю при reload в течение суток.
+    def touch!
+      return unless key_exists?
+
+      client.expire(@key, ACTIVE_TTL.to_i)
+    end
+
     private
+
+    def key_exists?
+      result = client.exists(@key)
+      result.is_a?(Integer) ? result.positive? : !!result
+    end
 
     def client
       @redis || Rails.application.config.redis
