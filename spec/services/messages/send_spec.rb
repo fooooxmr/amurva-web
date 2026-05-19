@@ -12,6 +12,22 @@ RSpec.describe Messages::Send do
   let(:redis) { MockRedis.new }
 
   describe "#call" do
+    it "присваивает стабильный mid и эхом отдаёт его в broadcast (E11 foundation)" do
+      expect do
+        described_class.new(
+          conversation_id: conversation.id,
+          sender_anon_id: alice.anon_id,
+          body: "Hi",
+          redis: redis
+        ).call
+      end.to have_broadcasted_to(conversation).from_channel(ConversationChannel).with(
+        hash_including(event: "message", mid: a_string_matching(/\A[0-9A-Z]{26}\z/))
+      )
+
+      stored = Messages::Store.new(conversation.id, redis: redis).recent.last
+      expect(stored[:id]).to match(/\A[0-9A-Z]{26}\z/)
+    end
+
     it "appends payloads to Messages::Store and emits the ActionCable broadcast" do
       freeze_time do
         expect do

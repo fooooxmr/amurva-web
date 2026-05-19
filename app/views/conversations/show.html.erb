@@ -240,8 +240,39 @@
   <div class="chat-body" data-chat-target="scroll">
     <ul class="chat-messages" data-chat-target="list" aria-live="polite">
       <% @messages.each do |msg| %>
-        <li class="chat-message <%= msg[:sender] == @self_anon_id ? 'chat-message--mine' : 'chat-message--theirs' %>">
+        <%# `data-message-id` — стабильный ULID, ссылающийся на
+            конкретное сообщение, независимо от того, лежит ли оно
+            ещё в Redis или уже мигрировано в PG (см. ADR / E11).
+            Reactions / reply / edit / delete-флоу будут адресовать
+            сообщение именно через этот атрибут. %>
+        <li class="chat-message <%= msg[:sender] == @self_anon_id ? 'chat-message--mine' : 'chat-message--theirs' %>"
+            data-message-id="<%= msg[:id] %>"
+            data-controller="message"
+            data-action="contextmenu->message#openPicker">
           <span class="chat-message__body"><%= msg[:body] %></span>
+
+          <%# Mobile-friendly «+» — на десктопе всё ещё доступна правая
+              кнопка / long-press. Стилизуется CSS, никаких JS-листенеров
+              кроме клика на сам триггер. %>
+          <button type="button"
+                  class="chat-message__react-trigger"
+                  aria-label="<%= t('conversations.reactions.add_aria') %>"
+                  data-action="click->message#openPicker"
+                  data-message-target="trigger">+</button>
+
+          <%# Snapshot реакций — если для этого mid в БД уже что-то есть. %>
+          <% reactions = @reactions_by_mid[msg[:id]] || {} %>
+          <% my = @reactions_by_mid_for_me[msg[:id]] || [] %>
+          <ul class="chat-message__reactions" data-message-target="reactions"
+              <%= "hidden".html_safe if reactions.empty? %>>
+            <% reactions.each do |emoji, count| %>
+              <li class="chat-reaction <%= 'chat-reaction--mine' if my.include?(emoji) %>"
+                  data-emoji="<%= emoji %>">
+                <span class="chat-reaction__emoji" aria-hidden="true"><%= emoji %></span>
+                <span class="chat-reaction__count"><%= count %></span>
+              </li>
+            <% end %>
+          </ul>
         </li>
       <% end %>
     </ul>

@@ -11,14 +11,18 @@ module Messages
     end
 
     # Records a new persistent message. Plaintext is encrypted at the model
-    # layer via `Anonymity::MessageCipher`.
-    def append(sender_anon_id:, body:, expires_at: nil)
+    # layer via `Anonymity::MessageCipher`. Принимает опциональный `mid`
+    # (ULID) — если задан, мы сохраняем его в PersistentMessage#mid,
+    # чтобы клиент мог адресовать одну и ту же запись и в эфемерном
+    # (Redis), и в долгоживущем (PG) режиме одним id'ом.
+    def append(sender_anon_id:, body:, expires_at: nil, mid: nil)
       PersistentMessage.create!(
         conversation_id: @conversation_id,
         sender_anon_id: sender_anon_id,
         body: body,
         kind: "text",
-        expires_at: expires_at
+        expires_at: expires_at,
+        mid: mid
       )
     end
 
@@ -51,7 +55,8 @@ module Messages
           sender_anon_id: msg[:sender],
           body: msg[:body],
           kind: "text",
-          created_at: created_at
+          created_at: created_at,
+          mid: msg[:id]
         )
       end
     end
@@ -60,7 +65,7 @@ module Messages
 
     def serialize(message)
       {
-        id: message.id,
+        id: message.mid || message.id,
         sender: message.sender_anon_id,
         body: message.body,
         at: message.created_at.iso8601
