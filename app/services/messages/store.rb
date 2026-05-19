@@ -18,15 +18,16 @@ module Messages
     # (Messages::Send) могла связать broadcast / DB-mirror одним и тем
     # же id'ом. Если не передан — генерим сами, но почти всегда он
     # уже сгенерирован выше (для echo в WebSocket-payload).
-    def append(sender_anon_id:, body:, mid: nil)
+    def append(sender_anon_id:, body:, mid: nil, reply_to: nil)
       mid ||= ULID.generate
-      payload = {
+      data = {
         id: mid,
         sender: sender_anon_id,
         body: body,
         at: Time.current.iso8601
-      }.to_json
-      client.rpush(@key, payload)
+      }
+      data[:reply_to] = reply_to if reply_to
+      client.rpush(@key, data.to_json)
       client.expire(@key, TTL.to_i)
       mid
     end

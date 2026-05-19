@@ -15,14 +15,17 @@ module Messages
     # (ULID) — если задан, мы сохраняем его в PersistentMessage#mid,
     # чтобы клиент мог адресовать одну и ту же запись и в эфемерном
     # (Redis), и в долгоживущем (PG) режиме одним id'ом.
-    def append(sender_anon_id:, body:, expires_at: nil, mid: nil)
+    def append(sender_anon_id:, body:, expires_at: nil, mid: nil, reply_to: nil)
       PersistentMessage.create!(
         conversation_id: @conversation_id,
         sender_anon_id: sender_anon_id,
         body: body,
         kind: "text",
         expires_at: expires_at,
-        mid: mid
+        mid: mid,
+        reply_to_mid: reply_to&.dig(:mid),
+        reply_to_sender: reply_to&.dig(:sender),
+        reply_to_preview: reply_to&.dig(:preview)
       )
     end
 
@@ -64,12 +67,20 @@ module Messages
     private
 
     def serialize(message)
-      {
+      data = {
         id: message.mid || message.id,
         sender: message.sender_anon_id,
         body: message.body,
         at: message.created_at.iso8601
       }
+      if message.reply_to_mid.present?
+        data[:reply_to] = {
+          mid: message.reply_to_mid,
+          sender: message.reply_to_sender,
+          preview: message.reply_to_preview
+        }
+      end
+      data
     end
 
     def parse_at(raw)

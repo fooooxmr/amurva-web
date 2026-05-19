@@ -12,6 +12,53 @@ RSpec.describe Messages::Send do
   let(:redis) { MockRedis.new }
 
   describe "#call" do
+    describe "reply_to (E11.2)" do
+      it "прикрепляет reply_to-snapshot (mid + sender + preview) если указан валидный mid" do
+        first = described_class.new(
+          conversation_id: conversation.id,
+          sender_anon_id: bob.anon_id,
+          body: "А что вообще нравится?",
+          redis: redis
+        ).call
+
+        expect do
+          described_class.new(
+            conversation_id: conversation.id,
+            sender_anon_id: alice.anon_id,
+            body: "Я обожаю книги.",
+            redis: redis,
+            reply_to_mid: first.payload[:mid]
+          ).call
+        end.to have_broadcasted_to(conversation).from_channel(ConversationChannel).with(
+          hash_including(
+            event: "message",
+            body: "Я обожаю книги.",
+            reply_to: hash_including(mid: first.payload[:mid], sender: bob.anon_id, preview: "А что вообще нравится?")
+          )
+        )
+
+        stored = Messages::Store.new(conversation.id, redis: redis).recent.last
+        expect(stored[:reply_to]).to include(mid: first.payload[:mid])
+      end
+
+      it "молча игнорирует невалидный reply_to_mid (но письмо уходит)" do
+        expect do
+          described_class.new(
+            conversation_id: conversation.id,
+            sender_anon_id: alice.anon_id,
+            body: "Привет!",
+            redis: redis,
+            reply_to_mid: ULID.generate
+          ).call
+        end.to have_broadcasted_to(conversation).from_channel(ConversationChannel).with(
+          hash_including(event: "message", body: "Привет!")
+        )
+
+        stored = Messages::Store.new(conversation.id, redis: redis).recent.last
+        expect(stored[:reply_to]).to be_nil
+      end
+    end
+
     it "присваивает стабильный mid и эхом отдаёт его в broadcast (E11 foundation)" do
       expect do
         described_class.new(

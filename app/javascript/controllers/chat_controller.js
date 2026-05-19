@@ -26,9 +26,16 @@ export default class extends Controller {
     promotedTitle: String,
     promotedHint: String,
     promotedCta: String,
-    typingLabel: { type: String, default: "Собеседник печатает…" }
+    typingLabel: { type: String, default: "Собеседник печатает…" },
+    replyToYou: { type: String, default: "Вы" },
+    replyToPeer: { type: String, default: "Собеседник" },
+    replyPrefix: { type: String, default: "Ответ" }
   }
-  static targets = ["list", "input", "form", "scroll", "moderationBanner", "piiBanner", "typingIndicator"]
+  static targets = [
+    "list", "input", "form", "scroll",
+    "moderationBanner", "piiBanner", "typingIndicator",
+    "replyPreview", "replyPreviewTitle", "replyPreviewText"
+  ]
 
   connect() {
     if (this.endedValue) return
@@ -75,6 +82,32 @@ export default class extends Controller {
     }
 
     this.deliver(body)
+  }
+
+  // E11.2 reply: ставим/снимаем reply-state. Сам payload в `deliver`
+  // подцепит mid из `data-reply-to-mid`. Никакого глобального стейта —
+  // только DOM-атрибут, чтобы при reload состояние просто исчезло.
+  startReply(detail) {
+    if (!this.hasReplyPreviewTarget) return
+    const mid     = detail.mid
+    const sender  = detail.sender
+    const preview = detail.preview || ""
+    if (!mid) return
+
+    const who = sender === this.selfIdValue ? this.replyToYouValue : this.replyToPeerValue
+    this.replyPreviewTitleTarget.textContent = `${this.replyPrefixValue} · ${who}`
+    this.replyPreviewTextTarget.textContent  = preview
+    this.replyPreviewTarget.dataset.replyToMid = mid
+    this.replyPreviewTarget.hidden = false
+    this.inputTarget?.focus()
+  }
+
+  cancelReply() {
+    if (!this.hasReplyPreviewTarget) return
+    this.replyPreviewTarget.hidden = true
+    this.replyPreviewTarget.dataset.replyToMid = ""
+    this.replyPreviewTitleTarget.textContent = ""
+    this.replyPreviewTextTarget.textContent  = ""
   }
 
   useIcebreaker(event) {
@@ -181,8 +214,12 @@ export default class extends Controller {
 
   deliver(body) {
     this.clearEmptyState()
-    this.subscription.perform("speak", { message: body })
+    const replyToMid = this.hasReplyPreviewTarget ? this.replyPreviewTarget.dataset.replyToMid : ""
+    const payload = { message: body }
+    if (replyToMid) payload.reply_to_mid = replyToMid
+    this.subscription.perform("speak", payload)
     this.inputTarget.value = ""
+    this.cancelReply()
   }
 
   appendMessage(data) {
@@ -202,7 +239,42 @@ export default class extends Controller {
     const mine = data.sender === this.selfIdValue
     li.className = mine ? "chat-message chat-message--mine" : "chat-message chat-message--theirs"
     if (mid) li.dataset.messageId = mid
-    li.innerHTML = `<span class="chat-message__body">${this.escape(data.body)}</span>`
+    li.dataset.controller = "message"
+    li.dataset.action = "contextmenu->message#openPicker"
+
+    let quoteHtml = ""
+    if (data.reply_to && data.reply_to.mid) {
+      const r = data.reply_to
+      const who = r.sender === this.selfIdValue ? this.replyToYouValue : this.replyToPeerValue
+      quoteHtml = `
+        <button type="button"
+                class="chat-message__quote"
+                data-action="click->message#scrollToOriginal"
+                data-reply-to-mid="${this.escape(r.mid)}">
+          <span class="chat-message__quote-bar" aria-hidden="true"></span>
+          <span class="chat-message__quote-body">
+            <span class="chat-message__quote-sender">${this.escape(who)}</span>
+            <span class="chat-message__quote-text">${this.escape((r.preview || "").slice(0, 120))}</span>
+          </span>
+        </button>
+      `
+    }
+
+    const replyTriggerHtml = mine ? "" : `
+      <button type="button"
+              class="chat-message__reply-trigger"
+              data-action="click->message#startReply">↩</button>
+    `
+
+    li.innerHTML = `
+      ${quoteHtml}
+      <span class="chat-message__body">${this.escape(data.body)}</span>
+      <button type="button"
+              class="chat-message__react-trigger"
+              data-action="click->message#openPicker">+</button>
+      ${replyTriggerHtml}
+      <ul class="chat-message__reactions" hidden></ul>
+    `
     this.listTarget.appendChild(li)
     this.scrollToBottom()
   }

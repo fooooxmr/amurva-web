@@ -29,11 +29,13 @@ class ConversationChannel < ApplicationCable::Channel
     return if @conversation_id.blank?
 
     body = normalized_message_body(data)
+    reply_to_mid = normalized_reply_to(data)
 
     outcome = Messages::Send.new(
       conversation_id: @conversation_id,
       sender_anon_id: current_user.anon_id,
-      body: body
+      body: body,
+      reply_to_mid: reply_to_mid
     ).call
 
     return if outcome.ok?
@@ -59,6 +61,19 @@ class ConversationChannel < ApplicationCable::Channel
       end
     indifferent = hash.with_indifferent_access
     indifferent[:message].to_s
+  end
+
+  def normalized_reply_to(data)
+    hash =
+      case data
+      when nil then {}
+      when ActionController::Parameters then data.to_unsafe_h
+      when Hash then data
+      else {}
+      end
+    indifferent = hash.with_indifferent_access
+    mid = indifferent[:reply_to_mid].to_s
+    mid.empty? ? nil : mid
   end
 
   def participant?(conversation)

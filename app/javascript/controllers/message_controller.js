@@ -90,6 +90,49 @@ export default class extends Controller {
     }
   }
 
+  // E11.2: «↩» на чужом сообщении — поднимаем preview в chat-controller'е.
+  // Передаём только то, что уже видно в DOM: mid, sender, превью текста.
+  startReply(event) {
+    if (event && typeof event.preventDefault === "function") event.preventDefault()
+    const mid = this.element.dataset.messageId
+    if (!mid) return
+
+    const isMine = this.element.classList.contains("chat-message--mine")
+    const body = this.element.querySelector(".chat-message__body")?.textContent || ""
+    const chat = this.element.closest("[data-controller~='chat']")
+    if (!chat) return
+
+    const ctrl = this.application?.getControllerForElementAndIdentifier(chat, "chat")
+    if (!ctrl || typeof ctrl.startReply !== "function") return
+
+    ctrl.startReply({
+      mid,
+      sender: isMine ? ctrl.selfIdValue : "peer",
+      preview: body.slice(0, 120)
+    })
+  }
+
+  // Клик по quote-блоку под сообщением: скроллит к оригиналу и кратко
+  // подсвечивает его. Если оригинал уже не в DOM (например, скролл далеко
+  // не дотягивается до старого) — просто игнорируем, без всплывашек.
+  scrollToOriginal(event) {
+    if (event && typeof event.preventDefault === "function") event.preventDefault()
+    const targetMid = event?.currentTarget?.dataset?.replyToMid
+    if (!targetMid) return
+
+    const target = document.querySelector(
+      `.chat-message[data-message-id="${this.cssEscape(targetMid)}"]`
+    )
+    if (!target) return
+    target.scrollIntoView({ behavior: "smooth", block: "center" })
+    target.classList.add("chat-message--highlighted")
+    setTimeout(() => target.classList.remove("chat-message--highlighted"), 1400)
+  }
+
+  cssEscape(value) {
+    return window.CSS && CSS.escape ? CSS.escape(value) : String(value).replace(/["\\]/g, "\\$&")
+  }
+
   async toggle(emoji) {
     const mid = this.element.dataset.messageId
     if (!mid) return
