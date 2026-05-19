@@ -25,6 +25,19 @@ class User < ApplicationRecord
     banned_until.present? && banned_until > Time.current
   end
 
+  # Стоит ли пользователь сейчас в очереди матчинга? Заглядываем в тот
+  # же Redis ZSET, в который пишет `Matching::Enqueue`, и считаем
+  # пользователя «ищущим», если его anon_id ещё там. Используется в
+  # layout для решения «нужно ли рендерить background-listener»: чтобы
+  # очередь не обрывалась при переходе по вкладкам (см. PR background-
+  # matching-search).
+  def matching?
+    return false if mood.blank?
+
+    redis = Rails.application.config.redis
+    redis.zscore("match:#{mood}:ru", anon_id).present?
+  end
+
   private
 
   def interest_tags_are_strings

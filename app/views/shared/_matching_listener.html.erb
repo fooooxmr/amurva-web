@@ -1,0 +1,11 @@
+<%# Невидимый listener: держит подписку на MatchingChannel пока юзер
+       стоит в очереди, даже если он переключился с /matching на другую
+       вкладку приложения (favorites / profile / settings). При
+       событии `paired` показывает sticky-toast «Собеседник найден» с
+       CTA — клик ведёт в /conversations/:id. Не рендерится на самой
+       странице /matching (там работает основной matching-controller). %>
+<div data-controller="matching-listener"
+     data-matching-listener-open-label-value="<%= t('matching.background.open_chat') %>"
+     data-matching-listener-found-label-value="<%= t('matching.background.found') %>"
+     data-matching-listener-hint-label-value="<%= t('matching.background.hint') %>"
+     hidden></div>

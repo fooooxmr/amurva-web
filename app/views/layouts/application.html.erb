@@ -37,6 +37,10 @@
         <%= render "shared/tabbar" %>
       <% end %>
 
+      <% if current_user&.matching? && !request.path.start_with?("/matching") %>
+        <%= render "shared/matching_listener" %>
+      <% end %>
+
       <div class="toast-stack" aria-live="polite" data-testid="toast-stack">
         <% if notice.present? %>
           <div class="toast toast--notice" role="status" data-controller="toast">
