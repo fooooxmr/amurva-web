@@ -54,8 +54,21 @@ RSpec.describe "Matching flow", type: :request do
 
       get matching_path
 
+      # GET /matching теперь auto-enqueue (см. fix/ux-quick-fixes):
+      # отдельной CTA-кнопки «Найти собеседника» больше нет, страница
+      # сразу показывает индикатор поиска.
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Найти собеседника")
+      expect(response.body).to include(I18n.t("matching.searching"))
+    end
+
+    it "auto-enqueues the user on GET /matching (no second click required)" do
+      expect do
+        get matching_path
+      end.to have_enqueued_job(Matching::TryPairJob).with("quiet")
+
+      expect(response).to have_http_status(:ok)
+      redis = Rails.application.config.redis
+      expect(redis.zscore("match:quiet:ru", user.anon_id)).to be_present
     end
   end
 end

@@ -19,7 +19,10 @@ RSpec.describe "Favorites", type: :system, js: true do
       within(modal) { click_button I18n.t("conversations.favorite_dialog.add_confirm") }
     end
 
-    expect(page).to have_content(I18n.t("favorites.flash.added"), wait: 5)
+    # На странице чата notice-тосты подавлены (см. amurva-ui.css —
+    # «.page-chat .toast--notice { display: none }»): inline-фидбэк
+    # даёт сама кнопка тулбара, превращаясь в «Сохранён».
+    expect(page).to have_button(I18n.t("conversations.favorite_added"), wait: 5)
 
     real_user = User.where("anon_id NOT LIKE 'QA%'").first
     peer_id = @conversation.peer_a_anon_id == real_user.anon_id ? @conversation.peer_b_anon_id : @conversation.peer_a_anon_id

@@ -12,7 +12,9 @@ RSpec.describe "Matching", type: :system, js: true do
     pass_onboarding!(mood: "talk")
 
     visit matching_path
-    expect(page).to have_button(I18n.t("matching.find"))
+    # /matching теперь авто-enqueue — пользователь сразу видит индикатор поиска
+    # (CTA «Найти собеседника» больше не нужен, см. fix/ux-quick-fixes).
+    expect(page).to have_content(I18n.t("matching.searching"))
 
     click_button "[QA] Подсоединить фейкового собеседника"
 

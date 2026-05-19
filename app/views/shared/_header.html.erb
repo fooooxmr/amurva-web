@@ -4,4 +4,7 @@
     <span class="brand__name"><%= t("app.name") %></span>
   <% end %>
 
+  <% if current_user&.age_confirmed? && current_user.mood.present? %>
+    <%= render "shared/tabbar" %>
+  <% end %>
 </header>
