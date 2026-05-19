@@ -10,12 +10,15 @@
   <dt>Создан</dt><dd><%= l(@feedback.created_at, format: :short) %></dd>
   <dt>Статус</dt>
   <dd>
-    <% if @feedback.pending? %>
+    <% case @feedback.status %>
+    <% when "open" %>
+      <span class="admin-badge admin-badge--pending">открыт</span>
+    <% when "in_progress" %>
       <span class="admin-badge admin-badge--pending">в работе</span>
-    <% else %>
-      <span class="admin-badge admin-badge--ok">
-        закрыт <%= l(@feedback.resolved_at, format: :short) %>
-      </span>
+    <% when "resolved" %>
+      <span class="admin-badge admin-badge--ok">решён <%= l(@feedback.resolved_at, format: :short) if @feedback.resolved_at %></span>
+    <% when "dismissed" %>
+      <span class="admin-badge admin-badge--ok">отклонён</span>
     <% end %>
   </dd>
   <dt>Автор</dt>
@@ -29,31 +32,75 @@
       <span class="admin-muted">— анонимно —</span>
     <% end %>
   </dd>
+  <dt>Публичная ссылка</dt>
+  <dd>
+    <code class="admin-link-mono"><%= public_feedback_url(@feedback.public_token) %></code>
+    <span class="admin-muted">— пользователь может вернуться по ней и увидеть твой ответ</span>
+  </dd>
 </dl>
 
 <section class="admin-card">
-  <h2>Сообщение</h2>
+  <h2>Сообщение пользователя</h2>
   <pre class="admin-pre"><%= @feedback.body %></pre>
 </section>
 
+<% if @feedback.admin_reply.present? %>
+  <section class="admin-card">
+    <h2>Текущий ответ админа
+      <span class="admin-muted">(виден пользователю)</span>
+    </h2>
+    <p class="admin-muted">от <%= l(@feedback.admin_replied_at, format: :short) %></p>
+    <pre class="admin-pre"><%= @feedback.admin_reply %></pre>
+  </section>
+<% end %>
+
 <% if @feedback.admin_note.present? %>
   <section class="admin-card">
-    <h2>Заметка админа</h2>
+    <h2>Внутренняя заметка <span class="admin-muted">(не видна пользователю)</span></h2>
     <pre class="admin-pre"><%= @feedback.admin_note %></pre>
   </section>
 <% end %>
 
 <section class="admin-card">
-  <h2>Действия</h2>
+  <h2>Ответить пользователю</h2>
+  <p class="admin-muted">
+    Этот текст увидит только автор тикета — по своей публичной ссылке.
+    Опционально можно сразу сменить статус.
+  </p>
+  <%= form_with url: admin_feedback_path(@feedback), method: :patch, class: "admin-form-stack" do |f| %>
+    <%= f.hidden_field :action_kind, value: "reply" %>
+    <label>
+      Текст ответа:
+      <%= text_area_tag :admin_reply, @feedback.admin_reply, rows: 5, class: "admin-textarea",
+                        placeholder: "Спасибо за идею! Возьмём в работу в ближайшем релизе." %>
+    </label>
+    <label>
+      Новый статус:
+      <%= select_tag :status, options_for_select(Feedback::STATUSES.map { |s| [ s, s ] }, @feedback.status), class: "admin-select" %>
+    </label>
+    <%= f.submit "Отправить ответ", class: "btn btn-primary" %>
+  <% end %>
+</section>
+
+<section class="admin-card">
+  <h2>Закрыть тикет</h2>
   <% if @feedback.pending? %>
-    <%= form_with url: admin_feedback_path(@feedback), method: :patch, class: "admin-form-stack" do |f| %>
-      <%= f.hidden_field :action_kind, value: "resolve" %>
-      <label>
-        Комментарий к закрытию (необязательно):
-        <%= text_area_tag :admin_note, "", rows: 3, class: "admin-textarea", placeholder: "Что сделано / почему отказ" %>
-      </label>
-      <%= f.submit "Закрыть как решённый", class: "btn btn-primary" %>
-    <% end %>
+    <div class="admin-form-stack">
+      <%= form_with url: admin_feedback_path(@feedback), method: :patch, class: "admin-form-stack" do |f| %>
+        <%= f.hidden_field :action_kind, value: "resolve" %>
+        <label>
+          Внутренняя заметка (видна только админам):
+          <%= text_area_tag :admin_note, "", rows: 3, class: "admin-textarea", placeholder: "Что сделано / почему отказ" %>
+        </label>
+        <%= f.submit "Закрыть как решённый", class: "btn btn-primary" %>
+      <% end %>
+
+      <%= button_to "Отклонить (dismiss)",
+                    admin_feedback_path(@feedback, action_kind: "dismiss"),
+                    method: :patch,
+                    class: "btn btn-secondary",
+                    data: { turbo_confirm: "Отклонить запрос пользователя?" } %>
+    </div>
   <% else %>
     <%= button_to "Открыть заново",
                   admin_feedback_path(@feedback, action_kind: "reopen"),

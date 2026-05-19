@@ -22,12 +22,13 @@
       <p id="kind-hint" class="feedback-kinds__hint"><%= t("feedbacks.new.kind_hint") %></p>
 
       <div class="feedback-kinds__grid">
+        <% feedback_icons = { "wish" => "💡", "idea" => "✨", "bug" => "🐞", "quote_suggestion" => "✒️", "other" => "💬" } %>
         <% Feedback::KINDS.each_with_index do |kind, idx| %>
           <label class="feedback-kind feedback-kind--<%= kind %>">
             <%= f.radio_button :kind, kind, checked: (@feedback.kind || "wish") == kind, class: "feedback-kind__input" %>
             <span class="feedback-kind__inner">
               <span class="feedback-kind__icon" aria-hidden="true">
-                <%= { "wish" => "💡", "idea" => "✨", "bug" => "🐞", "other" => "💬" }[kind] %>
+                <%= feedback_icons[kind] || "💬" %>
               </span>
               <span class="feedback-kind__title"><%= t("feedbacks.kinds.#{kind}.title") %></span>
               <span class="feedback-kind__hint"><%= t("feedbacks.kinds.#{kind}.hint") %></span>

@@ -14,11 +14,18 @@ class FeedbacksController < ApplicationController
     @feedback = Feedback.new(feedback_params.merge(author_anon_id: anon_id))
 
     if @feedback.save
-      redirect_to new_feedback_path, notice: I18n.t("feedbacks.flash.success")
+      redirect_to public_feedback_path(@feedback.public_token),
+                  notice: I18n.t("feedbacks.flash.success")
     else
       flash.now[:alert] = I18n.t("feedbacks.flash.error")
       render :new, status: :unprocessable_content
     end
+  end
+
+  # Публичный show по public_token. Не палим внутренний DB id, чтобы
+  # никто не парсил `/feedbacks/1, 2, 3` и не читал чужие тикеты.
+  def show
+    @feedback = Feedback.find_by!(public_token: params[:token])
   end
 
   private
