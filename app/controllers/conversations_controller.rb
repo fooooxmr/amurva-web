@@ -12,7 +12,9 @@ class ConversationsController < ApplicationController
     @peer = User.find_by(anon_id: @peer_anon_id)
     @common_interests = compute_common_interests
     @ended = @conversation.ended_at.present?
-    @messages = Messages::Store.new(@conversation.id).recent
+    store = Messages::Store.new(@conversation.id)
+    store.touch! unless @ended
+    @messages = store.recent
     @favorite = Favorite.alive
                         .find_by(user_anon_id: @self_anon_id, peer_anon_id: @peer_anon_id)
     @mutual_favorite = @favorite.present? &&

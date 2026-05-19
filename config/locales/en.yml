@@ -16,6 +16,9 @@ en:
       age: "18+ only"
       no_photo: "No photos"
       moderation: "Live moderation"
+    resume_chat:
+      cta: "↩ Resume conversation"
+      hint: "Open chat: %{mood}. Messages live for an hour."
     index:
       headline: "Talk without a face. No photos. No swipes."
       lead: "A short chat with a stranger in the same mood — no profile, no looks."
