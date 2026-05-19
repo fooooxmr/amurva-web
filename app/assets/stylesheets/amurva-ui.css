@@ -131,6 +131,114 @@ body.app-body::before {
 
 body.app-body > .app-shell { position: relative; z-index: 1; }
 
+/* ─── Desktop layout foundation ──────────────────────────────────────
+   Раньше всё приложение жило в мобильной колонке (`--max-width: 28rem`)
+   даже на десктопе — выглядело «как мобильное приложение в большом
+   окне». На широких экранах расширяем основной контейнер и даём каждой
+   странице возможность развернуться в полноценный layout (sidebar'ы,
+   grid'ы карточек, two-column hero). Контекстная ширина управляется
+   через CSS-переменную `--page-max`, которую отдельные страницы
+   могут переопределить. */
+@media (min-width: 960px) {
+  :root { --page-max: 64rem; }
+  .app-shell    { width: min(var(--page-max, 64rem), calc(100vw - 2.5rem)); margin: 0 auto; }
+  .app-header,
+  .app-main,
+  .app-footer-inner,
+  .page-chat .app-main { max-width: 100%; }
+  .app-main { padding: 1.5rem 0 5rem; }
+
+  /* ── /favorites: grid карточек 2-3 в ряд ──────────────────────── */
+  .page-favorites { --page-max: 64rem; }
+  .page-favorites .favorites-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 0.85rem;
+  }
+  .page-favorites .favorite-card { padding: 1rem; }
+
+  /* ── /profile: две колонки — настроение (с цитатой) | интересы+bio  */
+  .page-profile { --page-max: 60rem; }
+  .page-profile .profile-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "header header"
+      "mood   tags"
+      "mood   bio"
+      "actions actions";
+    column-gap: 1.5rem;
+    row-gap: 1rem;
+    align-items: start;
+  }
+  .page-profile .profile-page__header                    { grid-area: header; }
+  .page-profile .profile-section:nth-of-type(1)          { grid-area: mood; }
+  .page-profile .profile-section:nth-of-type(2)          { grid-area: tags; }
+  .page-profile .profile-section:nth-of-type(3)          { grid-area: bio; }
+  .page-profile .profile-actions                         { grid-area: actions; }
+
+  /* ── /home: hero слева — CTA-card справа ───────────────────────── */
+  .page-home { --page-max: 64rem; }
+  .page-home .landing {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    column-gap: 2.5rem;
+    align-items: center;
+  }
+  .page-home .landing__hero       { padding: 1rem 0; }
+  .page-home .hero-title          { font-size: 2.2rem; line-height: 1.1; }
+  .page-home .hero-lead           { font-size: 1.05rem; max-width: 32rem; }
+
+  /* ── /matching: расширяем CTA-карточку, оставляем её центрированной */
+  .page-matching { --page-max: 44rem; }
+  .page-matching .matching-page { max-width: 32rem; margin-inline: auto; }
+
+  /* ── /conversations/:id: чат в центре, peer-aside справа ────────── */
+  .page-chat { --page-max: 72rem; }
+  .page-chat .chat-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-areas:
+      "header  aside"
+      "ended   aside"
+      "body    aside"
+      "composer aside";
+    column-gap: 1.5rem;
+    align-items: start;
+    min-height: calc(100dvh - 5rem);
+  }
+  .page-chat .chat-header        { grid-area: header; }
+  .page-chat .chat-ended-banner  { grid-area: ended; }
+  .page-chat .chat-body          {
+    grid-area: body;
+    /* Высота явно — иначе grid-item растягивается под content и
+       overflow-y: auto не сработает. 100dvh − (header+composer+gutter). */
+    height: calc(100dvh - 14rem);
+    min-height: 24rem;
+  }
+  .page-chat .chat-composer      { grid-area: composer; }
+  .page-chat .chat-intro {
+    grid-area: aside;
+    position: sticky;
+    top: 5rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Tabbar pill на десктопе — заметнее и расположен в шапке */
+  .app-header { padding: 1.25rem 0 0.25rem; }
+  .app-tabbar { gap: 0.5rem; }
+}
+
+@media (min-width: 1200px) {
+  :root { --page-max: 80rem; }
+  .page-chat { --page-max: 80rem; }
+  .page-chat .chat-page { grid-template-columns: minmax(0, 1fr) 22rem; }
+  .page-favorites { --page-max: 72rem; }
+}
+
 body.body-modal-open {
   overflow: hidden;
 }
