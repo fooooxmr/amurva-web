@@ -24,10 +24,17 @@ body.app-body {
   min-height: 100vh;
 }
 
+/*
+ * `app-main` / `app-footer` базовые свойства. Раньше тут было
+ * hardcoded `max-width: 40rem`, который перекрывал desktop-layout
+ * из amurva-ui.css (одинаковая specificity, но src order не
+ * помогал из-за порядка тегов <link>). Ширину контейнера теперь
+ * полностью контролирует amurva-ui.css через `--page-max` и
+ * `.app-shell` на desktop, а на мобиле — `--max-width`.
+ */
 .app-main {
   flex: 1;
   width: 100%;
-  max-width: 40rem;
   margin: 0 auto;
   padding: 2rem 1.25rem 4rem;
 }
@@ -39,7 +46,6 @@ body.app-body {
 }
 
 .app-footer-inner {
-  max-width: 40rem;
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
