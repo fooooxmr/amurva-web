@@ -1,0 +1,18 @@
+New content report
+
+ID:            <%= @report.public_id %>
+Category:      <%= @report.category %>
+Status:        <%= @report.status %>
+Submitted:     <%= @report.created_at.iso8601 %>
+Reporter IP:   sha256-hashed (<%= @report.reporter_ip_hash&.first(12) %>…)
+Country:       <%= @report.reporter_country %>
+Good faith:    <%= @report.good_faith %>
+Contact:       <%= @report.contact_email.presence || "(not provided)" %>
+Target:        <%= @report.target_locator.presence || "(not provided)" %>
+Incident at:   <%= @report.incident_at&.iso8601 || "(not provided)" %>
+
+Description:
+<%= @report.description %>
+
+---
+Open in admin: <%= Rails.application.routes.url_helpers.admin_content_report_url(@report.public_id, host: Rails.application.routes.default_url_options[:host] || "maskchat.app", protocol: "https") rescue "n/a" %>

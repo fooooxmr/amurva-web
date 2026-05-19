@@ -30,5 +30,8 @@ application.register("mood-quote", MoodQuoteController)
 import PresenceHeartbeatController from "./presence_heartbeat_controller"
 application.register("presence-heartbeat", PresenceHeartbeatController)
 
+import ConsentBannerController from "./consent_banner_controller"
+application.register("consent-banner", ConsentBannerController)
+
 import MoodPreviewController from "./mood_preview_controller"
 application.register("mood-preview", MoodPreviewController)

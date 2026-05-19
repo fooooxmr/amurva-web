@@ -1,0 +1,82 @@
+en:
+  consent_banner:
+    aria: "Consent banner"
+    title: "18+ only and no advertising cookies"
+    text_html: "MaskChat stores the minimum technical data in %{cookie} and local storage — strictly necessary for the service to work. By using MaskChat you confirm that you are 18+ (%{age}) and accept our %{privacy}."
+    cookie_link: "Cookie Policy"
+    age_link: "Age Policy"
+    privacy_link: "Privacy Policy"
+    accept: "I understand, continue"
+    read_more: "Learn more"
+
+  content_reports:
+    categories:
+      csam: "Child sexual abuse material (CSAM)"
+      terrorism: "Terrorism / extremism"
+      hate: "Discrimination / hate speech"
+      harassment: "Harassment / threats"
+      dmca: "Copyright infringement (DMCA)"
+      privacy: "Doxxing / personal data exposure"
+      other: "Other illegal content"
+    errors_heading: "Submission failed — please review the form:"
+    new:
+      title: "Report content"
+      subtitle: "If you encountered illegal or policy-violating content, please describe it. We process reports within DSA Art. 16 / DMCA / OSA timelines."
+      category_prompt: "Select a category"
+      description_placeholder: "Describe the content and circumstances. Do not attach the material itself."
+      description_hint: "Between 10 and 5,000 characters. Never forward CSAM material — doing so may itself be a criminal offence."
+      target_placeholder: "Counterpart's anon_id or a conversation reference"
+      target_hint: "If you have an `anon_id` or conversation ID — include it; it speeds up review."
+      email_placeholder: "you@example.com"
+      email_hint: "Optional. Provide one if you want a follow-up reply."
+      good_faith: "I am acting in good faith and the information in this notice is accurate (DSA Art. 16(2)(c) / DMCA §512(c)(3))."
+      submit: "Submit"
+      processing_notice_html: "Information is processed in accordance with the %{privacy}. Report log is retained for 2 years."
+    create:
+      acknowledged: "Report received. Please bookmark this page."
+    show:
+      title: "Report %{id}"
+      heading: "Report submitted"
+      id_label: "Reference:"
+      received: "We have received your report and will process it within the applicable timelines."
+      next_steps: "If you provided an e-mail we will reply there; otherwise bookmark this page for updates."
+      contact_html: "Direct correspondence: %{abuse}"
+
+  dsr_requests:
+    types:
+      access: "Access (GDPR Art. 15 / FZ-152 Art. 14)"
+      erasure: "Erasure (GDPR Art. 17)"
+      portability: "Portability (GDPR Art. 20)"
+      restriction: "Restriction (GDPR Art. 18)"
+      objection: "Objection (GDPR Art. 21)"
+      other: "Other"
+    jurisdictions:
+      eu: "European Union (GDPR)"
+      uk: "United Kingdom (UK GDPR)"
+      ru: "Russia (FZ-152)"
+      by: "Belarus (Law No. 99-Z)"
+      us_ca: "California, USA (CCPA)"
+      br: "Brazil (LGPD)"
+      other: "Other"
+    errors_heading: "Submission failed — please review the form:"
+    new:
+      title: "Data subject request"
+      subtitle: "Submit a request under GDPR / UK GDPR / FZ-152 / Law No. 99-Z / CCPA / LGPD. Response deadlines range from 14 to 45 days depending on jurisdiction."
+      type_prompt: "Select request type"
+      jurisdiction_prompt: "Select your jurisdiction"
+      jurisdiction_hint: "Jurisdiction defines the deadline: RU 14d, BY 15d, EU/UK 30d, US-CA 45d, BR 15d."
+      anon_hint: "If you used the service and know your `anon_id` — include it to speed up verification. Optional."
+      description_placeholder: "Describe your request in your own words."
+      email_hint: "This is where we'll reply. We cannot process a request without an e-mail."
+      submit: "Submit"
+      processing_notice_html: "Information is processed in accordance with the %{privacy}. Request log is retained for 5 years."
+    create:
+      acknowledged: "Request received. Bookmark this page — the deadline is visible there."
+    show:
+      title: "Request %{id}"
+      heading: "Request submitted"
+      id_label: "Reference:"
+      received: "We have received your request and will process it within the applicable deadline."
+      deadline_label: "Response deadline:"
+      deadline_jurisdiction_label: "— jurisdiction:"
+      contact_html: "Direct correspondence: %{privacy}"

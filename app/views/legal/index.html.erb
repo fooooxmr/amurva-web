@@ -1,0 +1,29 @@
+<% content_for :title, @locale == :en ? "Legal documents — MaskChat" : "Юридические документы — MaskChat" %>
+
+<article class="legal-index card stack">
+  <header class="legal-index__header">
+    <h1 class="page-title">
+      <%= @locale == :en ? "Legal documents" : "Юридические документы" %>
+    </h1>
+    <p class="text-muted">
+      <%= @locale == :en ? "All MaskChat legal notices in one place. Each document is published in Russian and English; both languages are equally authoritative." : "Все юридические документы MaskChat в одном месте. Каждый — на русском и английском; оба языка равноправны." %>
+    </p>
+  </header>
+
+  <ul class="legal-index__list">
+    <% LegalController::DOCUMENTS.each do |slug, spec| %>
+      <li class="legal-index__item">
+        <%= link_to legal_document_path(slug: slug, locale: @locale), class: "legal-index__link" do %>
+          <span class="legal-index__title">
+            <%= spec.dig(:titles, @locale.to_sym) || spec.dig(:titles, :en) %>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <footer class="legal-index__footer text-muted">
+    <%= @locale == :en ? "Source markdown:" : "Исходники:" %>
+    <code>app/legal/*.md</code>
+  </footer>
+</article>

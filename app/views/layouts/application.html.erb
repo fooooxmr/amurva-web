@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<%= I18n.locale %>">
   <head>
     <title><%= browser_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -20,7 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
     <meta name="theme-color" content="#080c12">
 
-    <%= stylesheet_link_tag "app", "amurva-ui", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "app", "amurva-ui", "legal", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
@@ -78,14 +78,10 @@
         <% end %>
       </div>
 
+      <%= render "shared/consent_banner" %>
+
       <footer class="app-footer">
-        <nav class="app-footer-inner" aria-label="<%= t('layouts.footer.privacy') %>">
-          <%= link_to t("layouts.footer.privacy"), privacy_path %>
-          <%= link_to t("layouts.footer.terms"), terms_path %>
-          <%= link_to t("layouts.footer.guidelines"), community_guidelines_path %>
-          <%= link_to t("layouts.footer.about"), about_path %>
-          <%= link_to t("layouts.footer.feedback"), new_feedback_path, class: "app-footer__feedback" %>
-        </nav>
+        <%= render "shared/footer" %>
 
         <% if qa_tools_enabled? %>
           <div class="qa-toolbar" data-testid="qa-toolbar">

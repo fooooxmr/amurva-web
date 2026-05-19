@@ -1,0 +1,15 @@
+New Data Subject Request
+
+ID:            <%= @dsr.public_id %>
+Type:          <%= @dsr.request_type %>
+Jurisdiction:  <%= @dsr.jurisdiction %>
+Anon ID:       <%= @dsr.anon_id.presence || "(not provided)" %>
+Status:        <%= @dsr.status %>
+Submitted:     <%= @dsr.created_at.iso8601 %>
+DEADLINE:      <%= @dsr.deadline_at.iso8601 %>  (<%= @dsr.days_until_deadline %> days)
+Contact:       <%= @dsr.contact_email %>
+Requester IP:  sha256-hashed (<%= @dsr.requester_ip_hash&.first(12) %>…)
+Country:       <%= @dsr.requester_country %>
+
+Description:
+<%= @dsr.description %>

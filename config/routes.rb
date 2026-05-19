@@ -24,10 +24,37 @@ Rails.application.routes.draw do
     post :complete
   end
 
-  get "privacy", to: "pages#privacy"
-  get "terms", to: "pages#terms"
-  get "community-guidelines", to: "pages#community_guidelines"
-  get "about", to: "pages#about"
+  # Legal documents — version-controlled in app/legal/*.md, rendered by
+  # LegalController. ru is default-locale without prefix; en is under /en.
+  scope "(:locale)", locale: /en/, defaults: { locale: "ru" } do
+    get "legal",         to: "legal#index", as: :legal_index
+    get "legal/:slug",   to: "legal#show",  as: :legal_document,
+                        constraints: { slug: /[a-z][a-z0-9\-]+/ }
+  end
+
+  # Public forms — notice-and-takedown + Data Subject Requests.
+  # GET /report → form; POST /report → submission; GET /report/:id → ack.
+  get  "/report",      to: "content_reports#new",    as: :new_content_report
+  post "/report",      to: "content_reports#create", as: :content_reports
+  get  "/report/:id",  to: "content_reports#show",   as: :content_report,
+                       constraints: { id: /REP-[A-Z0-9]+/ }
+
+  get  "/dsr-request",     to: "dsr_requests#new",    as: :new_dsr_request
+  post "/dsr-request",     to: "dsr_requests#create", as: :dsr_requests
+  get  "/dsr-request/:id", to: "dsr_requests#show",   as: :dsr_request,
+                           constraints: { id: /DSR-[A-Z0-9]+/ }
+
+  # UK Online Safety Act 2023 s. 12 — geoblock with explanation page.
+  get "/blocked/uk", to: "blocked#uk", as: :blocked_uk
+
+  # Sitemap for search engines + transparency.
+  get "/sitemap.xml", to: "sitemaps#index", defaults: { format: :xml }
+
+  # Backward-compatible redirects from pre-v1.0 stub pages.
+  get "privacy",              to: redirect("/legal/privacy-policy", status: 301)
+  get "terms",                to: redirect("/legal/terms-of-service", status: 301)
+  get "community-guidelines", to: redirect("/legal/community-guidelines", status: 301)
+  get "about",                to: redirect("/legal/imprint", status: 301)
 
   get "health", to: "health#show"
 

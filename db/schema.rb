@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_214500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,6 +24,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_200000) do
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_admin_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_admin_users_on_reset_password_token", unique: true
+  end
+
+  create_table "content_reports", primary_key: "public_id", id: :string, force: :cascade do |t|
+    t.string "category", null: false
+    t.string "contact_email"
+    t.datetime "created_at", null: false
+    t.text "description", null: false
+    t.boolean "good_faith", default: false, null: false
+    t.datetime "incident_at"
+    t.string "reporter_country"
+    t.string "reporter_ip_hash"
+    t.text "resolution_note"
+    t.datetime "resolved_at"
+    t.string "status", default: "received", null: false
+    t.string "target_locator"
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_content_reports_on_category"
+    t.index ["created_at"], name: "index_content_reports_on_created_at"
+    t.index ["reporter_ip_hash"], name: "index_content_reports_on_reporter_ip_hash"
+    t.index ["status"], name: "index_content_reports_on_status"
   end
 
   create_table "conversations", id: :string, force: :cascade do |t|
@@ -42,6 +62,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_200000) do
     t.index ["peer_a_anon_id"], name: "index_conversations_on_peer_a_anon_id"
     t.index ["peer_b_anon_id"], name: "index_conversations_on_peer_b_anon_id"
     t.index ["persistent"], name: "index_conversations_on_persistent", where: "(persistent = true)"
+  end
+
+  create_table "dsr_requests", primary_key: "public_id", id: :string, force: :cascade do |t|
+    t.string "anon_id"
+    t.string "contact_email", null: false
+    t.datetime "created_at", null: false
+    t.datetime "deadline_at", null: false
+    t.text "description", null: false
+    t.string "jurisdiction", null: false
+    t.string "request_type", null: false
+    t.string "requester_country"
+    t.string "requester_ip_hash"
+    t.text "resolution_note"
+    t.datetime "resolved_at"
+    t.string "status", default: "received", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_dsr_requests_on_created_at"
+    t.index ["deadline_at"], name: "index_dsr_requests_on_deadline_at"
+    t.index ["requester_ip_hash"], name: "index_dsr_requests_on_requester_ip_hash"
+    t.index ["status"], name: "index_dsr_requests_on_status"
   end
 
   create_table "favorites", force: :cascade do |t|

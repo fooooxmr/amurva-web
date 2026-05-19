@@ -4,11 +4,22 @@ en:
 
   layouts:
     footer:
+      legal_aria: "Legal documents"
+      secondary_aria: "Contacts and requests"
+      meta_aria: "Additional"
+      lang_aria: "Language"
       privacy: "Privacy"
       terms: "Terms"
-      guidelines: "Community guidelines"
+      guidelines: "Community Guidelines"
+      cookie: "Cookies"
+      age: "18+"
+      takedown: "Reports"
+      imprint: "Imprint"
+      transparency: "Transparency"
+      report: "Report content"
+      dsr: "Data request"
       about: "About"
-      feedback: "Shape Amurva"
+      feedback: "Shape MaskChat"
     toast:
       close: "Dismiss"
     tabbar:
