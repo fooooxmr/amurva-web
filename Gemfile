@@ -22,6 +22,12 @@ gem "jbuilder"
 # Anonymous identity (ULID for `users.anon_id`, `conversations.id`)
 gem "ulid"
 
+# Полный набор русских/английских переводов для встроенных
+# хелперов Rails: `time_ago_in_words`, число падежей, формат
+# дат и т.д. Без этого view показывает «Translation missing:
+# ru.datetime.distance_in_words.x_minutes».
+gem "rails-i18n", "~> 8.0"
+
 # Admin authentication
 gem "devise", "~> 5.0", ">= 5.0.3"
 
