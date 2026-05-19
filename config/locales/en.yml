@@ -119,6 +119,7 @@ en:
       remove_confirm: "Remove"
       cancel: "Cancel"
     mutual_badge: "★★ Mutual"
+    persistent_badge: "Mutual — chat history kept"
 
   favorites:
     title: "Favorites"

@@ -43,13 +43,24 @@ module Messages
 
       store.append(sender_anon_id: @sender_anon_id, body: @body)
 
+      persistent_message = nil
+      if conversation.persistent?
+        persistent_message = Messages::PersistentStore.new(@conversation_id).append(
+          sender_anon_id: @sender_anon_id,
+          body: @body,
+          expires_at: persistent_expiry(conversation)
+        )
+      end
+
       payload = {
         event: "message",
         conversation_id: @conversation_id,
         sender: @sender_anon_id,
         body: @body,
-        at: Time.current.iso8601
+        at: (persistent_message&.created_at || Time.current).iso8601,
+        persistent: conversation.persistent?
       }
+      payload[:id] = persistent_message.id if persistent_message
       ConversationChannel.broadcast_to(conversation, payload)
 
       run_anti_grooming(conversation)
@@ -70,6 +81,13 @@ module Messages
 
     def store
       Messages::Store.new(@conversation_id, redis: @redis)
+    end
+
+    def persistent_expiry(conversation)
+      seconds = conversation.self_destruct_seconds
+      return nil unless seconds&.positive?
+
+      seconds.seconds.from_now
     end
 
     # @return [Symbol, nil] rejection reason or nil when allowed

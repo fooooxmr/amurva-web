@@ -13,6 +13,7 @@ class FavoritesController < ApplicationController
     result = Favorites::Toggle.new(actor_anon_id: current_user.anon_id, peer_anon_id: peer).call
 
     if result.ok?
+      promote_to_persistent_if_mutual(peer) if result.state == :added
       flash[:notice] = t(result.state == :added ? "favorites.flash.added" : "favorites.flash.removed")
       redirect_back fallback_location: favorites_path
     else
@@ -34,6 +35,13 @@ class FavoritesController < ApplicationController
   end
 
   private
+
+  def promote_to_persistent_if_mutual(peer_anon_id)
+    Favorites::PromoteToPersistent.new(
+      actor_anon_id: current_user.anon_id,
+      peer_anon_id: peer_anon_id
+    ).call
+  end
 
   def require_onboarded!
     return if current_user&.age_confirmed?

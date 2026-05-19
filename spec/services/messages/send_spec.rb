@@ -123,5 +123,35 @@ RSpec.describe Messages::Send do
 
       expect(outcome.error).to eq(:conversation_not_found)
     end
+
+    context "when the conversation is persistent (mutual favorite)" do
+      before { conversation.update!(persistent: true) }
+
+      it "dual-writes the encrypted body into persistent_messages" do
+        described_class.new(
+          conversation_id: conversation.id,
+          sender_anon_id: alice.anon_id,
+          body: "saved forever",
+          redis: redis
+        ).call
+
+        rows = PersistentMessage.where(conversation_id: conversation.id)
+        expect(rows.count).to eq(1)
+        expect(rows.first.body).to eq("saved forever")
+      end
+
+      it "applies self_destruct_seconds to expires_at when set" do
+        conversation.update!(self_destruct_seconds: 60)
+
+        described_class.new(
+          conversation_id: conversation.id,
+          sender_anon_id: alice.anon_id,
+          body: "tick",
+          redis: redis
+        ).call
+
+        expect(PersistentMessage.last.expires_at).to be_within(5.seconds).of(60.seconds.from_now)
+      end
+    end
   end
 end
