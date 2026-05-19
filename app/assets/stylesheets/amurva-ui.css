@@ -146,7 +146,12 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
   .app-main,
   .app-footer-inner,
   .page-chat .app-main { max-width: 100%; }
-  .app-main { padding: 1.5rem 0 5rem; }
+  /* `.app-main` базово имеет `justify-content: center` (нужно
+     для коротких mobile-страниц вроде онбординга). На desktop
+     это даёт огромные пустые поля сверху и снизу для длинных
+     view (главная, профиль, чат), поэтому переключаем выравнивание
+     на верхнюю кромку и оставляем достаточный top-padding. */
+  .app-main { padding: 1.5rem 0 5rem; justify-content: flex-start; }
 
   /* ── /favorites: grid карточек 2-3 в ряд ──────────────────────── */
   .page-favorites { --page-max: 64rem; }
@@ -181,13 +186,31 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
   .page-home { --page-max: 64rem; }
   .page-home .landing {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    column-gap: 2.5rem;
+    /* Фикс-ширина у CTA-card (24rem ≈ 380px), чтобы `.btn-block` не
+       сжимался до неюзабельного состояния, а текст «Найти
+       собеседника» помещался в одну строку. Левый hero забирает
+       остаток (`1fr` от свободного места). */
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    column-gap: 3rem;
     align-items: center;
+    min-height: 60vh;
+    padding-top: 2rem;
   }
   .page-home .landing__hero       { padding: 1rem 0; }
-  .page-home .hero-title          { font-size: 2.2rem; line-height: 1.1; }
-  .page-home .hero-lead           { font-size: 1.05rem; max-width: 32rem; }
+  .page-home .hero-title          { font-size: 2.4rem; line-height: 1.1; max-width: 28rem; }
+  .page-home .hero-lead           { font-size: 1.05rem; max-width: 30rem; }
+
+  /* CTA-карточка справа — даёт ощущение «фокус приглашения»: чуть
+     поднимается тенью, дышит акцентным свечением. Не растягивается
+     на больший размер, даже когда grid даёт больше — приятнее, когда
+     у CTA есть «вес», а не размытое поле. */
+  .page-home .landing .card--cta {
+    width: 100%;
+    padding: 1.5rem;
+    box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(232, 165, 116, 0.1);
+  }
+  .page-home .landing .btn-lg { padding: 0.95rem 1.1rem; font-size: 1rem; white-space: nowrap; }
 
   /* ── /matching: расширяем CTA-карточку, оставляем её центрированной */
   .page-matching { --page-max: 44rem; }
@@ -232,11 +255,24 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
   .app-tabbar { gap: 0.5rem; }
 }
 
-@media (min-width: 1200px) {
-  :root { --page-max: 80rem; }
-  .page-chat { --page-max: 80rem; }
+/* ─── Wide-desktop (≥1280px) ──────────────────────────────────────
+   Большинство ноутбуков/десктопов имеют ≥1440px. На 1024-px колонке
+   контент выглядит «приклеенным к центру», а вокруг — мёртвые поля.
+   На широких экранах расширяем `--page-max` и пере-задаём grid'ы,
+   чтобы layout «дышал» (hero с большим title, более просторная
+   chat-aside, более крупная сетка favorites). */
+@media (min-width: 1280px) {
+  :root            { --page-max: 80rem; }
+  .page-home       { --page-max: 78rem; }
+  .page-favorites  { --page-max: 76rem; }
+  .page-profile    { --page-max: 68rem; }
+  .page-chat       { --page-max: 84rem; }
+
+  .page-home .landing { grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 4rem; }
+  .page-home .hero-title { font-size: 3rem; max-width: 30rem; }
+  .page-home .hero-lead  { font-size: 1.1rem; }
+
   .page-chat .chat-page { grid-template-columns: minmax(0, 1fr) 22rem; }
-  .page-favorites { --page-max: 72rem; }
 }
 
 body.body-modal-open {
