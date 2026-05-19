@@ -137,9 +137,18 @@ en:
   favorites:
     title: "Favorites"
     nav: "Favorites"
+    total:
+      one: "%{count} partner"
+      other: "%{count} partners"
     empty_title: "Nothing here yet"
     empty_hint: "When you save a partner, their card appears here so you can return to the chat later."
     last_seen: "Last contact: %{when}"
+    no_messages_yet: "No messages yet"
+    preview:
+      you: "You:"
+    pagination:
+      aria: "Pagination"
+      page_of: "%{current} of %{total}"
     open_chat: "Open chat"
     open_chat_disabled: "No chat yet"
     remove: "Remove"

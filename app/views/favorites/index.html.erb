@@ -3,9 +3,14 @@
 <section class="favorites-page">
   <header class="favorites-page__header">
     <h1 class="page-title"><%= t("favorites.title") %></h1>
+    <% if @list.total_count.positive? %>
+      <p class="favorites-page__count">
+        <%= t("favorites.total", count: @list.total_count) %>
+      </p>
+    <% end %>
   </header>
 
-  <% if @entries.empty? %>
+  <% if @list.empty? %>
     <div class="favorites-empty card">
       <p class="favorites-empty__title"><%= t("favorites.empty_title") %></p>
       <p class="favorites-empty__hint"><%= t("favorites.empty_hint") %></p>
@@ -13,68 +18,75 @@
     </div>
   <% else %>
     <ul class="favorites-list" role="list">
-      <% @entries.each do |entry| %>
+      <% @list.each do |entry| %>
         <% peer = entry.peer %>
         <% conv = entry.latest_conversation %>
         <% peer_id = entry.favorite.peer_anon_id %>
-        <li class="favorite-card <%= 'favorite-card--clickable' if conv %>">
-          <%# Вся карточка — кликабельная зона: клик ведёт в чат. Меню «⋮» и
-              кнопка «Удалить» позиционируются поверх и stopPropagation-ят
-              клик, чтобы пользователь случайно не открыл чат, нажимая
-              «Удалить». %>
+        <% preview = entry.last_message_preview %>
+        <% mine_last = entry.last_message && peer && entry.last_message[:sender_anon_id] == current_user.anon_id %>
+        <li class="favorite-row <%= 'favorite-row--clickable' if conv %>">
           <% if conv %>
             <%= link_to conversation_path(conv),
-                        class: "favorite-card__link",
+                        class: "favorite-row__link",
                         aria: { label: t("favorites.open_chat") } do %>
               <span class="visually-hidden"><%= t("favorites.open_chat") %></span>
             <% end %>
           <% end %>
 
-          <div class="favorite-card__avatar" aria-hidden="true">
+          <div class="favorite-row__avatar" aria-hidden="true">
             <%= peer&.mood ? mood_emoji(peer.mood) : "🌙" %>
           </div>
+
           <% peer_online = peer ? Presence::Tracker.online?(peer.anon_id) : false %>
-          <div class="favorite-card__main">
-            <div class="favorite-card__topline">
-              <span class="favorite-card__name">
+
+          <div class="favorite-row__body">
+            <div class="favorite-row__topline">
+              <span class="favorite-row__name">
                 <%= peer&.nickname.presence || t("conversations.peer_label") %>
               </span>
               <% if peer %>
-                <span class="favorite-card__presence <%= peer_online ? 'favorite-card__presence--online' : '' %>"
+                <span class="favorite-row__presence <%= peer_online ? 'favorite-row__presence--online' : '' %>"
                       data-presence-anon-id="<%= peer.anon_id %>"
                       data-presence-status="<%= peer_online ? 'online' : 'offline' %>"
                       title="<%= peer_online ? t('conversations.presence.online') : (peer.last_seen_at ? t('conversations.presence.last_seen', at: time_ago_in_words(peer.last_seen_at)) : t('conversations.presence.offline')) %>"
                       aria-label="<%= peer_online ? t('conversations.presence.online') : t('conversations.presence.offline') %>">
                 </span>
               <% end %>
-              <% if peer&.mood.present? %>
-                <span class="favorite-card__mood-pill"><%= t("moods.#{peer.mood}") %></span>
-              <% end %>
               <% if entry.mutual? %>
-                <span class="favorite-card__mutual"><%= t("favorites.mutual") %></span>
+                <span class="favorite-row__mutual" title="<%= t('favorites.mutual') %>">★</span>
               <% end %>
+              <span class="favorite-row__time"><%= l(entry.last_message_at, format: :short) %></span>
             </div>
-            <% if peer&.bio.present? %>
-              <p class="favorite-card__bio"><%= peer.bio %></p>
-            <% end %>
-            <% if entry.common_interests.any? %>
-              <ul class="favorite-card__chips" role="list">
-                <% entry.common_interests.take(4).each do |key| %>
-                  <li class="favorite-card__chip"><%= t("onboarding.tags.options.#{key}", default: key.humanize) %></li>
+
+            <% if preview %>
+              <p class="favorite-row__preview">
+                <% if mine_last %>
+                  <span class="favorite-row__preview-prefix"><%= t("favorites.preview.you") %></span>
                 <% end %>
-              </ul>
+                <%= preview %>
+              </p>
+            <% elsif peer&.bio.present? %>
+              <p class="favorite-row__preview favorite-row__preview--bio"><%= peer.bio.truncate(120) %></p>
+            <% else %>
+              <p class="favorite-row__preview favorite-row__preview--empty"><%= t("favorites.no_messages_yet") %></p>
             <% end %>
-            <p class="favorite-card__meta">
-              <%= t("favorites.last_seen", when: l((entry.favorite.last_message_at || entry.favorite.created_at), format: :short)) %>
-            </p>
+
+            <% if entry.common_interests.any? || peer&.mood.present? %>
+              <div class="favorite-row__tags">
+                <% if peer&.mood.present? %>
+                  <span class="favorite-row__tag favorite-row__tag--mood"><%= t("moods.#{peer.mood}") %></span>
+                <% end %>
+                <% entry.common_interests.take(3).each do |key| %>
+                  <span class="favorite-row__tag"><%= t("onboarding.tags.options.#{key}", default: key.humanize) %></span>
+                <% end %>
+              </div>
+            <% end %>
           </div>
-          <div class="favorite-card__actions">
-            <% unless conv %>
-              <span class="favorite-card__hint"><%= t("favorites.open_chat_disabled") %></span>
-            <% end %>
-            <details class="favorite-card__menu">
-              <summary class="favorite-card__menu-trigger" aria-label="<%= t('favorites.actions.menu') %>">⋮</summary>
-              <div class="favorite-card__menu-panel" role="menu">
+
+          <div class="favorite-row__actions">
+            <details class="favorite-row__menu">
+              <summary class="favorite-row__menu-trigger" aria-label="<%= t('favorites.actions.menu') %>">⋮</summary>
+              <div class="favorite-row__menu-panel" role="menu">
                 <%= render "favorites/action_button",
                            key: "delete_self",
                            peer_id: peer_id,
@@ -115,5 +127,25 @@
         </li>
       <% end %>
     </ul>
+
+    <% if @list.total_pages > 1 %>
+      <nav class="favorites-pager" aria-label="<%= t('favorites.pagination.aria') %>">
+        <% if @list.first_page? %>
+          <span class="favorites-pager__btn favorites-pager__btn--disabled">←</span>
+        <% else %>
+          <%= link_to "←", favorites_path(page: @list.page - 1), class: "favorites-pager__btn", rel: "prev" %>
+        <% end %>
+
+        <span class="favorites-pager__info">
+          <%= t("favorites.pagination.page_of", current: @list.page, total: @list.total_pages) %>
+        </span>
+
+        <% if @list.last_page? %>
+          <span class="favorites-pager__btn favorites-pager__btn--disabled">→</span>
+        <% else %>
+          <%= link_to "→", favorites_path(page: @list.page + 1), class: "favorites-pager__btn", rel: "next" %>
+        <% end %>
+      </nav>
+    <% end %>
   <% end %>
 </section>

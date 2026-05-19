@@ -153,14 +153,11 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
      на верхнюю кромку и оставляем достаточный top-padding. */
   .app-main { padding: 1.5rem 0 5rem; justify-content: flex-start; }
 
-  /* ── /favorites: grid карточек 2-3 в ряд ──────────────────────── */
-  .page-favorites { --page-max: 64rem; }
-  .page-favorites .favorites-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-    gap: 0.85rem;
-  }
-  .page-favorites .favorite-card { padding: 1rem; }
+  /* ── /favorites: компактный список (а не плитки), под mobile-чат-list
+       (как inbox). Десктоп получает чуть больше воздуха через
+       --page-max, но сама ширина колонки сохраняется — так удобнее
+       сканировать глазом, чем 2-3 плитки в ряд. */
+  .page-favorites { --page-max: 56rem; }
 
   /* ── /profile: две колонки — настроение | интересы+bio ─────────────
      HTML-структура: `.profile-page > .profile-page__header + form + .profile-actions`
@@ -2648,4 +2645,237 @@ body.body-modal-open {
   color: var(--muted);
   font-size: 0.9rem;
   font-style: italic;
+}
+
+/* ─── Favorites list redesign — row layout с preview последнего сообщения.
+       Заменяет старый «grid плиток 2-3 в ряд». Список как inbox в
+       мессенджере: аватар + имя/время / preview / tags + кнопка «⋮».
+       Кликабельная зона — вся карточка (overlay через ::before
+       z-index трюк не нужен, используем абсолютно позиционированный
+       `<a>` с inset:0 и явный stopPropagation для меню `<details>`). */
+.favorites-page__count {
+  margin: 0.25rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.favorites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorite-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.favorite-row--clickable { cursor: pointer; }
+.favorite-row--clickable:hover {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+.favorite-row__link {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+  /* Без visible content — overlay-кликабельная зона.
+     Меню `<details>` лежит сверху по z-index. */
+}
+
+.favorite-row__avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.favorite-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  z-index: 0;
+}
+
+.favorite-row__topline {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+}
+
+.favorite-row__name {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.favorite-row__presence {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+.favorite-row__presence--online,
+.favorite-row__presence[data-presence-status="online"] {
+  background: #5ce6a4;
+  box-shadow: 0 0 6px rgba(92, 230, 164, 0.5);
+}
+
+.favorite-row__mutual {
+  color: var(--accent);
+  font-size: 0.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.favorite-row__time {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.favorite-row__preview {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.favorite-row__preview--bio   { font-style: italic; }
+.favorite-row__preview--empty { color: rgba(255, 255, 255, 0.3); font-style: italic; }
+
+.favorite-row__preview-prefix {
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 500;
+  margin-right: 0.2rem;
+}
+
+.favorite-row__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.favorite-row__tag {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.favorite-row__tag--mood {
+  background: rgba(232, 165, 116, 0.12);
+  color: var(--accent);
+}
+
+.favorite-row__actions {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.favorite-row__menu       { position: relative; }
+.favorite-row__menu summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.favorite-row__menu summary::-webkit-details-marker { display: none; }
+.favorite-row__menu summary:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+.favorite-row__menu[open] summary { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+
+.favorite-row__menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 10;
+  min-width: 16rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  background: rgba(20, 26, 36, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.favorite-row__menu-panel .btn {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+/* ─── Pager (минималистичная пагинация без gem'а). */
+.favorites-pager {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.85rem;
+}
+.favorites-pager__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: background 120ms ease;
+}
+.favorites-pager__btn:hover { background: rgba(255, 255, 255, 0.10); }
+.favorites-pager__btn--disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.favorites-pager__info {
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-width: 6rem;
+  text-align: center;
 }
