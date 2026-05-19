@@ -19,7 +19,11 @@ RSpec.describe "Favorites", type: :system, js: true do
       within(modal) { click_button I18n.t("conversations.favorite_dialog.add_confirm") }
     end
 
-    expect(Favorite.alive.where(peer_anon_id: @conversation.peer_b_anon_id)).to exist
+    expect(page).to have_content(I18n.t("favorites.flash.added"), wait: 5)
+
+    real_user = User.where("anon_id NOT LIKE 'QA%'").first
+    peer_id = @conversation.peer_a_anon_id == real_user.anon_id ? @conversation.peer_b_anon_id : @conversation.peer_a_anon_id
+    expect(Favorite.alive.where(user_anon_id: real_user.anon_id, peer_anon_id: peer_id)).to exist
 
     visit favorites_path
     expect(page).to have_css(".favorite-card")

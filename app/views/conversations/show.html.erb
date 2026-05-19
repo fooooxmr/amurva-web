@@ -93,12 +93,18 @@
                 <h2 id="report-title" class="modal__title"><%= t("conversations.report_dialog.title") %></h2>
                 <p class="modal__hint"><%= t("conversations.report_dialog.hint") %></p>
                 <%= form_with url: report_conversation_path(@conversation), method: :post, class: "stack" do %>
-                  <%= label_tag :reason, t("conversations.report_reason_label"), class: "sr-only" %>
-                  <%= select_tag :reason,
-                                 options_for_select(Report::REASONS.map { |r| [t("reports.reasons.#{r}"), r] }),
-                                 required: true,
-                                 class: "chat-input",
-                                 id: "report-reason" %>
+                  <fieldset class="report-reasons" aria-describedby="report-title">
+                    <legend class="sr-only"><%= t("conversations.report_reason_label") %></legend>
+                    <% Report::REASONS.each_with_index do |reason, idx| %>
+                      <label class="report-reason">
+                        <%= radio_button_tag :reason, reason, idx.zero?, required: true, class: "report-reason__input" %>
+                        <span class="report-reason__label">
+                          <span class="report-reason__title"><%= t("reports.reasons.#{reason}") %></span>
+                          <span class="report-reason__hint"><%= t("reports.reason_hints.#{reason}", default: "") %></span>
+                        </span>
+                      </label>
+                    <% end %>
+                  </fieldset>
                   <div class="modal__actions">
                     <button type="button" class="btn btn-secondary" data-action="modal#close"><%= t("conversations.report_dialog.cancel") %></button>
                     <%= submit_tag t("conversations.report"), class: "btn btn-danger" %>

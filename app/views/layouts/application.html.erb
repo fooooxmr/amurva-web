@@ -24,22 +24,33 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body class="app-body <%= content_for?(:body_class) ? yield(:body_class) : '' %>">
+  <% show_tabbar = current_user&.age_confirmed? && current_user.mood.present? %>
+  <body class="app-body <%= content_for?(:body_class) ? yield(:body_class) : '' %> <%= 'has-tabbar' if show_tabbar %>">
     <div class="app-shell">
       <%= render "shared/header" %>
-      <% if notice.present? %>
-        <div class="flash flash-notice" role="status"><%= notice %></div>
-      <% end %>
-      <% if alert.present? %>
-        <div class="flash flash-alert" role="alert"><%= alert %></div>
-      <% end %>
-      <% if flash[:matching_enqueued] %>
-        <div class="flash flash-status" role="status"><%= t("matching.enqueued") %></div>
-      <% end %>
 
       <main class="app-main">
         <%= yield %>
       </main>
+
+      <% if show_tabbar %>
+        <%= render "shared/tabbar" %>
+      <% end %>
+
+      <div class="toast-stack" aria-live="polite" data-testid="toast-stack">
+        <% if notice.present? %>
+          <div class="toast toast--notice" role="status" data-controller="toast">
+            <span class="toast__body"><%= notice %></span>
+            <button type="button" class="toast__close" aria-label="<%= t('layouts.toast.close') %>" data-action="toast#dismiss">×</button>
+          </div>
+        <% end %>
+        <% if alert.present? %>
+          <div class="toast toast--alert" role="alert" data-controller="toast">
+            <span class="toast__body"><%= alert %></span>
+            <button type="button" class="toast__close" aria-label="<%= t('layouts.toast.close') %>" data-action="toast#dismiss">×</button>
+          </div>
+        <% end %>
+      </div>
 
       <footer class="app-footer">
         <nav class="app-footer-inner" aria-label="<%= t('layouts.footer.privacy') %>">

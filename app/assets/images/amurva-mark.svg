@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 512 512" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="amurva-bubble" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0b88a"/>
+      <stop offset="100%" stop-color="#e8a574"/>
+    </linearGradient>
+    <filter id="amurva-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g filter="url(#amurva-glow)">
+    <path d="M 268 96
+             a 152 152 0 1 1 -88 280
+             l -52 32
+             l 16 -64
+             a 152 152 0 0 1 124 -248 z"
+          fill="none" stroke="url(#amurva-bubble)" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+
+    <path d="M 320 188
+             a 80 80 0 1 0 -8 116
+             a 64 64 0 1 1 8 -116 z"
+          fill="url(#amurva-bubble)" opacity="0.92"/>
+  </g>
+
+  <circle cx="372" cy="356" r="14" fill="#6eb5d9" opacity="0.95"/>
+</svg>

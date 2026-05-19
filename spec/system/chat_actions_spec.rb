@@ -30,7 +30,7 @@ RSpec.describe "Chat actions", type: :system, js: true do
   it "creates a Report and ends the conversation when user reports (R08)" do
     open_chat_action!(I18n.t("conversations.report")) do |modal|
       within(modal) do
-        select I18n.t("reports.reasons.spam"), from: "reason"
+        find("label.report-reason", text: I18n.t("reports.reasons.spam")).click
         click_button I18n.t("conversations.report")
       end
     end

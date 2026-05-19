@@ -8,6 +8,13 @@ en:
       terms: "Terms"
       guidelines: "Community guidelines"
       about: "About"
+    toast:
+      close: "Dismiss"
+    tabbar:
+      home: "Home"
+      search: "Search"
+      favorites: "Saved"
+      profile: "Profile"
 
   home:
     title: "Home"
@@ -245,6 +252,20 @@ en:
       cancel: "Cancel"
     flash:
       updated: "Profile saved."
+
+  reports:
+    reasons:
+      harassment: "Harassment / abuse"
+      spam: "Spam"
+      csam_suspect: "Possible content involving minors"
+      scam: "Scam"
+      other: "Something else"
+    reason_hints:
+      harassment: "Threats, insults, pressure"
+      spam: "Ads, links, repeated text"
+      csam_suspect: "Sent straight to moderation"
+      scam: "Money requests, contacts, WhatsApp pivot"
+      other: "Anything else unpleasant"
 
   matching:
     cta_resume: "Find someone"

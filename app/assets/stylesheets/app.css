@@ -57,27 +57,11 @@ body.app-body {
   color: var(--accent-hover);
 }
 
-.flash {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 0.75rem 1.25rem 0;
-}
-
-.flash-notice {
-  background: rgba(124, 156, 255, 0.12);
-  border: 1px solid rgba(124, 156, 255, 0.35);
-  border-radius: var(--radius);
-  padding: 0.65rem 1rem;
-  margin-bottom: 0.5rem;
-}
-
-.flash-alert {
-  background: rgba(255, 123, 140, 0.1);
-  border: 1px solid rgba(255, 123, 140, 0.35);
-  border-radius: var(--radius);
-  padding: 0.65rem 1rem;
-  margin-bottom: 0.5rem;
-}
+/* Legacy `.flash` styling intentionally removed in UI/UX v3:
+   notifications are now rendered into the bottom-anchored `.toast-stack`
+   container (see `amurva-ui.css`). Keep this comment as a breadcrumb
+   for future refactors and tests that may still assert against
+   `.flash-notice` / `.flash-alert`. */
 
 .hero-title {
   font-size: clamp(1.75rem, 5vw, 2.25rem);
@@ -404,9 +388,7 @@ body.app-body {
   gap: 1.5rem;
 }
 
-.flash-alert {
-  color: var(--danger);
-}
+/* (.flash-alert removed; see toast styles in amurva-ui.css) */
 
 .qa-tools {
   margin-top: 1rem;
