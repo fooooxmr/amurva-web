@@ -53,13 +53,20 @@ module Messages
       reason = scan_sentinel(@body, conversation)
       return self.class.failure(reason) if reason
 
-      store.append(sender_anon_id: @sender_anon_id, body: @body)
+      # Один стабильный `mid` (ULID) на сообщение — он же будет в:
+      #   1) Redis payload (Messages::Store)
+      #   2) PersistentMessage.mid (если persistent)
+      #   3) WebSocket-broadcast → DOM data-message-id
+      # Это foundation для reactions/replies/edit/delete (E11).
+      mid = ULID.generate
+      store.append(sender_anon_id: @sender_anon_id, body: @body, mid: mid)
 
       persistent_message = nil
       if conversation.persistent?
         persistent_message = Messages::PersistentStore.new(@conversation_id).append(
           sender_anon_id: @sender_anon_id,
           body: @body,
+          mid: mid,
           expires_at: persistent_expiry(conversation)
         )
       end
@@ -70,8 +77,12 @@ module Messages
         sender: @sender_anon_id,
         body: @body,
         at: (persistent_message&.created_at || Time.current).iso8601,
-        persistent: conversation.persistent?
+        persistent: conversation.persistent?,
+        mid: mid
       }
+      # Сохраняем устаревший `:id` (UUID PersistentMessage) для backward-
+      # совместимости с уже задеплоенными клиентами; новый клиент читает
+      # `:mid`. Удалим `:id` в следующей итерации.
       payload[:id] = persistent_message.id if persistent_message
       ConversationChannel.broadcast_to(conversation, payload)
 

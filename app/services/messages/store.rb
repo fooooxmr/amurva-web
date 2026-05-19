@@ -14,10 +14,21 @@ module Messages
       @redis = redis
     end
 
-    def append(sender_anon_id:, body:)
-      payload = { sender: sender_anon_id, body: body, at: Time.current.iso8601 }.to_json
+    # Принимает опциональный `mid` (ULID), чтобы вызывающая сторона
+    # (Messages::Send) могла связать broadcast / DB-mirror одним и тем
+    # же id'ом. Если не передан — генерим сами, но почти всегда он
+    # уже сгенерирован выше (для echo в WebSocket-payload).
+    def append(sender_anon_id:, body:, mid: nil)
+      mid ||= ULID.generate
+      payload = {
+        id: mid,
+        sender: sender_anon_id,
+        body: body,
+        at: Time.current.iso8601
+      }.to_json
       client.rpush(@key, payload)
       client.expire(@key, TTL.to_i)
+      mid
     end
 
     def recent(limit: 50)

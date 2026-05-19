@@ -207,6 +207,8 @@ en:
     icebreakers_aria: "Conversation starters"
     icebreakers_title: "Where to start"
     icebreakers_shuffle: "Try other prompts"
+    reactions:
+      add_aria: "Add reaction"
     icebreakers:
       - "Describe your day in one word and one emoji."
       - "What's outside your window right now — sounds, weather, people?"

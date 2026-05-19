@@ -77,6 +77,11 @@ Rails.application.routes.draw do
     # Post-chat opinion: пользователь может (опционально) поставить
     # тёплый/нейтральный/холодный rating + теги после завершения чата.
     resource :rating, only: %i[new create], controller: "peer_ratings"
+
+    # E11: реакции (emoji) на конкретное сообщение через стабильный
+    # `mid`. Toggle-семантика: повторный POST с тем же emoji снимает
+    # реакцию. Snapshot реактов broadcast'ится через ConversationChannel.
+    resources :reactions, only: %i[create], controller: "message_reactions"
   end
 
   resources :favorites, only: %i[index create destroy], param: :peer_anon_id do

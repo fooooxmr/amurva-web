@@ -129,6 +129,11 @@ export default class extends Controller {
       return
     }
 
+    if (data.event === "reaction_updated") {
+      this.updateReactions(data.mid, data.reactions || {})
+      return
+    }
+
     if (data.event === "typing") {
       if (data.from && data.from !== this.selfIdValue) {
         this.showTypingIndicator()
@@ -183,12 +188,55 @@ export default class extends Controller {
   appendMessage(data) {
     this.clearEmptyState()
 
+    // Дедупликация: если сервер уже прислал нам сообщение, которое
+    // мы успели увидеть (рендер на сервере + WebSocket-echo), не
+    // дублируем. Адресуем через `data-message-id`. Тот же механизм
+    // потом позволит реактивно обновлять реакции/edit/delete на
+    // конкретный <li> без перерисовки всего списка.
+    const mid = data.mid || data.id
+    if (mid && this.listTarget.querySelector(`[data-message-id="${this.cssEscape(mid)}"]`)) {
+      return
+    }
+
     const li = document.createElement("li")
     const mine = data.sender === this.selfIdValue
     li.className = mine ? "chat-message chat-message--mine" : "chat-message chat-message--theirs"
+    if (mid) li.dataset.messageId = mid
     li.innerHTML = `<span class="chat-message__body">${this.escape(data.body)}</span>`
     this.listTarget.appendChild(li)
     this.scrollToBottom()
+  }
+
+  // Перерисовывает чипы реакций под конкретным сообщением. Источник
+  // правды — серверный snapshot (Hash<emoji, count>); мы НЕ пытаемся
+  // мерджить локальное состояние, чтобы не разойтись с peer'ом.
+  updateReactions(mid, reactions) {
+    if (!mid) return
+    const li = this.listTarget.querySelector(`[data-message-id="${this.cssEscape(mid)}"]`)
+    if (!li) return
+    const ul = li.querySelector(".chat-message__reactions")
+    if (!ul) return
+
+    const entries = Object.entries(reactions)
+    if (entries.length === 0) {
+      ul.hidden = true
+      ul.innerHTML = ""
+      return
+    }
+
+    ul.hidden = false
+    ul.innerHTML = entries.map(([emoji, count]) => `
+      <li class="chat-reaction" data-emoji="${this.escape(emoji)}">
+        <span class="chat-reaction__emoji" aria-hidden="true">${this.escape(emoji)}</span>
+        <span class="chat-reaction__count">${count}</span>
+      </li>
+    `).join("")
+  }
+
+  cssEscape(value) {
+    // CSS.escape доступен везде, кроме совсем старых браузеров,
+    // которые мы уже отсекаем `allow_browser :modern`.
+    return window.CSS && CSS.escape ? CSS.escape(value) : String(value).replace(/["\\]/g, "\\$&")
   }
 
   showModerationWarning(message) {

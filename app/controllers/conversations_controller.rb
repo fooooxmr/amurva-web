@@ -19,6 +19,11 @@ class ConversationsController < ApplicationController
     # эфемерные чаты с `ended_at`.
     @ended = @conversation.ended_at.present? && !@persistent
     @messages = load_messages
+    # E11: реакции грузим одним батчем — `tally_for_mids` группирует
+    # `MessageReaction` по (mid, emoji) и возвращает компактный hash,
+    # ровно то, что нужно view'хе.
+    @reactions_by_mid = MessageReaction.tally_for_mids(@messages.map { |m| m[:id] }.compact)
+    @reactions_by_mid_for_me = my_reactions(@messages, @self_anon_id)
     @favorite = Favorite.alive
                         .find_by(user_anon_id: @self_anon_id, peer_anon_id: @peer_anon_id)
     @mutual_favorite = @favorite.present? &&
@@ -141,6 +146,20 @@ class ConversationsController < ApplicationController
 
   def participant?(conversation)
     [ conversation.peer_a_anon_id, conversation.peer_b_anon_id ].include?(current_user.anon_id)
+  end
+
+  # @return [Hash<mid, Array<emoji>>] список emoji, которые поставил
+  # сам current_user — нужен фронту, чтобы подсветить «active» state
+  # на своих реакциях.
+  def my_reactions(messages, anon_id)
+    mids = messages.map { |m| m[:id] }.compact
+    return {} if mids.empty?
+
+    MessageReaction
+      .where(mid: mids, anon_id: anon_id)
+      .pluck(:mid, :emoji)
+      .group_by(&:first)
+      .transform_values { |pairs| pairs.map(&:last) }
   end
 
   def compute_common_interests

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_20_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_20_020100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -130,6 +130,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_010000) do
     t.index ["sender_anon_id"], name: "index_flagged_messages_on_sender_anon_id"
   end
 
+  create_table "message_reactions", id: :string, force: :cascade do |t|
+    t.string "anon_id", limit: 26, null: false
+    t.string "conversation_id", limit: 26, null: false
+    t.datetime "created_at", null: false
+    t.string "emoji", limit: 16, null: false
+    t.string "mid", limit: 26, null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_message_reactions_on_conversation_id"
+    t.index ["mid", "anon_id", "emoji"], name: "idx_reactions_unique", unique: true
+    t.index ["mid"], name: "index_message_reactions_on_mid"
+  end
+
   create_table "moderation_actions", force: :cascade do |t|
     t.string "action", null: false
     t.string "actor_type", null: false
@@ -163,9 +175,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_010000) do
     t.datetime "expires_at"
     t.jsonb "hidden_for", default: [], null: false
     t.string "kind", default: "text", null: false
+    t.string "mid", limit: 26
     t.string "sender_anon_id", null: false
     t.index ["conversation_id", "created_at"], name: "index_persistent_messages_on_conversation_id_and_created_at"
     t.index ["expires_at"], name: "index_persistent_messages_on_expires_at", where: "(expires_at IS NOT NULL)"
+    t.index ["mid"], name: "index_persistent_messages_on_mid", unique: true, where: "(mid IS NOT NULL)"
     t.index ["sender_anon_id"], name: "index_persistent_messages_on_sender_anon_id"
   end
 
