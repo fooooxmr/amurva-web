@@ -11,7 +11,7 @@ RSpec.describe "Matching flow", type: :request do
     it "enqueues via Matching::Enqueue, schedules TryPairJob, and redirects back" do
       expect do
         post matching_path
-      end.to have_enqueued_job(Matching::TryPairJob).with("quiet")
+      end.to have_enqueued_job(Matching::TryPairJob).with("quiet", "ru")
 
       expect(response).to redirect_to(matching_path)
 
@@ -64,7 +64,7 @@ RSpec.describe "Matching flow", type: :request do
     it "auto-enqueues the user on GET /matching (no second click required)" do
       expect do
         get matching_path
-      end.to have_enqueued_job(Matching::TryPairJob).with("quiet")
+      end.to have_enqueued_job(Matching::TryPairJob).with("quiet", "ru")
 
       expect(response).to have_http_status(:ok)
       redis = Rails.application.config.redis

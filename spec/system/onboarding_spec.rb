@@ -23,6 +23,24 @@ RSpec.describe "Onboarding flow", type: :system, js: true do
     expect(page).to have_link(I18n.t("matching.cta_resume"), href: matching_path)
   end
 
+  it "сохраняет выбранные языки общения при выборе настроения" do
+    visit age_onboarding_path
+    confirm_age_via_choice_card!
+    click_button I18n.t("onboarding.age.submit")
+
+    expect(page).to have_current_path(mood_onboarding_path, ignore_query: true)
+    find("label.mood-card", text: I18n.t("onboarding.mood.moods.talk")).click
+
+    # ru уже включен (дефолт). Доcбираем en.
+    find("label.tag-option", text: I18n.t("languages.en")).click
+    click_button I18n.t("onboarding.mood.submit")
+
+    expect(page).to have_current_path(tags_onboarding_path, ignore_query: true)
+
+    me = User.where.not(anon_id: nil).order(:created_at).last
+    expect(me.preferred_languages).to match_array(%w[ru en])
+  end
+
   it "blocks age confirmation when checkbox is unchecked (R01-N)" do
     visit age_onboarding_path
 

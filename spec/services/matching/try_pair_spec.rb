@@ -61,6 +61,51 @@ RSpec.describe Matching::TryPair do
       expect(ActionCable.server.pubsub.broadcasts("matching:#{user_one.anon_id}")).to be_blank
     end
 
+    context "language matching" do
+      let(:redis) { MockRedis.new }
+
+      it "pairs users only when they share at least one preferred language" do
+        ru_user = create(:user, :onboarded, mood: "argue", preferred_languages: [ "ru" ])
+        en_user = create(:user, :onboarded, mood: "argue", preferred_languages: [ "en" ])
+
+        Matching::Enqueue.new(
+          mood: "argue", user_id: ru_user.anon_id, languages: [ "ru" ], redis: redis, score: 100
+        ).call
+        Matching::Enqueue.new(
+          mood: "argue", user_id: en_user.anon_id, languages: [ "en" ], redis: redis, score: 101
+        ).call
+
+        # В `match:argue:ru` сидит только ru_user — пара не соберётся
+        # (TryPair требует двоих в той же языковой очереди).
+        result = described_class.new(mood: "argue", lang: "ru", redis: redis).call
+        expect(result).to be_nil
+
+        # Очередь en_user'а тоже пуста парами — он один в `match:argue:en`.
+        result = described_class.new(mood: "argue", lang: "en", redis: redis).call
+        expect(result).to be_nil
+      end
+
+      it "pairs users with overlapping languages via the shared queue" do
+        ru_en = create(:user, :onboarded, mood: "argue", preferred_languages: [ "ru", "en" ])
+        ru_only = create(:user, :onboarded, mood: "argue", preferred_languages: [ "ru" ])
+
+        Matching::Enqueue.new(
+          mood: "argue", user_id: ru_en.anon_id, languages: [ "ru", "en" ], redis: redis, score: 100
+        ).call
+        Matching::Enqueue.new(
+          mood: "argue", user_id: ru_only.anon_id, languages: [ "ru" ], redis: redis, score: 101
+        ).call
+
+        expect do
+          described_class.new(mood: "argue", lang: "ru", redis: redis).call
+        end.to change(Conversation, :count).by(1)
+
+        # Парный юзер дополнительно должен быть СНЯТ из `match:argue:en`,
+        # иначе ru_en снова может быть подобран кем-то в en-очереди.
+        expect(redis.zcard("match:argue:en")).to eq(0)
+      end
+    end
+
     it "skips peers that are still cooling down when forming the duo" do
       alpha = create(:user, :onboarded)
       beta = create(:user, :onboarded)
