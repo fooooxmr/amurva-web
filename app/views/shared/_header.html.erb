@@ -5,10 +5,16 @@
   <% end %>
 
   <% if current_user&.age_confirmed? %>
-    <nav class="app-header__nav" aria-label="<%= t('favorites.nav') %>">
+    <nav class="app-header__nav" aria-label="<%= t('profile.nav_aria') %>">
       <%= link_to favorites_path, class: "app-header__link" do %>
         <span aria-hidden="true">★</span>
         <span><%= t("favorites.nav") %></span>
+      <% end %>
+      <% if current_user.mood.present? %>
+        <%= link_to edit_profile_path, class: "app-header__link" do %>
+          <span aria-hidden="true">⚙</span>
+          <span><%= t("profile.nav") %></span>
+        <% end %>
       <% end %>
     </nav>
   <% end %>

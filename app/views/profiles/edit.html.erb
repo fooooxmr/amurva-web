@@ -1,0 +1,66 @@
+<% content_for :body_class, "page-profile" %>
+
+<section class="profile-page stack" data-testid="profile-page">
+  <header class="profile-page__header">
+    <h1 class="page-title"><%= t("profile.edit.title") %></h1>
+    <p class="page-intro"><%= t("profile.edit.intro") %></p>
+  </header>
+
+  <%= form_with url: profile_path, method: :patch, class: "stack" do %>
+    <fieldset class="profile-section">
+      <legend class="profile-section__legend"><%= t("profile.edit.mood_legend") %></legend>
+      <p class="profile-section__hint"><%= t("profile.edit.mood_hint") %></p>
+
+      <div class="mood-grid" role="group" aria-label="<%= t('profile.edit.mood_legend') %>">
+        <% User::MOODS.each do |mood| %>
+          <label class="mood-card">
+            <%= radio_button_tag :mood, mood, current_user.mood == mood, required: true, class: "mood-card__input" %>
+            <span class="mood-card__inner">
+              <span class="mood-card__emoji" aria-hidden="true"><%= mood_emoji(mood) %></span>
+              <span class="mood-card__title"><%= t("onboarding.mood.moods.#{mood}") %></span>
+              <span class="mood-card__hint"><%= mood_hint(mood) %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset class="profile-section">
+      <legend class="profile-section__legend"><%= t("profile.edit.tags_legend") %></legend>
+      <p class="profile-section__hint"><%= t("profile.edit.tags_hint") %></p>
+
+      <div class="tags-grid">
+        <% I18n.t("onboarding.tags.options").keys.map(&:to_s).each do |key| %>
+          <label class="tag-option">
+            <%= check_box_tag "interest_tags[]", key, Array(current_user.interest_tags).include?(key), id: "profile_tag_#{key}", class: "tag-option__input" %>
+            <span class="tag-option__label"><%= t("onboarding.tags.options.#{key}") %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset class="profile-section">
+      <legend class="profile-section__legend"><%= t("profile.edit.bio_legend") %></legend>
+      <p class="profile-section__hint"><%= t("profile.edit.bio_hint") %></p>
+
+      <div class="bio-field stack" data-controller="char-counter">
+        <textarea id="profile_bio"
+                  name="bio"
+                  rows="3"
+                  maxlength="<%= User::BIO_MAX %>"
+                  class="bio-field__textarea"
+                  placeholder="<%= t('onboarding.tags.bio_placeholder') %>"
+                  data-char-counter-target="input"
+                  data-action="input->char-counter#update"><%= current_user.bio %></textarea>
+        <p class="bio-field__counter">
+          <span data-char-counter-target="count"><%= current_user.bio.to_s.size %></span>/<%= User::BIO_MAX %>
+        </p>
+      </div>
+    </fieldset>
+
+    <div class="profile-actions">
+      <%= submit_tag t("profile.edit.submit"), class: "btn btn-primary btn-block btn-lg" %>
+      <%= link_to t("profile.edit.cancel"), root_path, class: "btn btn-secondary btn-block" %>
+    </div>
+  <% end %>
+</section>
