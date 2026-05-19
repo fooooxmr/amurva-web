@@ -73,6 +73,7 @@
           <%= link_to t("layouts.footer.terms"), terms_path %>
           <%= link_to t("layouts.footer.guidelines"), community_guidelines_path %>
           <%= link_to t("layouts.footer.about"), about_path %>
+          <%= link_to t("layouts.footer.feedback"), new_feedback_path, class: "app-footer__feedback" %>
         </nav>
 
         <% if qa_tools_enabled? %>
