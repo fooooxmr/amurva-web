@@ -29,7 +29,11 @@ export default class extends Controller {
     typingLabel: { type: String, default: "Собеседник печатает…" },
     replyToYou: { type: String, default: "Вы" },
     replyToPeer: { type: String, default: "Собеседник" },
-    replyPrefix: { type: String, default: "Ответ" }
+    replyPrefix: { type: String, default: "Ответ" },
+    suspiciousTitle: { type: String, default: "Подозрительный контент" },
+    suspiciousReveal: { type: String, default: "Показать" },
+    suspiciousReport: { type: String, default: "Сообщить" },
+    suspiciousBlock: { type: String, default: "Заблокировать" }
   }
   static targets = [
     "list", "input", "form", "scroll",
@@ -151,7 +155,15 @@ export default class extends Controller {
 
     if (data.event === "moderation_warning") {
       if (data.target === this.selfIdValue) {
-        this.showModerationWarning(data.message)
+        // E15: если backend знает mid конкретного подозрительного
+        // сообщения — маскируем именно его (blur + overlay), а не
+        // вешаем общий баннер сверху чата. Старый поведение остаётся
+        // fallback'ом для системных предупреждений без mid.
+        if (data.mid) {
+          this.markSuspicious(data.mid, data.code, data.message)
+        } else {
+          this.showModerationWarning(data.message)
+        }
       }
       return
     }
@@ -313,6 +325,87 @@ export default class extends Controller {
         <span class="chat-reaction__count">${count}</span>
       </li>
     `).join("")
+  }
+
+  // E15: маркирует конкретное сообщение peer'а как «подозрительное».
+  // Контент блюрится, оверлей предлагает «Показать всё равно» /
+  // «Сообщить» / «Заблокировать». Все три действия — обычные
+  // server-side flows, поэтому даже если JS не успел отработать,
+  // backend всё равно знает о флаге (FlaggedMessage уже создан).
+  markSuspicious(mid, code, hint) {
+    if (!mid) return
+    const li = this.listTarget.querySelector(`[data-message-id="${this.cssEscape(mid)}"]`)
+    if (!li || li.classList.contains("chat-message--suspicious")) return
+
+    li.classList.add("chat-message--suspicious")
+    const overlay = document.createElement("div")
+    overlay.className = "chat-message__suspicious-overlay"
+    overlay.setAttribute("role", "alert")
+    const safeHint = this.escape(hint || "")
+    const safeCode = this.escape(code || "")
+    overlay.innerHTML = `
+      <div class="chat-message__suspicious-body">
+        <span class="chat-message__suspicious-icon" aria-hidden="true">⚠</span>
+        <div class="chat-message__suspicious-text">
+          <strong class="chat-message__suspicious-title" data-code="${safeCode}">
+            ${this.escape(this.suspiciousTitleValue || "Подозрительный контент")}
+          </strong>
+          <span class="chat-message__suspicious-hint">${safeHint}</span>
+        </div>
+      </div>
+      <div class="chat-message__suspicious-actions">
+        <button type="button" class="btn btn-secondary btn-xs" data-action="chat#revealSuspicious">${this.escape(this.suspiciousRevealValue || "Показать")}</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-action="chat#reportSuspicious">${this.escape(this.suspiciousReportValue || "Сообщить")}</button>
+        <button type="button" class="btn btn-secondary btn-xs btn-danger" data-action="chat#blockSuspicious">${this.escape(this.suspiciousBlockValue || "Заблокировать")}</button>
+      </div>
+    `
+    li.appendChild(overlay)
+  }
+
+  revealSuspicious(event) {
+    const li = event.target.closest(".chat-message")
+    if (!li) return
+    li.classList.remove("chat-message--suspicious")
+    li.querySelector(".chat-message__suspicious-overlay")?.remove()
+  }
+
+  async reportSuspicious(event) {
+    const li = event.target.closest(".chat-message")
+    if (!li) return
+    await this.submitFormAction("report")
+    li.querySelector(".chat-message__suspicious-actions")?.classList.add("chat-message__suspicious-actions--done")
+  }
+
+  async blockSuspicious(event) {
+    const li = event.target.closest(".chat-message")
+    if (!li) return
+    await this.submitFormAction("block")
+  }
+
+  async submitFormAction(action) {
+    const conversationId = this.conversationIdValue
+    if (!conversationId) return
+    const csrf = document.querySelector("meta[name='csrf-token']")?.content
+    try {
+      const url = action === "report"
+        ? `/conversations/${conversationId}/report`
+        : `/conversations/${conversationId}/block`
+      const body = new URLSearchParams()
+      if (action === "report") body.set("reason", "suspicious")
+      await fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "X-CSRF-Token": csrf || "",
+          "Accept": "text/html"
+        },
+        body: body.toString()
+      })
+      if (action === "block") window.location.href = "/"
+    } catch (e) {
+      console.warn(`[chat] ${action} failed`, e)
+    }
   }
 
   applyEdit(mid, body) {

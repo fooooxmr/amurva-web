@@ -3,10 +3,11 @@
 module Moderation
   # Broadcasts a non-blocking safety warning to the peer after anti-grooming flags.
   class NotifyPeer
-    def initialize(conversation:, sender_anon_id:, reasons:)
+    def initialize(conversation:, sender_anon_id:, reasons:, mid: nil)
       @conversation = conversation
       @sender_anon_id = sender_anon_id.to_s
       @reasons = Array(reasons)
+      @mid = mid
     end
 
     def call
@@ -21,6 +22,7 @@ module Moderation
           conversation_id: @conversation.id,
           target: peer_id,
           code: code,
+          mid: @mid,
           message: I18n.t("conversations.moderation_warnings.#{code}", default: I18n.t("conversations.moderation_warnings.default"))
         }
       )

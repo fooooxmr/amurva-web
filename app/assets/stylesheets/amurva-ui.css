@@ -2178,6 +2178,79 @@ body.body-modal-open {
   color: #d04545;
 }
 
+/* ────────────────────────────────────────────────────────────────
+   E15: suspicious-content overlay поверх конкретного сообщения
+   ──────────────────────────────────────────────────────────────── */
+.chat-message--suspicious {
+  position: relative;
+}
+
+.chat-message--suspicious .chat-message__body,
+.chat-message--suspicious .chat-message__quote,
+.chat-message--suspicious .chat-message__reactions {
+  filter: blur(6px);
+  user-select: none;
+}
+
+.chat-message__suspicious-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgba(208, 69, 69, 0.10);
+  border: 1px solid rgba(208, 69, 69, 0.35);
+  border-radius: 14px;
+  backdrop-filter: blur(1px);
+}
+
+.chat-message__suspicious-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.chat-message__suspicious-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.chat-message__suspicious-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.chat-message__suspicious-title {
+  color: #a92626;
+}
+
+.chat-message__suspicious-hint {
+  color: var(--text-muted, #6a6a6a);
+}
+
+.chat-message__suspicious-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chat-message__suspicious-actions--done {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.btn.btn-xs {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+
 /* Non-interactive page chrome should not show I-beam cursor on hover. */
 .chat-page,
 .chat-header,

@@ -104,7 +104,7 @@ module Messages
       # tabbar-бейджа.
       notify_peer_of_persistent_message(conversation) if conversation.persistent?
 
-      run_anti_grooming(conversation)
+      run_anti_grooming(conversation, mid: mid)
 
       self.class.success(payload)
     end
@@ -229,7 +229,7 @@ module Messages
       nil
     end
 
-    def run_anti_grooming(conversation)
+    def run_anti_grooming(conversation, mid: nil)
       recent = store.recent(limit: Moderation::AntiGrooming::MESSAGE_WINDOW)
       result = Moderation::AntiGrooming.check(recent, sender_anon_id: @sender_anon_id)
       return unless result.flag?
@@ -246,7 +246,8 @@ module Messages
       Moderation::NotifyPeer.new(
         conversation: conversation,
         sender_anon_id: @sender_anon_id,
-        reasons: result.reasons
+        reasons: result.reasons,
+        mid: mid
       ).call
     end
   end

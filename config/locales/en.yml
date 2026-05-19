@@ -222,6 +222,14 @@ en:
       deleted_placeholder: "Message deleted"
       delete_for_self: "For me"
       delete_for_all: "For everyone"
+    suspicious:
+      title: "Suspicious content"
+      reveal: "Show anyway"
+      report: "Report"
+      block: "Block"
+    send_blocked:
+      title: "Message not sent"
+      retry: "Edit and retry"
     icebreakers:
       - "Describe your day in one word and one emoji."
       - "What's outside your window right now — sounds, weather, people?"

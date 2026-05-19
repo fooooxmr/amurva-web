@@ -195,7 +195,13 @@ RSpec.describe Messages::Send do
           redis: redis
         ).call
       end.to have_broadcasted_to(conversation).from_channel(ConversationChannel).with(
-        hash_including(event: "moderation_warning", target: bob.anon_id)
+        hash_including(
+          event: "moderation_warning",
+          target: bob.anon_id,
+          # E15: peer'у приходит mid сообщения, чтобы UI замаскировал
+          # именно его, а не показывал общий баннер.
+          mid: a_string_matching(/\A[0-9A-Z]{26}\z/)
+        )
       )
 
       expect(FlaggedMessage.where(conversation_id: conversation.id).count).to eq(1)
