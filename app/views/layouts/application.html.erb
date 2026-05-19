@@ -35,7 +35,12 @@
         <%= yield %>
       </main>
 
-      <% if current_user&.matching? && !request.path.start_with?("/matching") %>
+      <%# Listener рендерится только если юзер реально в очереди и не на
+          самой странице поиска и не внутри активного чата: на /conversations/*
+          его место уже определено, повторный paired-toast — мусор. %>
+      <% if current_user&.matching? &&
+             !request.path.start_with?("/matching") &&
+             !request.path.start_with?("/conversations") %>
         <%= render "shared/matching_listener" %>
       <% end %>
 
