@@ -332,7 +332,11 @@ en:
     feedbacks:
       flash:
         resolved: "Marked as resolved."
+        dismissed: "Dismissed."
         reopened: "Reopened."
+        replied: "Reply sent to the user."
+        status_changed: "Status updated."
+        empty_reply: "Reply text can't be empty."
         unknown_action: "Unknown action."
 
   feedbacks:
@@ -356,9 +360,25 @@ en:
       bug:
         title: "Found a bug"
         hint: "Something isn't working as expected."
+      quote_suggestion:
+        title: "Add my quote"
+        hint: "Suggest your own line for one of the moods. Include the mood and the quote."
       other:
         title: "Other"
         hint: "Anything else you want to share."
+    statuses:
+      open: "Open"
+      in_progress: "In progress"
+      resolved: "Resolved"
+      dismissed: "Dismissed"
+    show:
+      title: "Your submission"
+      lead: "Bookmark this page — our reply will appear right here."
+      submitted_at: "Submitted: %{at}"
+      admin_reply: "Reply from the Amurva team"
+      replied_at: "Replied: %{at}"
+      no_reply_yet: "No reply yet — we're still looking into it. Check back later."
+      back_to_form: "← Send another message"
     flash:
-      success: "Thanks! Your message reached the team. We'll get to it soon."
+      success: "Thanks! Your message reached the team. Save this link — we'll reply right here."
       error: "Couldn't submit — please check the form."

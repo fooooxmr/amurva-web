@@ -64,6 +64,10 @@ Rails.application.routes.draw do
   # сообщить о баге. Запросы попадают в админку, где админ
   # помечает их решёнными и добавляет комментарий.
   resources :feedbacks, only: %i[new create]
+  # Публичная страница тикета — открывается по `public_token` без
+  # аутентификации. Юзер кладёт ссылку в закладку и возвращается
+  # посмотреть, что ответил админ.
+  get "/feedbacks/:token", to: "feedbacks#show", as: :public_feedback
 
   namespace :admin do
     root to: "dashboard#show"

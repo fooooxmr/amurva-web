@@ -1,0 +1,49 @@
+<% content_for :body_class, "page-feedback" %>
+<% content_for :page_title, t("feedbacks.show.title") %>
+
+<section class="feedback-page">
+  <header class="feedback-page__hero">
+    <h1 class="page-title"><%= t("feedbacks.show.title") %></h1>
+    <p class="page-intro"><%= t("feedbacks.show.lead") %></p>
+  </header>
+
+  <article class="feedback-ticket card">
+    <header class="feedback-ticket__head">
+      <span class="feedback-ticket__kind feedback-ticket__kind--<%= @feedback.kind %>">
+        <%= t("feedbacks.kinds.#{@feedback.kind}.title") %>
+      </span>
+      <span class="feedback-ticket__status feedback-ticket__status--<%= @feedback.status %>">
+        <%= t("feedbacks.statuses.#{@feedback.status}") %>
+      </span>
+    </header>
+
+    <p class="feedback-ticket__meta">
+      <%= t("feedbacks.show.submitted_at", at: l(@feedback.created_at, format: :short)) %>
+    </p>
+
+    <blockquote class="feedback-ticket__body">
+      <%= simple_format(@feedback.body) %>
+    </blockquote>
+
+    <% if @feedback.admin_reply.present? %>
+      <section class="feedback-ticket__reply" aria-label="<%= t('feedbacks.show.admin_reply') %>">
+        <h2 class="feedback-ticket__reply-title">
+          <span class="feedback-ticket__reply-badge" aria-hidden="true">★</span>
+          <%= t("feedbacks.show.admin_reply") %>
+        </h2>
+        <p class="feedback-ticket__reply-meta">
+          <%= t("feedbacks.show.replied_at", at: l(@feedback.admin_replied_at, format: :short)) %>
+        </p>
+        <div class="feedback-ticket__reply-body">
+          <%= simple_format(@feedback.admin_reply) %>
+        </div>
+      </section>
+    <% else %>
+      <p class="feedback-ticket__pending"><%= t("feedbacks.show.no_reply_yet") %></p>
+    <% end %>
+  </article>
+
+  <p class="feedback-page__footer">
+    <%= link_to t("feedbacks.show.back_to_form"), new_feedback_path %>
+  </p>
+</section>
