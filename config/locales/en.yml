@@ -26,6 +26,9 @@ en:
     resume_chat:
       cta: "↩ Resume conversation"
       hint: "Open chat: %{mood}. Messages live for an hour."
+    active_chats:
+      title: "Open conversations"
+      find_more: "+ Find another companion"
     index:
       headline: "Talk without a face. No photos. No swipes."
       lead: "A short chat with a stranger in the same mood — no profile, no looks."
@@ -131,10 +134,39 @@ en:
     open_chat_disabled: "No chat yet"
     remove: "Remove"
     mutual: "★★ Mutual"
+    persistent: "Chat history kept"
+    actions:
+      menu: "Actions"
+      find_parallel: "Find someone in parallel"
+      block: "Block"
+      report: "Report"
+      delete_self: "Delete on my side"
+      delete_all: "Delete for both"
+      cancel: "Cancel"
+    delete_self_dialog:
+      title: "Delete chat on your side?"
+      hint: "The peer still sees the history, but the card disappears from your favorites."
+      confirm: "Delete on my side"
+    delete_all_dialog:
+      title: "Delete chat for both?"
+      hint: "Messages disappear for you and for the peer. This cannot be undone."
+      confirm: "Delete for both"
+    block_dialog:
+      title: "Block this person?"
+      hint: "You won't be matched with this account again and the card disappears from your favorites."
+      confirm: "Block"
+    report_dialog:
+      title: "Report"
+      hint: "Tell us what happened — moderation sees it first."
+      submit: "Send"
     flash:
       added: "Added to favorites."
       removed: "Removed from favorites."
       failed: "Could not update favorites."
+      deleted_self: "Chat removed on your side."
+      deleted_all: "Chat removed for both."
+      blocked: "Peer blocked."
+      reported: "Report sent. Chat hidden on your side."
     empty_title: "Start simple"
     empty_hint: "Ask about their day, music, or mood — no \"M? F?\"."
     icebreakers_aria: "Conversation starters"
@@ -278,3 +310,6 @@ en:
     searching: "Looking for a match…"
     searching_hint: "Keep this tab open — you'll enter chat automatically"
     enqueued: "You're in the queue."
+    errors:
+      banned: "Access restricted. Contact support if this is wrong."
+      parallel_limit: "You have %{limit} saved chats open — close one to start a new search."

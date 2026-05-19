@@ -5,22 +5,49 @@
     <%= render "shared/trust_strip" %>
   </div>
 
-  <div class="card card--cta stack">
-    <% if @active_conversation %>
-      <%= link_to conversation_path(@active_conversation), class: "btn btn-primary btn-block btn-lg" do %>
-        <%= t("home.resume_chat.cta") %>
+  <% if @active_conversations.any? && @active_conversations.size > 1 %>
+    <div class="card card--cta stack">
+      <h2 class="section-title"><%= t("home.active_chats.title") %></h2>
+      <ul class="active-chats" role="list">
+        <% @active_conversations.each do |conv| %>
+          <li class="active-chat">
+            <%= link_to conversation_path(conv), class: "active-chat__link" do %>
+              <span class="active-chat__mood"><%= t("moods.#{conv.mood}") %></span>
+              <% if conv.persistent? %>
+                <span class="active-chat__badge" aria-hidden="true">★★</span>
+              <% end %>
+              <span class="active-chat__hint"><%= time_ago_in_words(conv.created_at) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <%= link_to matching_path, class: "btn btn-secondary btn-block" do %>
+        <%= t("home.active_chats.find_more") %>
       <% end %>
-      <p class="micro-copy"><%= t("home.resume_chat.hint", mood: t("moods.#{@active_conversation.mood}")) %></p>
-    <% elsif current_user&.age_confirmed? && current_user.mood.present? %>
-      <%= link_to matching_path, class: "btn btn-primary btn-block btn-lg" do %>
-        <%= t("matching.cta_resume") %>
+    </div>
+  <% else %>
+    <div class="card card--cta stack">
+      <% if @active_conversation %>
+        <%= link_to conversation_path(@active_conversation), class: "btn btn-primary btn-block btn-lg" do %>
+          <%= t("home.resume_chat.cta") %>
+        <% end %>
+        <p class="micro-copy"><%= t("home.resume_chat.hint", mood: t("moods.#{@active_conversation.mood}")) %></p>
+        <% if @active_conversation.persistent? %>
+          <%= link_to matching_path, class: "btn btn-secondary btn-block" do %>
+            <%= t("home.active_chats.find_more") %>
+          <% end %>
+        <% end %>
+      <% elsif current_user&.age_confirmed? && current_user.mood.present? %>
+        <%= link_to matching_path, class: "btn btn-primary btn-block btn-lg" do %>
+          <%= t("matching.cta_resume") %>
+        <% end %>
+        <p class="micro-copy"><%= t("matching.resume_hint", mood: t("moods.#{current_user.mood}")) %></p>
+      <% else %>
+        <%= link_to age_onboarding_path, class: "btn btn-primary btn-block btn-lg" do %>
+          <%= t(".cta") %>
+        <% end %>
+        <p class="micro-copy"><%= t(".cta_hint") %></p>
       <% end %>
-      <p class="micro-copy"><%= t("matching.resume_hint", mood: t("moods.#{current_user.mood}")) %></p>
-    <% else %>
-      <%= link_to age_onboarding_path, class: "btn btn-primary btn-block btn-lg" do %>
-        <%= t(".cta") %>
-      <% end %>
-      <p class="micro-copy"><%= t(".cta_hint") %></p>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
 </section>

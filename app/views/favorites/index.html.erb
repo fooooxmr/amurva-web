@@ -43,9 +43,13 @@
               <%= t("favorites.last_seen", when: l((entry.favorite.last_message_at || entry.favorite.created_at), format: :short)) %>
             </p>
           </div>
+          <% peer_id = entry.favorite.peer_anon_id %>
           <div class="favorite-card__actions">
             <% if conv %>
               <%= link_to t("favorites.open_chat"), conversation_path(conv), class: "btn btn-primary btn-sm" %>
+              <% if entry.mutual? && conv.persistent? %>
+                <%= link_to t("favorites.actions.find_parallel"), matching_path, class: "btn btn-secondary btn-sm" %>
+              <% end %>
             <% else %>
               <span class="favorite-card__hint"><%= t("favorites.open_chat_disabled") %></span>
             <% end %>
@@ -53,6 +57,46 @@
                           favorite_path(peer_anon_id: entry.favorite.peer_anon_id),
                           method: :delete,
                           class: "btn btn-secondary btn-sm" %>
+
+            <details class="favorite-card__menu">
+              <summary class="favorite-card__menu-trigger" aria-label="<%= t('favorites.actions.menu') %>">⋮</summary>
+              <div class="favorite-card__menu-panel" role="menu">
+                <%= render "favorites/action_button",
+                           key: "delete_self",
+                           peer_id: peer_id,
+                           modifier: nil,
+                           dialog_title: t("favorites.delete_self_dialog.title"),
+                           dialog_hint: t("favorites.delete_self_dialog.hint"),
+                           confirm_label: t("favorites.delete_self_dialog.confirm"),
+                           url: delete_chat_favorites_path,
+                           method: :delete,
+                           hidden_fields: { peer_anon_id: peer_id, scope: "self" },
+                           btn_class: "btn btn-secondary" %>
+                <%= render "favorites/action_button",
+                           key: "delete_all",
+                           peer_id: peer_id,
+                           modifier: "danger",
+                           dialog_title: t("favorites.delete_all_dialog.title"),
+                           dialog_hint: t("favorites.delete_all_dialog.hint"),
+                           confirm_label: t("favorites.delete_all_dialog.confirm"),
+                           url: delete_chat_favorites_path,
+                           method: :delete,
+                           hidden_fields: { peer_anon_id: peer_id, scope: "all" },
+                           btn_class: "btn btn-danger" %>
+                <%= render "favorites/report_button", peer_id: peer_id %>
+                <%= render "favorites/action_button",
+                           key: "block",
+                           peer_id: peer_id,
+                           modifier: "danger",
+                           dialog_title: t("favorites.block_dialog.title"),
+                           dialog_hint: t("favorites.block_dialog.hint"),
+                           confirm_label: t("favorites.block_dialog.confirm"),
+                           url: block_peer_favorites_path,
+                           method: :post,
+                           hidden_fields: { peer_anon_id: peer_id },
+                           btn_class: "btn btn-danger" %>
+              </div>
+            </details>
           </div>
         </li>
       <% end %>
