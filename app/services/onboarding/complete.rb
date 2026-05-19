@@ -10,12 +10,19 @@ module Onboarding
 
     class << self
       # Find or create anonymous user; idempotent for same anon_id.
-      def ensure_user!(anon_id)
+      #
+      # `locale_hint` (если передан) — обычно `I18n.locale.to_s`,
+      # вычисленный в `ApplicationController` из cookie/Accept-Language.
+      # Используется для дефолта `preferred_languages` нового юзера,
+      # чтобы он сразу попал в подходящую языковую очередь.
+      def ensure_user!(anon_id, locale_hint: nil)
         user = User.find_or_initialize_by(anon_id: anon_id)
         if user.new_record?
           user.nickname_seed = SecureRandom.random_number(1_000_000)
           user.nickname = unique_nickname
-          user.locale = "ru"
+          hint = locale_hint.to_s.presence_in(User::LANGUAGES) || "ru"
+          user.locale = hint
+          user.preferred_languages = [ hint ]
           user.save!
         end
         user
@@ -29,8 +36,20 @@ module Onboarding
         persist(user)
       end
 
-      def set_mood!(user:, mood:)
+      def set_mood!(user:, mood:, preferred_languages: nil)
         user.mood = mood
+        if preferred_languages
+          cleaned = Array(preferred_languages).map(&:to_s).map(&:strip).reject(&:blank?)
+          cleaned = cleaned.select { |l| User::LANGUAGES.include?(l) }.uniq
+          # При полностью пустом выборе берём текущую locale (она же
+          # I18n.locale → Accept-Language/IP) — никогда не оставляем
+          # пользователя без язык-очереди.
+          if cleaned.empty?
+            fallback = user.locale.to_s
+            cleaned = User::LANGUAGES.include?(fallback) ? [ fallback ] : User::DEFAULT_LANGUAGES
+          end
+          user.preferred_languages = cleaned
+        end
         persist(user)
       end
 

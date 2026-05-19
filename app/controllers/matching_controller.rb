@@ -26,11 +26,15 @@ class MatchingController < ApplicationController
     redirect_to matching_path, flash: { matching_enqueued: true }
   end
 
-  # Cancel an in-flight search. Just ZREM from the per-mood queue.
+  # Cancel an in-flight search. ZREM из всех языковых очередей юзера.
   # Идемпотентен: повторный вызов вернётся в /matching и просто
   # перерисует CTA «Начать поиск» (status: idle).
   def destroy
-    Matching::Dequeue.new(mood: current_user.mood, user_id: current_user.anon_id).call
+    Matching::Dequeue.new(
+      mood: current_user.mood,
+      user_id: current_user.anon_id,
+      languages: current_user.effective_languages
+    ).call
     redirect_to root_path, notice: t("matching.cancelled")
   end
 
@@ -64,7 +68,16 @@ class MatchingController < ApplicationController
   end
 
   def enqueue_for_current_user!
-    Matching::Enqueue.new(mood: current_user.mood, user_id: current_user.anon_id).call
-    Matching::TryPairJob.perform_later(current_user.mood)
+    languages = current_user.effective_languages
+    Matching::Enqueue.new(
+      mood: current_user.mood,
+      user_id: current_user.anon_id,
+      languages: languages
+    ).call
+    # Дёргаем TryPair для каждой выбранной языковой очереди — каждая
+    # вызывается одним job'ом, чтобы выполнение по конкретному `:lang`
+    # шло независимо. `TryPairJob.perform_later(mood)` без lang сохранён
+    # ради обратной совместимости со специями/legacy-вызовами.
+    languages.each { |lang| Matching::TryPairJob.perform_later(current_user.mood, lang) }
   end
 end

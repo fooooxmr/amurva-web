@@ -9,7 +9,7 @@ class OnboardingController < ApplicationController
   end
 
   def confirm_age
-    user = Onboarding::Complete.ensure_user!(anon_id)
+    user = Onboarding::Complete.ensure_user!(anon_id, locale_hint: I18n.locale.to_s)
     result = Onboarding::Complete.confirm_age!(user: user, confirmed: ActiveModel::Type::Boolean.new.cast(params[:age_confirmed]))
 
     if result.success?
@@ -42,7 +42,11 @@ class OnboardingController < ApplicationController
       return
     end
 
-    result = Onboarding::Complete.set_mood!(user: current_user, mood: mood)
+    result = Onboarding::Complete.set_mood!(
+      user: current_user,
+      mood: mood,
+      preferred_languages: params[:preferred_languages]
+    )
     if result.success?
       redirect_to tags_onboarding_path, notice: t("onboarding.flash.mood_saved")
     else

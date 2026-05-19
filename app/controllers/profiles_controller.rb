@@ -40,7 +40,7 @@ class ProfilesController < ApplicationController
   private
 
   def profile_params
-    params.permit(:mood, :bio, interest_tags: [])
+    params.permit(:mood, :bio, interest_tags: [], preferred_languages: [])
   end
 
   def require_onboarded!

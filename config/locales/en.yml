@@ -74,6 +74,8 @@ en:
         quiet: "Calm, unhurried"
         sad: "Support and warmth"
         flirt: "Light flirt, no pressure"
+      languages_legend: "Languages you speak"
+      languages_hint: "Which languages are you comfortable chatting in? Pick a few — we'll match you with someone who shares one."
       submit: "Continue"
     tags:
       title: "Interests"
@@ -299,6 +301,12 @@ en:
       forbidden: "Cannot send a message to this chat."
       generic: "Could not send the message."
 
+  languages:
+    ru: "Русский"
+    en: "English"
+    be: "Беларуская"
+    uk: "Українська"
+
   profile:
     nav: "Profile"
     nav_aria: "Profile and favorites"
@@ -309,6 +317,8 @@ en:
       mood_hint: "We use it to match you with a similar vibe."
       tags_legend: "Interests"
       tags_hint: "Optional. We show overlapping chips in chat."
+      languages_legend: "Languages you speak"
+      languages_hint: "We'll match you with people who share one of these. Pick at least one."
       bio_legend: "About you"
       bio_hint: "Up to 280 characters. Peer sees it at the start of a chat. No contacts or links."
       submit: "Save"

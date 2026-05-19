@@ -1,12 +1,17 @@
 # frozen_string_literal: true
 
 module Matching
-  # Pairs the two oldest eligible users in the queue, creates a Conversation, sets cooldown keys.
+  # Pairs the two oldest eligible users in a (mood, lang) queue, creates
+  # a Conversation, sets cooldown keys. Кандидаты должны иметь
+  # пересечение `preferred_languages` — иначе один скипается. После
+  # успешной пары обоих юзеров снимаем со ВСЕХ их языковых очередей,
+  # чтобы они не «висели» где-то ещё.
   class TryPair
     COOLDOWN_SECONDS = 60
 
-    def initialize(mood:, redis: nil)
+    def initialize(mood:, lang: "ru", redis: nil)
       @mood = mood.to_s
+      @lang = lang.to_s
       @redis = redis
     end
 
@@ -18,7 +23,11 @@ module Matching
       a_id, b_id = pair
       peer_a, peer_b = [ a_id, b_id ].minmax
 
-      client.zrem(key, [ a_id, b_id ])
+      # Снимаем ВЕЗДЕ (по всем языкам), а не только в текущей `:lang`-
+      # очереди, иначе спаренные могут остаться доступными в других
+      # языковых очередях и быть подобраны ещё раз.
+      dequeue_everywhere(a_id)
+      dequeue_everywhere(b_id)
 
       conversation = Conversation.create!(
         peer_a_anon_id: peer_a,
@@ -37,19 +46,40 @@ module Matching
 
     private
 
+    # Подбираем двух с пересечением языков. Идём по очереди от старейшего
+    # к новому; первого подходящего фиксируем, второго — фильтруем по
+    # пересечению `preferred_languages` и блок-листам.
     def next_pair
       ids = client.zrange(key, 0, -1)
-      chosen = []
+      candidates = User.where(anon_id: ids).index_by(&:anon_id)
+
+      first = nil
       ids.each do |uid|
         next if on_cooldown?(uid)
-        next if chosen.one? && blocked_pair?(chosen.first, uid)
+        next unless candidates[uid]
 
-        chosen << uid
-        break if chosen.size == 2
+        if first.nil?
+          first = candidates[uid]
+          next
+        end
+
+        next if blocked_pair?(first.anon_id, uid)
+        next unless share_language?(first, candidates[uid])
+
+        return [ first.anon_id, uid ]
       end
-      return nil if chosen.size < 2
 
-      chosen
+      nil
+    end
+
+    def share_language?(user_a, user_b)
+      (user_a.effective_languages & user_b.effective_languages).any?
+    end
+
+    def dequeue_everywhere(anon_id)
+      User::LANGUAGES.each do |lang|
+        client.zrem("match:#{@mood}:#{lang}", anon_id)
+      end
     end
 
     def broadcast_paired!(a_id, b_id, conversation)
@@ -84,7 +114,7 @@ module Matching
     end
 
     def key
-      "match:#{@mood}:ru"
+      "match:#{@mood}:#{@lang}"
     end
   end
 end

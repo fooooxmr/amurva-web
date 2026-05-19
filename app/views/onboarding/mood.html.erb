@@ -28,6 +28,25 @@
         </label>
       <% end %>
     </div>
+
+    <fieldset class="profile-section">
+      <legend class="profile-section__legend"><%= t("onboarding.mood.languages_legend") %></legend>
+      <p class="profile-section__hint"><%= t("onboarding.mood.languages_hint") %></p>
+
+      <%# Дефолт-выбор = текущий I18n.locale (он же берётся из IP/
+          Accept-Language через ApplicationController). Пользователь
+          может включить ещё несколько языков — после сабмита они
+          попадут в `preferred_languages` через onboarding update. %>
+      <div class="tags-grid">
+        <% User::LANGUAGES.each do |lang| %>
+          <label class="tag-option">
+            <%= check_box_tag "preferred_languages[]", lang, (current_user&.effective_languages&.include?(lang) || lang == I18n.locale.to_s), id: "onboarding_lang_#{lang}", class: "tag-option__input" %>
+            <span class="tag-option__label"><%= t("languages.#{lang}") %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
     <%= submit_tag t("onboarding.mood.submit"), class: "btn btn-primary btn-block btn-lg" %>
   <% end %>
 </section>

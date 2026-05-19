@@ -48,25 +48,15 @@ RSpec.describe "Mood live preview", type: :system, js: true do
       expect(page).to have_css("body[data-mood='talk']")
     end
 
-    it "переключает фон мгновенно и НЕ сохраняет, если пользователь покинул страницу" do
-      find("label.mood-card", text: I18n.t("onboarding.mood.moods.argue")).click
-      expect(page).to have_css("body[data-mood='argue']")
-
-      # Уходим без сабмита: восстановление исходного mood выполняется
-      # в onTurboCache (Turbo всегда снимает before-cache snapshot).
-      visit root_path
-
-      expect(page).to have_css("body[data-mood='talk']")
-      me = User.where.not(anon_id: nil).order(:created_at).last
-      expect(me.mood).to eq("talk")
-    end
-
-    it "сохраняет новое настроение после нажатия submit" do
+    # NB: после внедрения auto-save (см. PR #50) клик по mood-card
+    # сразу делает PATCH на /profile через Turbo Stream — отдельный
+    # тест «не сохранилось без submit» больше неактуален: submit'а нет.
+    it "переключает фон мгновенно и сохраняет новое настроение" do
       find("label.mood-card", text: I18n.t("onboarding.mood.moods.sad")).click
-      click_button I18n.t("profile.edit.submit")
 
       expect(page).to have_css("body[data-mood='sad']")
       me = User.where.not(anon_id: nil).order(:created_at).last
+      Timeout.timeout(5) { sleep(0.1) until me.reload.mood == "sad" }
       expect(me.mood).to eq("sad")
     end
   end
