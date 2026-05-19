@@ -5,7 +5,16 @@ module Admin
     before_action :set_report, only: %i[show update]
 
     def index
-      @reports = Report.order(Arel.sql("CASE status WHEN 'pending' THEN 0 ELSE 1 END"), created_at: :desc)
+      # Underage-репорты — самые срочные: критическое нарушение
+      # возрастной политики 18+. Сортируем сначала по `critical = 1`,
+      # потом по pending, потом по дате. Так модератор сразу видит
+      # их в самом верху, даже если они старше других pending.
+      @reports = Report.order(
+        Arel.sql("CASE reason WHEN 'underage_self_report' THEN 0 ELSE 1 END"),
+        Arel.sql("CASE status WHEN 'pending' THEN 0 ELSE 1 END"),
+        created_at: :desc
+      )
+      @critical_count = Report.underage.pending.count
     end
 
     def show

@@ -343,12 +343,14 @@ en:
       spam: "Spam"
       csam_suspect: "Possible content involving minors"
       scam: "Scam"
+      underage_self_report: "Self-declared age <18"
       other: "Something else"
     reason_hints:
       harassment: "Threats, insults, pressure"
       spam: "Ads, links, repeated text"
       csam_suspect: "Sent straight to moderation"
       scam: "Money requests, contacts, WhatsApp pivot"
+      underage_self_report: "Auto-detected: user said they're under 18"
       other: "Anything else unpleasant"
 
   matching:

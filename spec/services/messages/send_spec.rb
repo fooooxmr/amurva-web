@@ -78,6 +78,22 @@ RSpec.describe Messages::Send do
       expect(Messages::Store.new(conversation.id, redis: redis).recent.last[:body]).to include("example.com")
     end
 
+    it "эскалирует underage self-report: создаёт Report, ban'нит, не сохраняет сообщение" do
+      outcome = described_class.new(
+        conversation_id: conversation.id,
+        sender_anon_id: alice.anon_id,
+        body: "мне 15",
+        redis: redis
+      ).call
+
+      expect(outcome).not_to be_ok
+      expect(outcome.error).to eq(:banned)
+
+      expect(Messages::Store.new(conversation.id, redis: redis).recent).to be_empty
+      expect(Report.where(target_anon_id: alice.anon_id, reason: "underage_self_report").count).to eq(1)
+      expect(alice.reload.banned?).to be true
+    end
+
     it "blocks sentinel threat triggers and does not store the message" do
       outcome = described_class.new(
         conversation_id: conversation.id,
@@ -104,11 +120,15 @@ RSpec.describe Messages::Send do
     end
 
     it "flags anti-grooming patterns and warns the peer" do
+      # `мне 15 лет` теперь перехватывается раньше — UnderageDetector
+      # (более строгая реакция). Anti-grooming ловит ДРУГИЕ паттерны
+      # (off-platform contact, photo request). Используем «whatsapp»
+      # для проверки именно anti-grooming-флоу.
       expect do
         described_class.new(
           conversation_id: conversation.id,
           sender_anon_id: alice.anon_id,
-          body: "мне 15 лет",
+          body: "давай в whatsapp перейдём",
           redis: redis
         ).call
       end.to have_broadcasted_to(conversation).from_channel(ConversationChannel).with(

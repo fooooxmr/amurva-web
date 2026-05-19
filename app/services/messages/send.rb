@@ -42,6 +42,14 @@ module Messages
         return self.class.failure(:banned)
       end
 
+      # Критический под-сценарий: пользователь сам объявил, что ему <18.
+      # Это явное нарушение возрастной политики, и сообщение должно
+      # быть остановлено до сохранения. Эскалируем в админ-инцидент
+      # (создаём Report + temp-ban) и возвращаем :banned.
+      if (underage = scan_underage(@body, conversation))
+        return self.class.failure(underage)
+      end
+
       reason = scan_sentinel(@body, conversation)
       return self.class.failure(reason) if reason
 
@@ -120,6 +128,25 @@ module Messages
       return nil unless seconds&.positive?
 
       seconds.seconds.from_now
+    end
+
+    # Под-сценарий «само-объявление возраста <18»: запускает
+    # `HandleUnderageReport`, который создаёт системный Report
+    # в админ-очередь и temp-ban'ит пользователя. Возвращает `:banned`
+    # — то же самое, что и обычный sentinel-ban, чтобы UI на клиенте
+    # реагировал одинаково (Сообщение не отправляется, доступ закрыт).
+    def scan_underage(body, conversation)
+      result = Moderation::UnderageDetector.scan(body)
+      return nil unless result.detected?
+
+      Moderation::HandleUnderageReport.new(
+        sender_anon_id: @sender_anon_id,
+        conversation: conversation,
+        body: body,
+        reasons: result.reasons
+      ).call
+
+      :banned
     end
 
     # @return [Symbol, nil] rejection reason or nil when allowed
