@@ -23,3 +23,6 @@ application.register("matching-listener", MatchingListenerController)
 
 import TabNotificationsController from "./tab_notifications_controller"
 application.register("tab-notifications", TabNotificationsController)
+
+import MoodQuoteController from "./mood_quote_controller"
+application.register("mood-quote", MoodQuoteController)

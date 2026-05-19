@@ -37,6 +37,14 @@
           <%= t("matching.cta_resume") %>
         <% end %>
         <p class="micro-copy"><%= t("matching.resume_hint", mood: t("moods.#{current_user.mood}")) %></p>
+        <% if (q = mood_quote(current_user.mood)).present? %>
+          <p class="mood-quote"
+             data-controller="mood-quote"
+             data-mood-quote-pool-value="<%= I18n.t("mood_quotes.#{current_user.mood}", default: []).to_json %>">
+            <span class="mood-quote__mark" aria-hidden="true">“</span>
+            <span class="mood-quote__text" data-mood-quote-target="text"><%= q %></span>
+          </p>
+        <% end %>
       <% else %>
         <%= link_to age_onboarding_path, class: "btn btn-primary btn-block btn-lg" do %>
           <%= t(".cta") %>
