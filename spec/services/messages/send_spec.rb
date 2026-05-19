@@ -167,6 +167,23 @@ RSpec.describe Messages::Send do
           hash_including(event: "persistent_unread", conversation_id: conversation.id)
         )
       end
+
+      it "still accepts messages after the chat was promoted (ended_at set, persistent=true)" do
+        # Это сценарий «второго жизненного цикла» persistent-чата:
+        # mutual favorite → ended_at + reason=promoted, но юзеры
+        # должны и дальше переписываться через /favorites.
+        conversation.update!(ended_at: Time.current, end_reason: "promoted")
+
+        outcome = described_class.new(
+          conversation_id: conversation.id,
+          sender_anon_id: alice.anon_id,
+          body: "post-promote ping",
+          redis: redis
+        ).call
+
+        expect(outcome).to be_ok
+        expect(PersistentMessage.last.body).to eq("post-promote ping")
+      end
     end
 
     it "does NOT fan out an unread notification for ephemeral conversations" do
@@ -180,6 +197,19 @@ RSpec.describe Messages::Send do
           redis: redis
         ).call
       }.not_to have_broadcasted_to("user:#{peer_id}:notifications")
+    end
+
+    it "rejects messages once an ephemeral conversation has ended" do
+      conversation.update!(ended_at: Time.current, end_reason: "ended")
+
+      outcome = described_class.new(
+        conversation_id: conversation.id,
+        sender_anon_id: alice.anon_id,
+        body: "too late",
+        redis: redis
+      ).call
+
+      expect(outcome.error).to eq(:conversation_ended)
     end
   end
 end

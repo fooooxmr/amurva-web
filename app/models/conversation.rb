@@ -5,7 +5,10 @@ class Conversation < ApplicationRecord
 
   MOODS = %w[talk argue quiet sad flirt].freeze
   REVEAL_STATES = %w[anon alias favorite].freeze
-  END_REASONS = %w[ended reported banned timeout expired].freeze
+  # `promoted` — особенный «мирный» конец активной сессии: оба
+  # участника добавили друг друга в избранное, и переписка переехала
+  # в постоянную папку. См. `Favorites::PromoteToPersistent`.
+  END_REASONS = %w[ended reported banned timeout expired promoted].freeze
 
   has_many :reports, inverse_of: :conversation, dependent: :destroy
   has_many :flagged_messages, inverse_of: :conversation, dependent: :destroy

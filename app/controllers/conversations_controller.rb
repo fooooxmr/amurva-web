@@ -11,8 +11,13 @@ class ConversationsController < ApplicationController
     @peer_anon_id = peer_anon_id
     @peer = User.find_by(anon_id: @peer_anon_id)
     @common_interests = compute_common_interests
-    @ended = @conversation.ended_at.present?
     @persistent = @conversation.persistent?
+    # Persistent-чат после promote имеет `ended_at`, но это «архивный»
+    # маркер: для UI он остаётся обычным открытым чатом, в котором
+    # можно писать и отвечать (его второй жизненный цикл — продолжение
+    # из «Избранного»). По-настоящему `ended` мы считаем только
+    # эфемерные чаты с `ended_at`.
+    @ended = @conversation.ended_at.present? && !@persistent
     @messages = load_messages
     @favorite = Favorite.alive
                         .find_by(user_anon_id: @self_anon_id, peer_anon_id: @peer_anon_id)

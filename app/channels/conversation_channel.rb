@@ -60,6 +60,10 @@ class ConversationChannel < ApplicationCable::Channel
   # in chat_controller.js can switch the UI to read-only mode. See issue #8.
   def replay_ended_if_already_closed(conversation)
     return if conversation.ended_at.blank?
+    # Persistent-чат после promote живёт со взведённым `ended_at`, но
+    # для клиента он остаётся открытым — повторять `ended` событие
+    # нельзя, иначе chat-controller заблокирует ввод и тулбар.
+    return if conversation.persistent?
 
     transmit(
       {

@@ -30,7 +30,11 @@ module Messages
         return self.class.failure(:forbidden)
       end
 
-      if conversation.ended_at.present?
+      # Persistent-чат после promote несёт `ended_at` как «архивный»
+      # маркер, но писать в него по-прежнему можно — это и есть его
+      # «второй жизненный цикл» из «Избранного». Блокируем отправку
+      # только для эфемерных чатов с реальным завершением.
+      if conversation.ended_at.present? && !conversation.persistent?
         return self.class.failure(:conversation_ended)
       end
 

@@ -16,15 +16,31 @@
       <% @entries.each do |entry| %>
         <% peer = entry.peer %>
         <% conv = entry.latest_conversation %>
-        <li class="favorite-card">
+        <% peer_id = entry.favorite.peer_anon_id %>
+        <li class="favorite-card <%= 'favorite-card--clickable' if conv %>">
+          <%# Вся карточка — кликабельная зона: клик ведёт в чат. Меню «⋮» и
+              кнопка «Удалить» позиционируются поверх и stopPropagation-ят
+              клик, чтобы пользователь случайно не открыл чат, нажимая
+              «Удалить». %>
+          <% if conv %>
+            <%= link_to conversation_path(conv),
+                        class: "favorite-card__link",
+                        aria: { label: t("favorites.open_chat") } do %>
+              <span class="visually-hidden"><%= t("favorites.open_chat") %></span>
+            <% end %>
+          <% end %>
+
           <div class="favorite-card__avatar" aria-hidden="true">
             <%= peer&.mood ? mood_emoji(peer.mood) : "🌙" %>
           </div>
           <div class="favorite-card__main">
             <div class="favorite-card__topline">
               <span class="favorite-card__name">
-                <%= peer ? t("moods.#{peer.mood}", default: t("conversations.peer_label")) : t("conversations.peer_label") %>
+                <%= peer&.nickname.presence || t("conversations.peer_label") %>
               </span>
+              <% if peer&.mood.present? %>
+                <span class="favorite-card__mood-pill"><%= t("moods.#{peer.mood}") %></span>
+              <% end %>
               <% if entry.mutual? %>
                 <span class="favorite-card__mutual"><%= t("favorites.mutual") %></span>
               <% end %>
@@ -43,21 +59,10 @@
               <%= t("favorites.last_seen", when: l((entry.favorite.last_message_at || entry.favorite.created_at), format: :short)) %>
             </p>
           </div>
-          <% peer_id = entry.favorite.peer_anon_id %>
           <div class="favorite-card__actions">
-            <% if conv %>
-              <%= link_to t("favorites.open_chat"), conversation_path(conv), class: "btn btn-primary btn-sm" %>
-              <% if entry.mutual? && conv.persistent? %>
-                <%= link_to t("favorites.actions.find_parallel"), matching_path, class: "btn btn-secondary btn-sm" %>
-              <% end %>
-            <% else %>
+            <% unless conv %>
               <span class="favorite-card__hint"><%= t("favorites.open_chat_disabled") %></span>
             <% end %>
-            <%= button_to t("favorites.remove"),
-                          favorite_path(peer_anon_id: entry.favorite.peer_anon_id),
-                          method: :delete,
-                          class: "btn btn-secondary btn-sm" %>
-
             <details class="favorite-card__menu">
               <summary class="favorite-card__menu-trigger" aria-label="<%= t('favorites.actions.menu') %>">⋮</summary>
               <div class="favorite-card__menu-panel" role="menu">

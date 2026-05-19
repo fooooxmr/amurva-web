@@ -23,6 +23,17 @@ module Favorites
       Conversation.transaction do
         conversation.update!(persistent: true)
         backfill(conversation)
+        # Активная сессия закрывается: с этого момента продолжать
+        # переписку можно только через /favorites. Это решение из
+        # фидбэка владельца («когда оба добавили — текущий разговор
+        # завершается, чат переезжает в избранное»). Persistent +
+        # ended_at не мешает читать/писать сообщения — см.
+        # ConversationsController#show и Messages::Send: они не
+        # считают persistent-чат «закрытым» (только архивированным
+        # после promote).
+        if conversation.ended_at.blank?
+          conversation.update!(ended_at: Time.current, end_reason: "promoted")
+        end
       end
 
       broadcast(conversation)

@@ -9,9 +9,11 @@ class HomeController < ApplicationController
 
   private
 
-  # Возвращает все активные `Conversation` пользователя по новизне.
-  # При наличии mutual-favorite чатов их может быть несколько
-  # (parallel matching, ADR-0013 / E5 v2). См. `docs/specs/20260519-e5-v2-deep-redesign.md`.
+  # Возвращает активные эфемерные чаты пользователя. Persistent после
+  # mutual-favorite promote закрываются (`ended_at` + `end_reason =
+  # "promoted"`) и переезжают в /favorites — на главной они больше не
+  # маячат, чтобы не мешать новому поиску. См. spec/services/favorites/
+  # promote_to_persistent_spec.rb и фидбэк владельца от 2026-05-19.
   def active_conversations_for_current_user
     return Conversation.none unless current_user&.age_confirmed?
 
