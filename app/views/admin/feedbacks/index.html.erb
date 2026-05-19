@@ -1,0 +1,60 @@
+<% content_for :title, "Фидбек от пользователей" %>
+
+<header class="admin-page-header">
+  <h1>Фидбек от пользователей</h1>
+  <p class="admin-page-header__hint">
+    Пожелания, идеи и баги, присланные через форму «Почувствуй себя причастным».
+    Pending: <strong><%= @counts[:pending] %></strong>, resolved: <strong><%= @counts[:resolved] %></strong>.
+  </p>
+</header>
+
+<nav class="admin-tabs">
+  <%= link_to "В работе (#{@counts[:pending]})", admin_feedbacks_path(filter: "pending", kind: @kind), class: "admin-tab #{'admin-tab--active' if @filter == 'pending'}" %>
+  <%= link_to "Закрытые (#{@counts[:resolved]})", admin_feedbacks_path(filter: "resolved", kind: @kind), class: "admin-tab #{'admin-tab--active' if @filter == 'resolved'}" %>
+</nav>
+
+<nav class="admin-tabs admin-tabs--secondary">
+  <%= link_to "Все типы", admin_feedbacks_path(filter: @filter), class: "admin-tab #{'admin-tab--active' if @kind.blank?}" %>
+  <% Feedback::KINDS.each do |k| %>
+    <%= link_to k.upcase, admin_feedbacks_path(filter: @filter, kind: k), class: "admin-tab #{'admin-tab--active' if @kind == k}" %>
+  <% end %>
+</nav>
+
+<% if @feedbacks.empty? %>
+  <p class="admin-empty">Список пуст.</p>
+<% else %>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Тип</th>
+        <th>Текст</th>
+        <th>Автор</th>
+        <th>Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @feedbacks.each do |fb| %>
+        <tr>
+          <td><%= l(fb.created_at, format: :short) %></td>
+          <td><strong><%= fb.kind.upcase %></strong></td>
+          <td><%= link_to truncate(fb.body, length: 100), admin_feedback_path(fb) %></td>
+          <td>
+            <% if fb.author_anon_id.present? %>
+              <%= link_to fb.author_anon_id.first(8), admin_user_path(fb.author_anon_id), class: "admin-link-mono" %>
+            <% else %>
+              <span class="admin-muted">— анонимно —</span>
+            <% end %>
+          </td>
+          <td>
+            <% if fb.pending? %>
+              <span class="admin-badge admin-badge--pending">в работе</span>
+            <% else %>
+              <span class="admin-badge admin-badge--ok">закрыт</span>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -8,6 +8,7 @@ en:
       terms: "Terms"
       guidelines: "Community guidelines"
       about: "About"
+      feedback: "Shape Amurva"
     toast:
       close: "Dismiss"
     tabbar:
@@ -326,3 +327,38 @@ en:
       found: "We found someone!"
       hint: "Search ran in the background — open the chat now."
       open_chat: "Open chat →"
+
+  admin:
+    feedbacks:
+      flash:
+        resolved: "Marked as resolved."
+        reopened: "Reopened."
+        unknown_action: "Unknown action."
+
+  feedbacks:
+    new:
+      title: "Shape Amurva with us"
+      lead: "Amurva grows together with its users. Share a wish, an idea or a bug report — we actually read every message."
+      kind_label: "What's this about?"
+      kind_hint: "Pick a category — it helps us triage faster."
+      body_label: "Message"
+      body_placeholder: "Tell us more…"
+      body_hint: "Between %{min} and %{max} characters."
+      submit: "Send"
+      footer_html: 'All submissions stay anonymous to other users. The team only sees your message and a temporary <code>anon_id</code> (if cookies are enabled) so we can reply through the moderator profile.'
+    kinds:
+      wish:
+        title: "Want a feature"
+        hint: "An idea you'd love to see in Amurva."
+      idea:
+        title: "Just an idea"
+        hint: "Any thought about the product or UX."
+      bug:
+        title: "Found a bug"
+        hint: "Something isn't working as expected."
+      other:
+        title: "Other"
+        hint: "Anything else you want to share."
+    flash:
+      success: "Thanks! Your message reached the team. We'll get to it soon."
+      error: "Couldn't submit — please check the form."

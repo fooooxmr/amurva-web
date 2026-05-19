@@ -50,11 +50,18 @@ Rails.application.routes.draw do
 
   resource :profile, only: %i[edit update], controller: "profiles"
 
+  # «Почувствуй себя причастным» — публичная форма обратной связи,
+  # куда любой пользователь может прислать пожелание, идею или
+  # сообщить о баге. Запросы попадают в админку, где админ
+  # помечает их решёнными и добавляет комментарий.
+  resources :feedbacks, only: %i[new create]
+
   namespace :admin do
     root to: "dashboard#show"
     resources :reports, only: %i[index show update]
     resources :users, only: %i[index show], param: :anon_id
     post "users/:anon_id/moderate", to: "moderations#create", as: :user_moderate
+    resources :feedbacks, only: %i[index show update]
   end
 
   # QA test kit — pair with a fake peer, toggle the helper UI. Routes only

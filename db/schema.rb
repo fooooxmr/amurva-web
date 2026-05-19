@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,6 +54,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_140000) do
     t.string "user_anon_id", null: false
     t.index ["peer_anon_id"], name: "index_favorites_on_peer_anon_id"
     t.index ["user_anon_id", "peer_anon_id"], name: "index_favorites_on_pair_alive", unique: true, where: "(removed_at IS NULL)"
+  end
+
+  create_table "feedbacks", force: :cascade do |t|
+    t.text "admin_note"
+    t.string "author_anon_id"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.string "kind", null: false
+    t.datetime "resolved_at"
+    t.string "resolved_by_admin_id"
+    t.datetime "updated_at", null: false
+    t.index ["author_anon_id"], name: "index_feedbacks_on_author_anon_id"
+    t.index ["created_at"], name: "index_feedbacks_on_created_at"
+    t.index ["kind"], name: "index_feedbacks_on_kind"
+    t.index ["resolved_at"], name: "index_feedbacks_on_resolved_at"
   end
 
   create_table "flagged_messages", force: :cascade do |t|

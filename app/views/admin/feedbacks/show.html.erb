@@ -1,0 +1,63 @@
+<% content_for :title, "Фидбек ##{@feedback.id}" %>
+
+<header class="admin-page-header">
+  <%= link_to "← Все фидбеки", admin_feedbacks_path, class: "admin-back" %>
+  <h1>Фидбек #<%= @feedback.id %></h1>
+</header>
+
+<dl class="admin-dl">
+  <dt>Тип</dt><dd><strong><%= @feedback.kind.upcase %></strong></dd>
+  <dt>Создан</dt><dd><%= l(@feedback.created_at, format: :short) %></dd>
+  <dt>Статус</dt>
+  <dd>
+    <% if @feedback.pending? %>
+      <span class="admin-badge admin-badge--pending">в работе</span>
+    <% else %>
+      <span class="admin-badge admin-badge--ok">
+        закрыт <%= l(@feedback.resolved_at, format: :short) %>
+      </span>
+    <% end %>
+  </dd>
+  <dt>Автор</dt>
+  <dd>
+    <% if @feedback.author_anon_id.present? %>
+      <%= link_to @feedback.author_anon_id, admin_user_path(@feedback.author_anon_id), class: "admin-link-mono" %>
+      <% if @author %>
+        <span class="admin-muted">(никнейм: <%= @author.nickname %>)</span>
+      <% end %>
+    <% else %>
+      <span class="admin-muted">— анонимно —</span>
+    <% end %>
+  </dd>
+</dl>
+
+<section class="admin-card">
+  <h2>Сообщение</h2>
+  <pre class="admin-pre"><%= @feedback.body %></pre>
+</section>
+
+<% if @feedback.admin_note.present? %>
+  <section class="admin-card">
+    <h2>Заметка админа</h2>
+    <pre class="admin-pre"><%= @feedback.admin_note %></pre>
+  </section>
+<% end %>
+
+<section class="admin-card">
+  <h2>Действия</h2>
+  <% if @feedback.pending? %>
+    <%= form_with url: admin_feedback_path(@feedback), method: :patch, class: "admin-form-stack" do |f| %>
+      <%= f.hidden_field :action_kind, value: "resolve" %>
+      <label>
+        Комментарий к закрытию (необязательно):
+        <%= text_area_tag :admin_note, "", rows: 3, class: "admin-textarea", placeholder: "Что сделано / почему отказ" %>
+      </label>
+      <%= f.submit "Закрыть как решённый", class: "btn btn-primary" %>
+    <% end %>
+  <% else %>
+    <%= button_to "Открыть заново",
+                  admin_feedback_path(@feedback, action_kind: "reopen"),
+                  method: :patch,
+                  class: "btn btn-secondary" %>
+  <% end %>
+</section>

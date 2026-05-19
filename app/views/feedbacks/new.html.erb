@@ -1,0 +1,57 @@
+<% content_for :body_class, "page-feedback" %>
+
+<section class="feedback-page">
+  <header class="feedback-page__hero">
+    <h1 class="page-title"><%= t("feedbacks.new.title") %></h1>
+    <p class="page-intro"><%= t("feedbacks.new.lead") %></p>
+  </header>
+
+  <%= form_with model: @feedback, url: feedbacks_path, class: "feedback-form stack" do |f| %>
+    <% if @feedback.errors.any? %>
+      <div class="form-errors" role="alert">
+        <ul>
+          <% @feedback.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <fieldset class="feedback-kinds" aria-describedby="kind-hint">
+      <legend class="feedback-kinds__legend"><%= t("feedbacks.new.kind_label") %></legend>
+      <p id="kind-hint" class="feedback-kinds__hint"><%= t("feedbacks.new.kind_hint") %></p>
+
+      <div class="feedback-kinds__grid">
+        <% Feedback::KINDS.each_with_index do |kind, idx| %>
+          <label class="feedback-kind feedback-kind--<%= kind %>">
+            <%= f.radio_button :kind, kind, checked: (@feedback.kind || "wish") == kind, class: "feedback-kind__input" %>
+            <span class="feedback-kind__inner">
+              <span class="feedback-kind__icon" aria-hidden="true">
+                <%= { "wish" => "💡", "idea" => "✨", "bug" => "🐞", "other" => "💬" }[kind] %>
+              </span>
+              <span class="feedback-kind__title"><%= t("feedbacks.kinds.#{kind}.title") %></span>
+              <span class="feedback-kind__hint"><%= t("feedbacks.kinds.#{kind}.hint") %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <%= f.label :body, t("feedbacks.new.body_label") %>
+      <%= f.text_area :body,
+                      class: "feedback-body",
+                      rows: 6,
+                      maxlength: Feedback::BODY_MAX,
+                      placeholder: t("feedbacks.new.body_placeholder"),
+                      required: true %>
+      <p class="field__hint"><%= t("feedbacks.new.body_hint", min: Feedback::BODY_MIN, max: Feedback::BODY_MAX) %></p>
+    </div>
+
+    <%= f.submit t("feedbacks.new.submit"), class: "btn btn-primary btn-block btn-lg" %>
+  <% end %>
+
+  <p class="feedback-page__footer">
+    <%= t("feedbacks.new.footer_html").html_safe %>
+  </p>
+</section>
