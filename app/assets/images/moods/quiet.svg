@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mood: quiet  moonlit night, scattered stars. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="quiet-glow-a" cx="78%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#9fd6e8" stop-opacity="0.40"/>
+      <stop offset="55%" stop-color="#3d6a8a" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0a131c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="quiet-glow-b" cx="18%" cy="85%" r="60%">
+      <stop offset="0%" stop-color="#8a9dd1" stop-opacity="0.30"/>
+      <stop offset="60%" stop-color="#3a4a78" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0a131c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="quiet-moon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f4f7ff" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#dbe6ff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#9fb5d9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="quiet-star" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#cfe2ff" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#cfe2ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#0a131c"/>
+  <rect width="1600" height="900" fill="url(#quiet-glow-a)"/>
+  <rect width="1600" height="900" fill="url(#quiet-glow-b)"/>
+  <circle cx="1240" cy="200" r="110" fill="url(#quiet-moon)"/>
+  <g>
+    <circle cx="120"  cy="160" r="3" fill="url(#quiet-star)"/>
+    <circle cx="320"  cy="120" r="2" fill="url(#quiet-star)"/>
+    <circle cx="540"  cy="230" r="3" fill="url(#quiet-star)"/>
+    <circle cx="780"  cy="100" r="2" fill="url(#quiet-star)"/>
+    <circle cx="980"  cy="180" r="3" fill="url(#quiet-star)"/>
+    <circle cx="1480" cy="320" r="2" fill="url(#quiet-star)"/>
+    <circle cx="60"   cy="420" r="2" fill="url(#quiet-star)"/>
+    <circle cx="260"  cy="540" r="3" fill="url(#quiet-star)"/>
+    <circle cx="460"  cy="660" r="2" fill="url(#quiet-star)"/>
+    <circle cx="780"  cy="720" r="3" fill="url(#quiet-star)"/>
+    <circle cx="1080" cy="640" r="2" fill="url(#quiet-star)"/>
+    <circle cx="1360" cy="780" r="3" fill="url(#quiet-star)"/>
+    <circle cx="1540" cy="560" r="2" fill="url(#quiet-star)"/>
+  </g>
+</svg>

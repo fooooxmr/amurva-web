@@ -22,6 +22,59 @@
   --shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
   --max-width: 28rem;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mood-art: url("amurva-bg.svg");
+  --mood-art-blend: normal;
+  --mood-art-opacity: 1;
+}
+
+/* ─── Mood-driven theming ────────────────────────────────────────────
+   Каждое настроение слегка перекрашивает интерфейс и подкладывает
+   собственный фоновый арт (мягкий, не мешающий читаемости). Все
+   переходы плавные — смена настроения работает как «освежение». */
+body.app-body[data-mood="talk"] {
+  --accent: #e8a574;
+  --accent-hover: #f0b88a;
+  --accent-cool: #b88fde;
+  --bg: #0c1118;
+  --bg-glow: #2a2031;
+  --mood-art: url("moods/talk.svg");
+  --mood-art-opacity: 0.55;
+}
+body.app-body[data-mood="argue"] {
+  --accent: #ff7b6b;
+  --accent-hover: #ffa28d;
+  --accent-cool: #ffaf64;
+  --bg: #16100e;
+  --bg-glow: #3a1a13;
+  --mood-art: url("moods/argue.svg");
+  --mood-art-opacity: 0.65;
+}
+body.app-body[data-mood="quiet"] {
+  --accent: #6fb6c9;
+  --accent-hover: #8ed1e2;
+  --accent-cool: #8a9dd1;
+  --bg: #0a131c;
+  --bg-glow: #16263a;
+  --mood-art: url("moods/quiet.svg");
+  --mood-art-opacity: 0.6;
+}
+body.app-body[data-mood="sad"] {
+  --accent: #9bb5e8;
+  --accent-hover: #b9cdef;
+  --accent-cool: #b3a4d4;
+  --bg: #0b1019;
+  --bg-glow: #1b2238;
+  --mood-art: url("moods/sad.svg");
+  --mood-art-opacity: 0.55;
+}
+body.app-body[data-mood="flirt"] {
+  --accent: #ec7a9b;
+  --accent-hover: #f298b3;
+  --accent-cool: #c789e4;
+  --bg: #150d18;
+  --bg-glow: #3a1d3d;
+  --mood-art: url("moods/flirt.svg");
+  --mood-art-opacity: 0.6;
 }
 
 body.app-body {
@@ -35,7 +88,40 @@ body.app-body {
   background-attachment: fixed, fixed;
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 600ms ease;
+  position: relative;
 }
+
+/* Mood-art накладывается отдельным слоем под контентом — даёт
+   уникальный фон без потери читаемости (плотность регулируется
+   `--mood-art-opacity` per-mood). При отключённой анимации (motion
+   reduce) арт остаётся, но без медленного брезинга. */
+body.app-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: var(--mood-art);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: var(--mood-art-opacity);
+  transition: opacity 600ms ease, background-image 600ms ease;
+  animation: mood-art-breath 18s ease-in-out infinite;
+}
+
+@keyframes mood-art-breath {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); filter: brightness(1); }
+  50%      { transform: scale(1.04) translate3d(0, -0.6%, 0); filter: brightness(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.app-body::before { animation: none; }
+  body.app-body         { transition: none; }
+}
+
+body.app-body > .app-shell { position: relative; z-index: 1; }
 
 body.body-modal-open {
   overflow: hidden;

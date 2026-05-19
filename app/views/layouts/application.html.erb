@@ -25,7 +25,9 @@
   </head>
 
   <% show_tabbar = current_user&.age_confirmed? && current_user.mood.present? %>
-  <body class="app-body <%= content_for?(:body_class) ? yield(:body_class) : '' %> <%= 'has-tabbar' if show_tabbar %>">
+  <% active_mood = current_user&.mood %>
+  <body class="app-body <%= content_for?(:body_class) ? yield(:body_class) : '' %> <%= 'has-tabbar' if show_tabbar %>"
+        data-mood="<%= active_mood %>">
     <div class="app-shell">
       <%= render "shared/header" %>
 
