@@ -50,6 +50,15 @@ Rails.application.routes.draw do
 
   resource :profile, only: %i[edit update], controller: "profiles"
 
+  # Lazy-pool цитат под настроение. Пуш-ловер 5000 строк (по 1k на mood)
+  # в HTML-атрибут — это 250+КБ inline JSON на каждый рендер, что прибивает
+  # FCP и тянет лишний трафик на mobile. Поэтому отдаём JSON-endpoint:
+  # mood-quote stimulus-controller подгружает пул при connect и пишет в
+  # localStorage с TTL 1 час, чтобы между переходами не качать заново.
+  get "/quotes/:mood", to: "quotes#show", as: :mood_quotes,
+                      constraints: { mood: /talk|argue|quiet|sad|flirt/ },
+                      defaults: { format: :json }
+
   # «Почувствуй себя причастным» — публичная форма обратной связи,
   # куда любой пользователь может прислать пожелание, идею или
   # сообщить о баге. Запросы попадают в админку, где админ
