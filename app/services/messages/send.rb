@@ -15,11 +15,12 @@ module Messages
       Result.new(ok?: false, error: error, payload: nil)
     end
 
-    def initialize(conversation_id:, sender_anon_id:, body:, redis: nil)
+    def initialize(conversation_id:, sender_anon_id:, body:, redis: nil, reply_to_mid: nil)
       @conversation_id = conversation_id.to_s
       @sender_anon_id = sender_anon_id.to_s
       @body = body.to_s
       @redis = redis
+      @reply_to_mid = reply_to_mid.presence&.to_s
     end
 
     def call
@@ -53,13 +54,20 @@ module Messages
       reason = scan_sentinel(@body, conversation)
       return self.class.failure(reason) if reason
 
+      reply_to_snapshot = build_reply_to_snapshot(conversation)
+
       # Один стабильный `mid` (ULID) на сообщение — он же будет в:
       #   1) Redis payload (Messages::Store)
       #   2) PersistentMessage.mid (если persistent)
       #   3) WebSocket-broadcast → DOM data-message-id
       # Это foundation для reactions/replies/edit/delete (E11).
       mid = ULID.generate
-      store.append(sender_anon_id: @sender_anon_id, body: @body, mid: mid)
+      store.append(
+        sender_anon_id: @sender_anon_id,
+        body: @body,
+        mid: mid,
+        reply_to: reply_to_snapshot
+      )
 
       persistent_message = nil
       if conversation.persistent?
@@ -67,7 +75,8 @@ module Messages
           sender_anon_id: @sender_anon_id,
           body: @body,
           mid: mid,
-          expires_at: persistent_expiry(conversation)
+          expires_at: persistent_expiry(conversation),
+          reply_to: reply_to_snapshot
         )
       end
 
@@ -80,6 +89,7 @@ module Messages
         persistent: conversation.persistent?,
         mid: mid
       }
+      payload[:reply_to] = reply_to_snapshot if reply_to_snapshot
       # Сохраняем устаревший `:id` (UUID PersistentMessage) для backward-
       # совместимости с уже задеплоенными клиентами; новый клиент читает
       # `:mid`. Удалим `:id` в следующей итерации.
@@ -132,6 +142,41 @@ module Messages
 
     def peer_anon_id_for(conversation, anon_id)
       conversation.peer_a_anon_id == anon_id ? conversation.peer_b_anon_id : conversation.peer_a_anon_id
+    end
+
+    # Преобразует `@reply_to_mid` в denormalized snapshot (mid + sender +
+    # 120-симв. превью). Снимок намеренно не пере-fetch'ится при edit/
+    # delete оригинала: показываем то, что было видно автору в момент
+    # написания ответа. Сообщение, на которое мы реплаимся, ищем в:
+    #   1) Redis (`Messages::Store.recent`),
+    #   2) если persistent — `PersistentMessage.mid`.
+    # Невалидный/чужой mid игнорим: лучше отправить ответ без quote,
+    # чем фейлить сообщение целиком.
+    def build_reply_to_snapshot(conversation)
+      return nil if @reply_to_mid.blank?
+
+      target = find_reply_target(conversation)
+      return nil unless target
+
+      {
+        mid: target[:mid],
+        sender: target[:sender],
+        preview: target[:body].to_s.delete("\u0000")[0, 120]
+      }
+    end
+
+    def find_reply_target(conversation)
+      from_redis = store.recent(limit: 200).reverse.find { |m| m[:id].to_s == @reply_to_mid }
+      if from_redis
+        return { mid: from_redis[:id], sender: from_redis[:sender], body: from_redis[:body] }
+      end
+
+      if conversation.persistent?
+        pm = PersistentMessage.find_by(mid: @reply_to_mid, conversation_id: conversation.id)
+        return { mid: pm.mid, sender: pm.sender_anon_id, body: pm.body } if pm
+      end
+
+      nil
     end
 
     def persistent_expiry(conversation)

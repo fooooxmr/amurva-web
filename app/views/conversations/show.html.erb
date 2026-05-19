@@ -18,6 +18,9 @@
          data-chat-promoted-hint-value="<%= t('conversations.promoted_banner.hint') %>"
          data-chat-promoted-cta-value="<%= t('conversations.promoted_banner.cta') %>"
          data-chat-typing-label-value="<%= t('conversations.peer_typing') %>"
+         data-chat-reply-to-you-value="<%= t('conversations.replies.you') %>"
+         data-chat-reply-to-peer-value="<%= t('conversations.replies.peer') %>"
+         data-chat-reply-prefix-value="<%= t('conversations.replies.prefix') %>"
          data-chat-send-errors-value="<%= {
            blocked: t('conversations.send_errors.blocked'),
            banned: t('conversations.send_errors.banned'),
@@ -249,6 +252,24 @@
             data-message-id="<%= msg[:id] %>"
             data-controller="message"
             data-action="contextmenu->message#openPicker">
+          <% if msg[:reply_to] %>
+            <%# Quote-блок: компактный preview оригинала. Клик — скроллит
+                к оригиналу. Снимок сохранён в момент написания ответа,
+                чтобы UI не разваливался, если оригинал отредактируют/удалят. %>
+            <button type="button"
+                    class="chat-message__quote"
+                    data-action="click->message#scrollToOriginal"
+                    data-reply-to-mid="<%= msg[:reply_to][:mid] %>">
+              <span class="chat-message__quote-bar" aria-hidden="true"></span>
+              <span class="chat-message__quote-body">
+                <span class="chat-message__quote-sender">
+                  <%= msg[:reply_to][:sender] == @self_anon_id ? t("conversations.replies.you") : t("conversations.replies.peer") %>
+                </span>
+                <span class="chat-message__quote-text"><%= msg[:reply_to][:preview].to_s.truncate(120) %></span>
+              </span>
+            </button>
+          <% end %>
+
           <span class="chat-message__body"><%= msg[:body] %></span>
 
           <%# Mobile-friendly «+» — на десктопе всё ещё доступна правая
@@ -259,6 +280,16 @@
                   aria-label="<%= t('conversations.reactions.add_aria') %>"
                   data-action="click->message#openPicker"
                   data-message-target="trigger">+</button>
+
+          <%# Reply-триггер: только на чужих сообщениях, чтобы UX не путал
+              «ответить себе». Свайп влево на мобиле и Shift+R на десктопе
+              делают то же самое через message_controller. %>
+          <% if msg[:sender] != @self_anon_id %>
+            <button type="button"
+                    class="chat-message__reply-trigger"
+                    aria-label="<%= t('conversations.replies.reply_aria') %>"
+                    data-action="click->message#startReply">↩</button>
+          <% end %>
 
           <%# Snapshot реакций — если для этого mid в БД уже что-то есть. %>
           <% reactions = @reactions_by_mid[msg[:id]] || {} %>
@@ -333,6 +364,26 @@
            role="status"
            aria-live="polite"
            hidden></div>
+
+      <%# Reply-preview: над composer'ом. Заполняется JS-ом, когда юзер
+          нажимает «↩» на сообщении peer'а. Содержит mid в data-атрибуте,
+          который chat_controller подкладывает в `speak`-payload. %>
+      <div class="chat-reply-preview"
+           data-chat-target="replyPreview"
+           data-reply-to-mid=""
+           hidden
+           role="status"
+           aria-live="polite">
+        <div class="chat-reply-preview__bar" aria-hidden="true"></div>
+        <div class="chat-reply-preview__body">
+          <span class="chat-reply-preview__title" data-chat-target="replyPreviewTitle"></span>
+          <span class="chat-reply-preview__text"  data-chat-target="replyPreviewText"></span>
+        </div>
+        <button type="button"
+                class="chat-reply-preview__close"
+                aria-label="<%= t('conversations.replies.cancel_aria') %>"
+                data-action="click->chat#cancelReply">×</button>
+      </div>
 
       <%= form_with url: "#", html: { class: "chat-form", data: { chat_target: "form", action: "submit->chat#submit" } } do %>
         <%= text_field_tag :message, nil, class: "chat-input", placeholder: t("conversations.placeholder_input"), data: { chat_target: "input", action: "input->chat#onInput" }, autocomplete: "off", aria: { label: t("conversations.placeholder_input") } %>

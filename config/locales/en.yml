@@ -209,6 +209,12 @@ en:
     icebreakers_shuffle: "Try other prompts"
     reactions:
       add_aria: "Add reaction"
+    replies:
+      you: "You"
+      peer: "Peer"
+      prefix: "Reply"
+      reply_aria: "Reply to message"
+      cancel_aria: "Cancel reply"
     icebreakers:
       - "Describe your day in one word and one emoji."
       - "What's outside your window right now — sounds, weather, people?"
