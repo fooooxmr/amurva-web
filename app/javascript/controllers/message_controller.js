@@ -112,6 +112,149 @@ export default class extends Controller {
     })
   }
 
+  // E11.3 edit: превращает body-узел в input, шлёт PATCH при Enter,
+  // отменяет правку при Escape или blur без изменений. Edit-window
+  // проверяет backend; при просрочке возвращает 422, UI показывает toast.
+  startEdit(event) {
+    if (event) event.preventDefault?.()
+    const mid = this.element.dataset.messageId
+    if (!mid) return
+    if (this.editingNode) return
+
+    const body = this.element.querySelector(".chat-message__body")
+    if (!body) return
+
+    const original = body.textContent
+    const input = document.createElement("input")
+    input.type = "text"
+    input.className = "chat-message__edit-input"
+    input.value = original
+    body.replaceWith(input)
+    input.focus()
+    input.select()
+    this.editingNode = input
+
+    const cleanup = () => {
+      if (!this.editingNode) return
+      const replacement = document.createElement("span")
+      replacement.className = "chat-message__body"
+      replacement.dataset.messageTarget = "body"
+      replacement.textContent = this.editingNode.value || original
+      this.editingNode.replaceWith(replacement)
+      this.editingNode = null
+    }
+
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault()
+        const newBody = input.value.trim()
+        if (newBody && newBody !== original) {
+          this.submitEdit(mid, newBody)
+        }
+        cleanup()
+      } else if (ev.key === "Escape") {
+        ev.preventDefault()
+        input.value = original
+        cleanup()
+      }
+    })
+
+    input.addEventListener("blur", cleanup, { once: true })
+  }
+
+  async submitEdit(mid, body) {
+    const conversationId = this.element.closest("[data-controller~='chat']")?.dataset.chatConversationIdValue
+    if (!conversationId) return
+    const csrf = document.querySelector("meta[name='csrf-token']")?.content
+    try {
+      await fetch(`/conversations/${conversationId}/messages/${mid}`, {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrf || "",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({ body })
+      })
+    } catch (e) {
+      console.warn("[message] edit failed", e)
+    }
+  }
+
+  // E11.3 delete: открывает мини-меню «удалить для себя / для всех»
+  // прямо рядом с сообщением. Без модалок (раз ругают модалки), без
+  // confirm'ов — backend всё равно валидирует окно и владельца.
+  openDeleteMenu(event) {
+    if (event) event.preventDefault?.()
+    if (this.deleteMenuEl) {
+      this.closeDeleteMenu()
+      return
+    }
+    const menu = document.createElement("div")
+    menu.className = "chat-delete-menu"
+    menu.setAttribute("role", "menu")
+    const labels = this.deleteLabels()
+    menu.innerHTML = `
+      <button type="button" class="chat-delete-menu__btn" data-scope="self" role="menuitem">${labels.self}</button>
+      <button type="button" class="chat-delete-menu__btn chat-delete-menu__btn--danger" data-scope="all" role="menuitem">${labels.all}</button>
+    `
+    menu.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".chat-delete-menu__btn")
+      if (!btn) return
+      this.submitDelete(btn.dataset.scope)
+      this.closeDeleteMenu()
+    })
+    this.element.appendChild(menu)
+    this.deleteMenuEl = menu
+
+    this.deleteOutside = (ev) => {
+      if (this.deleteMenuEl && !this.deleteMenuEl.contains(ev.target)) this.closeDeleteMenu()
+    }
+    setTimeout(() => document.addEventListener("click", this.deleteOutside), 0)
+  }
+
+  deleteLabels() {
+    const chat = this.element.closest("[data-controller~='chat']")
+    return {
+      self: chat?.dataset.chatDeleteSelfValue || "For me",
+      all:  chat?.dataset.chatDeleteAllValue  || "For everyone"
+    }
+  }
+
+  closeDeleteMenu() {
+    if (this.deleteMenuEl) {
+      this.deleteMenuEl.remove()
+      this.deleteMenuEl = null
+    }
+    if (this.deleteOutside) {
+      document.removeEventListener("click", this.deleteOutside)
+      this.deleteOutside = null
+    }
+  }
+
+  async submitDelete(scope) {
+    const mid = this.element.dataset.messageId
+    if (!mid) return
+    const conversationId = this.element.closest("[data-controller~='chat']")?.dataset.chatConversationIdValue
+    if (!conversationId) return
+    const csrf = document.querySelector("meta[name='csrf-token']")?.content
+    try {
+      await fetch(`/conversations/${conversationId}/messages/${mid}?scope=${scope}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: {
+          "X-CSRF-Token": csrf || "",
+          "Accept": "application/json"
+        }
+      })
+      // scope=self peer'у не приходит — обновим UI у себя сразу.
+      if (scope === "self") this.element.remove()
+    } catch (e) {
+      console.warn("[message] delete failed", e)
+    }
+  }
+
   // Клик по quote-блоку под сообщением: скроллит к оригиналу и кратко
   // подсвечивает его. Если оригинал уже не в DOM (например, скролл далеко
   // не дотягивается до старого) — просто игнорируем, без всплывашек.

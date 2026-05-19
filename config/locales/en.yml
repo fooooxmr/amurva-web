@@ -215,6 +215,13 @@ en:
       prefix: "Reply"
       reply_aria: "Reply to message"
       cancel_aria: "Cancel reply"
+    actions:
+      edit_aria: "Edit message"
+      delete_aria: "Delete message"
+      edited: "(edited)"
+      deleted_placeholder: "Message deleted"
+      delete_for_self: "For me"
+      delete_for_all: "For everyone"
     icebreakers:
       - "Describe your day in one word and one emoji."
       - "What's outside your window right now — sounds, weather, people?"

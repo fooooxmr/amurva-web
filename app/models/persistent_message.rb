@@ -21,7 +21,9 @@ class PersistentMessage < ApplicationRecord
 
   validates :id, presence: true, uniqueness: true, format: { with: User::ULID_FORMAT }, on: :create
   validates :sender_anon_id, presence: true
-  validates :body_ciphertext, presence: true
+  # После «delete for all» (E11.3) `body_ciphertext` обнуляется,
+  # сама строка остаётся как placeholder + якорь для reply-quote'ов.
+  validates :body_ciphertext, presence: true, unless: -> { deleted_at.present? }
   validates :kind, inclusion: { in: KINDS }
 
   def body

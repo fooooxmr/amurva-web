@@ -167,6 +167,16 @@ export default class extends Controller {
       return
     }
 
+    if (data.event === "message_edited") {
+      this.applyEdit(data.mid, data.body)
+      return
+    }
+
+    if (data.event === "message_deleted") {
+      this.applyDelete(data.mid)
+      return
+    }
+
     if (data.event === "typing") {
       if (data.from && data.from !== this.selfIdValue) {
         this.showTypingIndicator()
@@ -303,6 +313,29 @@ export default class extends Controller {
         <span class="chat-reaction__count">${count}</span>
       </li>
     `).join("")
+  }
+
+  applyEdit(mid, body) {
+    if (!mid) return
+    const li = this.listTarget.querySelector(`[data-message-id="${this.cssEscape(mid)}"]`)
+    if (!li) return
+    const bodyEl = li.querySelector(".chat-message__body")
+    if (bodyEl) bodyEl.textContent = body
+    if (!li.querySelector(".chat-message__edited")) {
+      const tag = document.createElement("span")
+      tag.className = "chat-message__edited"
+      tag.textContent = "(изменено)"
+      bodyEl?.after(tag)
+    }
+  }
+
+  applyDelete(mid) {
+    if (!mid) return
+    const li = this.listTarget.querySelector(`[data-message-id="${this.cssEscape(mid)}"]`)
+    if (!li) return
+    li.classList.add("chat-message--deleted")
+    const bodyEl = li.querySelector(".chat-message__body")
+    if (bodyEl) bodyEl.textContent = ""
   }
 
   cssEscape(value) {
