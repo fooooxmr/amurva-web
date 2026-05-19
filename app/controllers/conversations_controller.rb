@@ -12,9 +12,8 @@ class ConversationsController < ApplicationController
     @peer = User.find_by(anon_id: @peer_anon_id)
     @common_interests = compute_common_interests
     @ended = @conversation.ended_at.present?
-    store = Messages::Store.new(@conversation.id)
-    store.touch! unless @ended
-    @messages = store.recent
+    @persistent = @conversation.persistent?
+    @messages = load_messages
     @favorite = Favorite.alive
                         .find_by(user_anon_id: @self_anon_id, peer_anon_id: @peer_anon_id)
     @mutual_favorite = @favorite.present? &&
@@ -69,6 +68,34 @@ class ConversationsController < ApplicationController
 
   def set_conversation
     @conversation = Conversation.find(params[:id])
+  end
+
+  # For mutual-favorite (persistent) conversations we merge the durable
+  # `persistent_messages` (PG, encrypted) with anything that's still only
+  # in the in-flight Redis transcript, so the chat never feels reset to
+  # the moment of promotion. For non-persistent chats we keep the legacy
+  # ephemeral Redis-only path.
+  def load_messages
+    redis_store = Messages::Store.new(@conversation.id)
+    redis_store.touch! unless @ended
+
+    if @persistent
+      persistent = Messages::PersistentStore.new(@conversation.id)
+                                            .recent_for(@self_anon_id)
+      ephemeral = redis_store.recent
+      merge_messages(persistent, ephemeral)
+    else
+      redis_store.recent
+    end
+  end
+
+  # Persistent + Redis stores can briefly overlap (Redis hasn't expired
+  # yet after a message was double-written). De-dupe by (sender, at, body)
+  # so we don't double-render the last few lines.
+  def merge_messages(persistent, ephemeral)
+    seen = persistent.to_set { |m| [ m[:sender], m[:at].to_s[0, 19], m[:body] ] }
+    only_in_redis = ephemeral.reject { |m| seen.include?([ m[:sender], m[:at].to_s[0, 19], m[:body] ]) }
+    (persistent + only_in_redis).sort_by { |m| m[:at].to_s }
   end
 
   def peer_anon_id

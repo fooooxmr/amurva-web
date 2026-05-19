@@ -1,0 +1,87 @@
+# frozen_string_literal: true
+
+module Messages
+  # Durable, encrypted message store for pairs with a mutual favorite.
+  # Mirrors the API of `Messages::Store` so the controller layer can treat
+  # both stores uniformly. See ADR-0013 and
+  # docs/specs/20260519-e5-v2-deep-redesign.md.
+  class PersistentStore
+    def initialize(conversation_id)
+      @conversation_id = conversation_id
+    end
+
+    # Records a new persistent message. Plaintext is encrypted at the model
+    # layer via `Anonymity::MessageCipher`.
+    def append(sender_anon_id:, body:, expires_at: nil)
+      PersistentMessage.create!(
+        conversation_id: @conversation_id,
+        sender_anon_id: sender_anon_id,
+        body: body,
+        kind: "text",
+        expires_at: expires_at
+      )
+    end
+
+    # Returns the messages a given participant is allowed to see, in
+    # chronological order. Hidden-for-me and hard-deleted rows are excluded.
+    # Output format matches `Messages::Store#recent` to keep the chat
+    # rendering pipeline a single code path.
+    def recent_for(anon_id, limit: 200)
+      PersistentMessage
+        .where(conversation_id: @conversation_id)
+        .for_viewer(anon_id)
+        .not_expired
+        .recent(limit)
+        .map { |m| serialize(m) }
+    end
+
+    # Imports recent Redis messages into the persistent store. Called once
+    # at the moment two users become mutual favorites so they don't lose
+    # the start of the conversation. Idempotent: skips messages we've
+    # already persisted (matched by sender + body + created_at second).
+    def backfill_from_redis(redis_messages)
+      redis_messages.each do |msg|
+        next if msg[:body].to_s.strip.empty?
+
+        created_at = parse_at(msg[:at])
+        next if duplicate?(sender: msg[:sender], body: msg[:body], created_at: created_at)
+
+        PersistentMessage.create!(
+          conversation_id: @conversation_id,
+          sender_anon_id: msg[:sender],
+          body: msg[:body],
+          kind: "text",
+          created_at: created_at
+        )
+      end
+    end
+
+    private
+
+    def serialize(message)
+      {
+        id: message.id,
+        sender: message.sender_anon_id,
+        body: message.body,
+        at: message.created_at.iso8601
+      }
+    end
+
+    def parse_at(raw)
+      Time.iso8601(raw.to_s)
+    rescue ArgumentError, TypeError
+      Time.current
+    end
+
+    # NOTE: `MessageCipher` is non-deterministic (IV inside ciphertext),
+    # so we can't dedupe on body. Sender + second-level timestamp is a
+    # good-enough heuristic for a one-shot backfill.
+    def duplicate?(sender:, body:, created_at:)
+      _ = body
+      PersistentMessage
+        .where(conversation_id: @conversation_id, sender_anon_id: sender)
+        .where(created_at: (created_at - 1.second)..(created_at + 1.second))
+        .exists?
+    end
+  end
+end

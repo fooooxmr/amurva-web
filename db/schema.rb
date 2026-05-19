@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -34,11 +34,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_080000) do
     t.string "mood", null: false
     t.string "peer_a_anon_id", null: false
     t.string "peer_b_anon_id", null: false
+    t.boolean "persistent", default: false, null: false
     t.string "reveal_state", default: "anon", null: false
+    t.integer "self_destruct_seconds"
     t.datetime "started_at"
     t.datetime "updated_at", null: false
     t.index ["peer_a_anon_id"], name: "index_conversations_on_peer_a_anon_id"
     t.index ["peer_b_anon_id"], name: "index_conversations_on_peer_b_anon_id"
+    t.index ["persistent"], name: "index_conversations_on_persistent", where: "(persistent = true)"
   end
 
   create_table "favorites", force: :cascade do |t|
@@ -74,6 +77,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_080000) do
     t.string "target_anon_id", null: false
     t.datetime "updated_at", null: false
     t.index ["target_anon_id"], name: "index_moderation_actions_on_target_anon_id"
+  end
+
+  create_table "persistent_messages", id: :string, force: :cascade do |t|
+    t.text "body_ciphertext", null: false
+    t.string "conversation_id", limit: 26, null: false
+    t.datetime "created_at", null: false
+    t.datetime "deleted_at"
+    t.datetime "edited_at"
+    t.datetime "expires_at"
+    t.jsonb "hidden_for", default: [], null: false
+    t.string "kind", default: "text", null: false
+    t.string "sender_anon_id", null: false
+    t.index ["conversation_id", "created_at"], name: "index_persistent_messages_on_conversation_id_and_created_at"
+    t.index ["expires_at"], name: "index_persistent_messages_on_expires_at", where: "(expires_at IS NOT NULL)"
+    t.index ["sender_anon_id"], name: "index_persistent_messages_on_sender_anon_id"
   end
 
   create_table "reports", force: :cascade do |t|
@@ -112,5 +130,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_080000) do
   end
 
   add_foreign_key "flagged_messages", "conversations"
+  add_foreign_key "persistent_messages", "conversations"
   add_foreign_key "reports", "conversations"
 end

@@ -855,6 +855,18 @@ body.body-modal-open {
   letter-spacing: 0.04em;
 }
 
+.chat-intro__mutual--persistent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(232, 165, 116, 0.12);
+  border: 1px solid rgba(232, 165, 116, 0.35);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0;
+}
+
 .chat-intro__bio-label,
 .chat-intro__interests-label {
   display: block;

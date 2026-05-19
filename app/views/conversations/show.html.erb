@@ -163,9 +163,14 @@
       <% end %>
     </div>
 
-    <% if peer_bio.present? || @common_interests.any? || @mutual_favorite %>
+    <% if peer_bio.present? || @common_interests.any? || @mutual_favorite || @persistent %>
       <div class="chat-intro">
-        <% if @mutual_favorite %>
+        <% if @persistent %>
+          <p class="chat-intro__mutual chat-intro__mutual--persistent">
+            <span aria-hidden="true">★★</span>
+            <%= t("conversations.persistent_badge") %>
+          </p>
+        <% elsif @mutual_favorite %>
           <p class="chat-intro__mutual"><%= t("conversations.mutual_badge") %></p>
         <% end %>
         <% if peer_bio.present? %>
