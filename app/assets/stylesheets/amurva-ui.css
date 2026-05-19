@@ -1409,17 +1409,23 @@ body.body-modal-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.05rem;
-  height: 1.05rem;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 0.75rem;
-  font-weight: 700;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: currentColor;
+}
+
+/* SVG-иконки наследуют размер от родителя и используют `currentColor`,
+   чтобы окрашиваться вместе с самой кнопкой при hover/focus. */
+.chat-toolbar__icon-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .chat-toolbar__btn--report .chat-toolbar__icon { color: var(--accent); }
 .chat-toolbar__btn--block .chat-toolbar__icon { color: var(--danger); }
 .chat-toolbar__btn--end .chat-toolbar__icon { color: var(--accent-cool); }
+.chat-toolbar__btn--next .chat-toolbar__icon { color: var(--accent); }
 .chat-toolbar__btn--favorite .chat-toolbar__icon { color: var(--muted); }
 .chat-toolbar__btn--favorite-on { background: rgba(232, 165, 116, 0.16); border-color: rgba(232, 165, 116, 0.5); color: var(--accent); }
 .chat-toolbar__btn--favorite-on .chat-toolbar__icon { color: var(--accent); }
@@ -1429,12 +1435,13 @@ body.body-modal-open {
 .chat-toolbar__btn--report:hover { color: var(--accent); border-color: rgba(232, 165, 116, 0.35); }
 .chat-toolbar__btn--block:hover { color: var(--danger); border-color: rgba(240, 113, 120, 0.45); }
 .chat-toolbar__btn--end:hover { color: var(--accent-cool); border-color: rgba(110, 181, 217, 0.45); }
+.chat-toolbar__btn--next:hover { color: var(--accent); border-color: rgba(232, 165, 116, 0.35); }
 
-/* Hide labels on tighter widths so all three buttons fit. */
+/* Hide labels on tighter widths so all five buttons fit. */
 @media (max-width: 460px) {
   .chat-toolbar__label { display: none; }
   .chat-toolbar__btn { padding: 0.5rem; }
-  .chat-toolbar__icon { width: 1.1rem; height: 1.1rem; font-size: 0.8rem; }
+  .chat-toolbar__icon { width: 1.25rem; height: 1.25rem; }
 }
 
 /* Peer intro block (bio + common interests) */

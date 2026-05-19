@@ -33,6 +33,18 @@ class ConversationsController < ApplicationController
       actor_anon_id: current_user.anon_id
     ).call
 
+    # Quick action «Завершить и начать новый поиск»: после успешного
+    # завершения сразу редиректим на /matching, который теперь
+    # auto-enqueue'ит юзера (см. MatchingController#show). Один клик
+    # вместо двух — частый паттерн «next, next, next», который раньше
+    # ломал привычный flow.
+    if outcome.respond_to?(:ok?) ? outcome.ok? : outcome
+      if ActiveModel::Type::Boolean.new.cast(params[:next])
+        redirect_to matching_path, notice: t("conversations.flash.ended_and_searching")
+        return
+      end
+    end
+
     redirect_after_action(outcome, notice: t("conversations.flash.ended"))
   end
 

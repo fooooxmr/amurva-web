@@ -61,7 +61,7 @@
                       class="chat-toolbar__btn chat-toolbar__btn--favorite chat-toolbar__btn--favorite-on"
                       data-action="modal#open"
                       aria-label="<%= t('conversations.favorite_added') %>">
-                <span class="chat-toolbar__icon" aria-hidden="true">★</span>
+                <span class="chat-toolbar__icon" aria-hidden="true"><%= chat_icon(:star_filled) %></span>
                 <span class="chat-toolbar__label"><%= t("conversations.favorite_added") %></span>
               </button>
               <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
@@ -82,7 +82,7 @@
                       class="chat-toolbar__btn chat-toolbar__btn--favorite"
                       data-action="modal#open"
                       aria-label="<%= t('conversations.favorite_add') %>">
-                <span class="chat-toolbar__icon" aria-hidden="true">☆</span>
+                <span class="chat-toolbar__icon" aria-hidden="true"><%= chat_icon(:star_outline) %></span>
                 <span class="chat-toolbar__label"><%= t("conversations.favorite_add") %></span>
               </button>
               <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
@@ -106,7 +106,7 @@
                     class="chat-toolbar__btn chat-toolbar__btn--report"
                     data-action="modal#open"
                     aria-label="<%= t('conversations.report') %>">
-              <span class="chat-toolbar__icon" aria-hidden="true">!</span>
+              <span class="chat-toolbar__icon" aria-hidden="true"><%= chat_icon(:flag) %></span>
               <span class="chat-toolbar__label"><%= t("conversations.report") %></span>
             </button>
             <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
@@ -140,7 +140,7 @@
                     class="chat-toolbar__btn chat-toolbar__btn--block"
                     data-action="modal#open"
                     aria-label="<%= t('conversations.block') %>">
-              <span class="chat-toolbar__icon" aria-hidden="true">⌀</span>
+              <span class="chat-toolbar__icon" aria-hidden="true"><%= chat_icon(:shield_off) %></span>
               <span class="chat-toolbar__label"><%= t("conversations.block") %></span>
             </button>
             <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
@@ -163,7 +163,7 @@
                     class="chat-toolbar__btn chat-toolbar__btn--end"
                     data-action="modal#open"
                     aria-label="<%= t('conversations.end') %>">
-              <span class="chat-toolbar__icon" aria-hidden="true">×</span>
+              <span class="chat-toolbar__icon" aria-hidden="true"><%= chat_icon(:x_close) %></span>
               <span class="chat-toolbar__label"><%= t("conversations.end") %></span>
             </button>
             <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
@@ -179,6 +179,24 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <%# Quick action: «Завершить и начать новый поиск». Один клик
+              вместо двух (close → matching). Часто запрашиваемое: люди
+              хотят быстро rotate'ить собеседников, не нажимая отдельно
+              «завершить» и потом «найти». `next` param обрабатывается
+              ConversationsController#end (см. контроллер). %>
+          <%# Без confirm: пользователь явно нажал кнопку «Дальше»;
+              дополнительный диалог только добавляет фрикции. Если он
+              передумает — на /matching есть кнопка «Отменить поиск». %>
+          <div class="chat-toolbar__slot">
+            <%= button_to end_conversation_path(@conversation, next: 1),
+                          method: :post,
+                          class: "chat-toolbar__btn chat-toolbar__btn--next",
+                          aria: { label: t("conversations.end_and_next") } do %>
+              <span class="chat-toolbar__icon" aria-hidden="true"><%= chat_icon(:refresh) %></span>
+              <span class="chat-toolbar__label"><%= t("conversations.end_and_next") %></span>
+            <% end %>
           </div>
         </nav>
       <% end %>
