@@ -319,6 +319,8 @@ en:
     find_hint: "Usually seconds to a couple of minutes"
     searching: "Looking for a match…"
     searching_hint: "Keep this tab open — you'll enter chat automatically"
+    cancel: "Cancel search"
+    cancelled: "Search stopped. Come back when you're ready."
     enqueued: "You're in the queue."
     errors:
       banned: "Access restricted. Contact support if this is wrong."

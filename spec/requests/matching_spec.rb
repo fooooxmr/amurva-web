@@ -56,4 +56,32 @@ RSpec.describe "Matching guards", type: :request do
       expect(response).to redirect_to(conversation_path(conv))
     end
   end
+
+  describe "DELETE /matching (cancel search)" do
+    let(:me) { create(:user, :onboarded, mood: "talk") }
+    let(:redis) { Rails.application.config.redis }
+
+    before do
+      sign_in_anon!(me)
+      Matching::Enqueue.new(mood: "talk", user_id: me.anon_id).call
+    end
+
+    it "removes the user from the queue and redirects home with notice" do
+      expect(redis.zscore("match:talk:ru", me.anon_id)).not_to be_nil
+
+      delete matching_path
+
+      expect(redis.zscore("match:talk:ru", me.anon_id)).to be_nil
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq(I18n.t("matching.cancelled"))
+    end
+
+    it "is idempotent (no error if already off queue)" do
+      Matching::Dequeue.new(mood: "talk", user_id: me.anon_id).call
+
+      delete matching_path
+
+      expect(response).to redirect_to(root_path)
+    end
+  end
 end

@@ -28,6 +28,12 @@
   <% active_mood = current_user&.mood %>
   <body class="app-body <%= content_for?(:body_class) ? yield(:body_class) : '' %> <%= 'has-tabbar' if show_tabbar %>"
         data-mood="<%= active_mood %>">
+    <%# Mobile-only fixed bottom tabbar. Снаружи `.app-shell` и
+        `<header>` (у обоих backdrop-filter / margins, ломающие fixed). %>
+    <% if show_tabbar %>
+      <%= render "shared/mobile_tabbar" %>
+    <% end %>
+
     <div class="app-shell">
       <%= render "shared/header" %>
 

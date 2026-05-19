@@ -26,6 +26,14 @@ class MatchingController < ApplicationController
     redirect_to matching_path, flash: { matching_enqueued: true }
   end
 
+  # Cancel an in-flight search. Just ZREM from the per-mood queue.
+  # Идемпотентен: повторный вызов вернётся в /matching и просто
+  # перерисует CTA «Начать поиск» (status: idle).
+  def destroy
+    Matching::Dequeue.new(mood: current_user.mood, user_id: current_user.anon_id).call
+    redirect_to root_path, notice: t("matching.cancelled")
+  end
+
   private
 
   def require_onboarded!
