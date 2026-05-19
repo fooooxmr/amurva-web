@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_20_000100) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_20_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -139,6 +139,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_000100) do
     t.string "target_anon_id", null: false
     t.datetime "updated_at", null: false
     t.index ["target_anon_id"], name: "index_moderation_actions_on_target_anon_id"
+  end
+
+  create_table "peer_ratings", id: :string, force: :cascade do |t|
+    t.string "conversation_id", limit: 26, null: false
+    t.datetime "created_at", null: false
+    t.string "rater_anon_id", limit: 26, null: false
+    t.string "sentiment", limit: 16, null: false
+    t.jsonb "tags", default: [], null: false
+    t.string "target_anon_id", limit: 26, null: false
+    t.datetime "updated_at", null: false
+    t.index ["rater_anon_id", "target_anon_id", "conversation_id"], name: "idx_peer_ratings_unique", unique: true
+    t.index ["tags"], name: "index_peer_ratings_on_tags", using: :gin
+    t.index ["target_anon_id"], name: "index_peer_ratings_on_target_anon_id"
   end
 
   create_table "persistent_messages", id: :string, force: :cascade do |t|
