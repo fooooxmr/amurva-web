@@ -24,14 +24,19 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
+  # TLS is terminated by Cloudflare; the app itself receives requests over the
+  # private network as HTTP, but X-Forwarded-Proto is forwarded so Rails knows
+  # the original scheme. This lets `force_ssl` redirects target HTTPS without
+  # forcing local HTTPS termination.
+  config.assume_ssl = true
 
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
-
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Force all access over SSL, set Strict-Transport-Security with preload,
+  # and mark cookies as secure.
+  config.force_ssl  = true
+  config.ssl_options = {
+    hsts: { expires: 1.year, subdomains: true, preload: true },
+    redirect: { exclude: ->(request) { request.path == "/up" } }
+  }
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
@@ -52,21 +57,29 @@ Rails.application.configure do
   # Replace the default in-process and non-durable queuing backend for Active Job.
   # config.active_job.queue_adapter = :resque
 
-  # Ignore bad email addresses and do not raise email delivery errors.
-  # Set this to true and configure the email server for immediate delivery to raise delivery errors.
-  # config.action_mailer.raise_delivery_errors = false
+  # Bubble up email errors so a misconfigured SMTP doesn't silently swallow
+  # legal-notice mail to abuse@/privacy@.
+  config.action_mailer.raise_delivery_errors = true
+  config.action_mailer.perform_deliveries    = true
+  config.action_mailer.delivery_method       = :smtp
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  config.action_mailer.default_url_options = {
+    host:     ENV.fetch("CANONICAL_HOST", "maskchat.app"),
+    protocol: "https"
+  }
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  # SMTP credentials live in `Rails.application.credentials.smtp`; the
+  # production environment requires them to be present at boot. Add them via
+  # `bin/rails credentials:edit -e production`.
+  config.action_mailer.smtp_settings = {
+    address:              Rails.application.credentials.dig(:smtp, :address),
+    port:                 Rails.application.credentials.dig(:smtp, :port) || 587,
+    domain:               Rails.application.credentials.dig(:smtp, :domain) || ENV.fetch("CANONICAL_HOST", "maskchat.app"),
+    user_name:            Rails.application.credentials.dig(:smtp, :user_name),
+    password:             Rails.application.credentials.dig(:smtp, :password),
+    authentication:       :plain,
+    enable_starttls_auto: true
+  }.compact
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
@@ -78,12 +91,14 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # DNS rebinding protection (`Host` header) — only requests with one of the
+  # canonical hosts are accepted. Health-check endpoint is exempted because
+  # Kubernetes/Kamal probes use the pod IP, not a Host header.
+  canonical = ENV.fetch("CANONICAL_HOST", "maskchat.app")
+  config.hosts = [
+    canonical,
+    "www.#{canonical}",
+    /.*\.#{Regexp.escape(canonical)}/
+  ]
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end
