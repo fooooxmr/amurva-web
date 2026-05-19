@@ -42,7 +42,9 @@
         <% if (q = mood_quote(current_user.mood)).present? %>
           <p class="mood-quote"
              data-controller="mood-quote"
-             data-mood-quote-pool-value="<%= I18n.t("mood_quotes.#{current_user.mood}", default: []).to_json %>">
+             data-mood-quote-mood-value="<%= current_user.mood %>"
+             data-mood-quote-src-value="<%= mood_quotes_path(current_user.mood) %>"
+             data-mood-quote-interval-value="10000">
             <span class="mood-quote__mark" aria-hidden="true">“</span>
             <span class="mood-quote__text" data-mood-quote-target="text"><%= q %></span>
           </p>
