@@ -9,6 +9,8 @@ class ConversationsController < ApplicationController
 
     @self_anon_id = current_user.anon_id
     @peer_anon_id = peer_anon_id
+    @peer = User.find_by(anon_id: @peer_anon_id)
+    @common_interests = compute_common_interests
     @ended = @conversation.ended_at.present?
     @messages = Messages::Store.new(@conversation.id).recent
     @page_title = t("conversations.title")
@@ -88,5 +90,13 @@ class ConversationsController < ApplicationController
 
   def participant?(conversation)
     [ conversation.peer_a_anon_id, conversation.peer_b_anon_id ].include?(current_user.anon_id)
+  end
+
+  def compute_common_interests
+    return [] if current_user.nil? || @peer.nil?
+
+    mine = Array(current_user.interest_tags).map(&:to_s)
+    theirs = Array(@peer.interest_tags).map(&:to_s)
+    (mine & theirs).take(6)
   end
 end

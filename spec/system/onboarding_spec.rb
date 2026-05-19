@@ -8,7 +8,7 @@ RSpec.describe "Onboarding flow", type: :system, js: true do
     visit age_onboarding_path
 
     expect(page).to have_content(I18n.t("onboarding.age.title"))
-    check I18n.t("onboarding.age.checkbox_label")
+    confirm_age_via_choice_card!
     click_button I18n.t("onboarding.age.submit")
 
     expect(page).to have_current_path(mood_onboarding_path, ignore_query: true)
@@ -29,9 +29,12 @@ RSpec.describe "Onboarding flow", type: :system, js: true do
     click_button I18n.t("onboarding.age.submit")
 
     expect(page).to have_current_path(age_onboarding_path, ignore_query: true)
+    # The native checkbox is visually hidden behind the choice-card label;
+    # assert against the underlying input directly without visibility filter.
     expect(page).to have_field(
       I18n.t("onboarding.age.checkbox_label"),
-      checked: false
+      checked: false,
+      visible: :all
     )
   end
 end

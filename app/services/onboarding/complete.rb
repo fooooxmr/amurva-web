@@ -34,8 +34,12 @@ module Onboarding
         persist(user)
       end
 
-      def finalize!(user:, interest_tags: [])
+      def finalize!(user:, interest_tags: [], bio: nil)
         user.interest_tags = Array(interest_tags).map(&:to_s).map(&:strip).reject(&:blank?)
+        if bio
+          trimmed = bio.to_s.strip
+          user.bio = trimmed.empty? ? nil : trimmed[0, User::BIO_MAX]
+        end
         persist(user)
       end
 

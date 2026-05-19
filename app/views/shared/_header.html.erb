@@ -1,6 +1,6 @@
 <header class="app-header">
   <%= link_to root_path, class: "brand", aria: { label: t("app.name") } do %>
-    <span class="brand__mark" aria-hidden="true"></span>
+    <%= image_tag "amurva-logo.png", class: "brand__logo", alt: "", aria: { hidden: true } %>
     <span class="brand__name"><%= t("app.name") %></span>
   <% end %>
 </header>

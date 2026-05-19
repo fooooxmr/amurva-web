@@ -13,12 +13,13 @@ RSpec.describe "Chat actions", type: :system, js: true do
     click_button "[QA] Подсоединить фейкового собеседника"
     expect(page).to have_current_path(%r{/conversations/[0-9A-Z]+}, ignore_query: true)
     auto_accept_confirms!
-    open_chat_safety_menu!
     @conversation = Conversation.last
   end
 
-  it "ends the conversation when user clicks Завершить (R07)" do
-    click_button I18n.t("conversations.end")
+  it "ends the conversation when user confirms 'Завершить и найти нового' (R07)" do
+    open_chat_action!(I18n.t("conversations.end")) do |modal|
+      within(modal) { click_button I18n.t("conversations.end_confirm.confirm") }
+    end
 
     expect(page).to have_current_path(root_path, ignore_query: true)
     @conversation.reload
@@ -27,9 +28,11 @@ RSpec.describe "Chat actions", type: :system, js: true do
   end
 
   it "creates a Report and ends the conversation when user reports (R08)" do
-    within("form.chat-safety__report") do
-      select I18n.t("reports.reasons.spam"), from: "reason"
-      click_button I18n.t("conversations.report")
+    open_chat_action!(I18n.t("conversations.report")) do |modal|
+      within(modal) do
+        select I18n.t("reports.reasons.spam"), from: "reason"
+        click_button I18n.t("conversations.report")
+      end
     end
 
     expect(page).to have_current_path(root_path, ignore_query: true)
@@ -40,7 +43,9 @@ RSpec.describe "Chat actions", type: :system, js: true do
   end
 
   it "blocks the peer (Redis block:user key) and ends the chat (R09)" do
-    click_button I18n.t("conversations.block")
+    open_chat_action!(I18n.t("conversations.block")) do |modal|
+      within(modal) { click_button I18n.t("conversations.block_dialog.confirm") }
+    end
 
     expect(page).to have_current_path(root_path, ignore_query: true)
     @conversation.reload

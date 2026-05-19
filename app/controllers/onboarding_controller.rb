@@ -75,7 +75,7 @@ class OnboardingController < ApplicationController
     end
 
     tags = params[:interest_tags] || []
-    result = Onboarding::Complete.finalize!(user: current_user, interest_tags: tags)
+    result = Onboarding::Complete.finalize!(user: current_user, interest_tags: tags, bio: params[:bio])
 
     if result.success?
       redirect_to root_path, notice: t("onboarding.flash.done", nickname: current_user.nickname)
