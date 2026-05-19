@@ -35,10 +35,6 @@
         <%= yield %>
       </main>
 
-      <% if show_tabbar %>
-        <%= render "shared/tabbar" %>
-      <% end %>
-
       <% if current_user&.matching? && !request.path.start_with?("/matching") %>
         <%= render "shared/matching_listener" %>
       <% end %>

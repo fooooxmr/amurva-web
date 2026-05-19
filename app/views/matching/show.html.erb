@@ -10,19 +10,13 @@
       </div>
     </div>
 
-    <% if @searching %>
-      <div class="matching-searching" role="status" aria-live="polite">
-        <span class="matching-searching__dots" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-        <p class="matching-searching__text"><%= t("matching.searching") %></p>
-        <p class="micro-copy"><%= t("matching.searching_hint") %></p>
-      </div>
-    <% else %>
-      <p class="page-intro"><%= t("matching.intro") %></p>
-      <%= button_to t("matching.find"), matching_path, method: :post, class: "btn btn-primary btn-block btn-lg" %>
-      <p class="micro-copy"><%= t("matching.find_hint") %></p>
-    <% end %>
+    <div class="matching-searching" role="status" aria-live="polite">
+      <span class="matching-searching__dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <p class="matching-searching__text"><%= t("matching.searching") %></p>
+      <p class="micro-copy"><%= t("matching.searching_hint") %></p>
+    </div>
   </div>
 
   <% if qa_mode? %>

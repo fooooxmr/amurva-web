@@ -12,8 +12,20 @@ class MatchingController < ApplicationController
       return
     end
 
+    if at_parallel_limit?
+      redirect_to root_path, alert: t("matching.errors.parallel_limit",
+                                      limit: MAX_PARALLEL_CONVERSATIONS)
+      return
+    end
+
+    # Auto-enqueue on GET /matching — устраняет лишний второй клик
+    # «Найти собеседника». `Matching::Enqueue#call` идемпотентен
+    # (Redis ZADD просто обновит score при повторном вызове), поэтому
+    # переход по tabbar / refresh страницы не плодит дубликаты в очереди.
+    enqueue_for_current_user!
+
     @mood = current_user.mood
-    @searching = flash[:matching_enqueued].present?
+    @searching = true
     @parallel_count = active_persistent_conversations_count
     @page_title = t("matching.title")
   end
@@ -25,8 +37,7 @@ class MatchingController < ApplicationController
       return
     end
 
-    Matching::Enqueue.new(mood: current_user.mood, user_id: current_user.anon_id).call
-    Matching::TryPairJob.perform_later(current_user.mood)
+    enqueue_for_current_user!
     redirect_to matching_path, flash: { matching_enqueued: true }
   end
 
@@ -69,5 +80,10 @@ class MatchingController < ApplicationController
 
   def at_parallel_limit?
     active_persistent_conversations_count >= MAX_PARALLEL_CONVERSATIONS
+  end
+
+  def enqueue_for_current_user!
+    Matching::Enqueue.new(mood: current_user.mood, user_id: current_user.anon_id).call
+    Matching::TryPairJob.perform_later(current_user.mood)
   end
 end
