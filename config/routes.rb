@@ -40,7 +40,13 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :favorites, only: %i[index create destroy], param: :peer_anon_id
+  resources :favorites, only: %i[index create destroy], param: :peer_anon_id do
+    collection do
+      delete :delete_chat
+      post :block_peer
+      post :report
+    end
+  end
 
   resource :profile, only: %i[edit update], controller: "profiles"
 

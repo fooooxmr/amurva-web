@@ -1,0 +1,35 @@
+<%# Renders the "Report" menu item + its modal with reason radio-cards.
+    locals: peer_id
+%>
+<div class="favorite-card__action" data-controller="modal">
+  <%= button_tag t("favorites.actions.report"),
+                type: "button",
+                class: "favorite-card__menu-item",
+                data: { action: "click->modal#open" } %>
+
+  <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="fav-report-<%= peer_id %>-title">
+      <h2 id="fav-report-<%= peer_id %>-title" class="modal__title"><%= t("favorites.report_dialog.title") %></h2>
+      <p class="modal__hint"><%= t("favorites.report_dialog.hint") %></p>
+      <%= form_with url: report_favorites_path, method: :post, class: "stack" do %>
+        <%= hidden_field_tag :peer_anon_id, peer_id %>
+        <fieldset class="report-reasons">
+          <legend class="sr-only"><%= t("conversations.report_reason_label") %></legend>
+          <% Report::REASONS.each_with_index do |reason, idx| %>
+            <label class="report-reason">
+              <%= radio_button_tag :reason, reason, idx.zero?, required: true, class: "report-reason__input" %>
+              <span class="report-reason__label">
+                <span class="report-reason__title"><%= t("reports.reasons.#{reason}") %></span>
+                <span class="report-reason__hint"><%= t("reports.reason_hints.#{reason}", default: "") %></span>
+              </span>
+            </label>
+          <% end %>
+        </fieldset>
+        <div class="modal__actions">
+          <button type="button" class="btn btn-secondary" data-action="modal#close"><%= t("favorites.actions.cancel") %></button>
+          <%= submit_tag t("favorites.report_dialog.submit"), class: "btn btn-danger" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

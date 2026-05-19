@@ -1377,6 +1377,119 @@ body.body-modal-open {
 
 .favorite-card__actions form { display: contents; }
 
+.favorite-card__menu {
+  position: relative;
+}
+
+.favorite-card__menu[open] > .favorite-card__menu-panel {
+  display: flex;
+}
+
+.favorite-card__menu-trigger {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  color: var(--muted);
+  user-select: none;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.favorite-card__menu-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.favorite-card__menu-trigger:hover {
+  color: var(--text);
+}
+
+.favorite-card__menu-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: 0.35rem;
+  background: rgba(16, 22, 32, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  z-index: 12;
+}
+
+.favorite-card__menu-item {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.favorite-card__menu-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.favorite-card__menu-item--danger {
+  color: var(--danger);
+}
+
+.favorite-card__menu-item--danger:hover {
+  background: rgba(255, 123, 140, 0.1);
+}
+
+.favorite-card__action {
+  display: contents;
+}
+
+.active-chats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.active-chat__link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.active-chat__link:hover {
+  border-color: rgba(232, 165, 116, 0.35);
+  background: rgba(232, 165, 116, 0.06);
+}
+
+.active-chat__mood {
+  font-weight: 600;
+  flex: 1;
+}
+
+.active-chat__badge {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.active-chat__hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .favorite-card__hint {
   font-size: 0.72rem;
   color: var(--muted);
