@@ -4,7 +4,7 @@ class LegalController < ApplicationController
   # Legal pages are public. We do not require an anon_id cookie for them —
   # users must be able to read the privacy policy *before* implicitly
   # accepting any cookies (ePrivacy compliance).
-  skip_before_action :ensure_anon_id_cookie, only: %i[index show]
+  skip_before_action :ensure_anon_id_cookie, only: %i[index show history]
 
   before_action :resolve_locale
 
@@ -48,6 +48,25 @@ class LegalController < ApplicationController
     @markdown = File.read(path)
     @html     = LegalRenderer.call(@markdown)
     @lastmod  = File.mtime(path)
+  end
+
+  # История версий документа. До запуска публичного transparency-flow'а
+  # это — минималистичный snapshot: показываем текущую версию (она же
+  # «v1.0»), дату последнего изменения файла и ссылку на git-history
+  # репозитория (если задан `LEGAL_HISTORY_REPO_URL`). Это закрывает
+  # обещание в Privacy Policy «история версий доступна по адресу
+  # /legal/privacy-policy/history» — раньше route не существовало.
+  def history
+    slug = params[:slug]
+    @spec = DOCUMENTS[slug] or raise ActionController::RoutingError, "unknown legal doc"
+
+    path = @spec[:paths][@locale.to_sym] || @spec[:paths][:ru]
+    raise ActionController::RoutingError, "missing legal doc" unless File.exist?(path)
+
+    @slug    = slug
+    @title   = @spec.dig(:titles, @locale.to_sym) || @spec.dig(:titles, :en)
+    @lastmod = File.mtime(path)
+    @repo_url = ENV["LEGAL_HISTORY_REPO_URL"].presence
   end
 
   private

@@ -64,4 +64,17 @@ RSpec.describe "Profile editor", type: :system, js: true do
     # правила). Это и есть та самая «смена темы по настроению».
     expect(accent_quiet).not_to eq(accent_talk)
   end
+
+  it "показывает legal-strip со ссылкой на Privacy и DSR" do
+    enable_qa_mode!
+    pass_onboarding!(mood: "talk", tags: [])
+    visit edit_profile_path
+
+    within(".profile-legal-strip") do
+      expect(page).to have_link(I18n.t("profile.edit.legal.privacy"),
+        href: legal_document_path(slug: "privacy-policy"))
+      expect(page).to have_link(I18n.t("profile.edit.legal.dsr"),
+        href: new_dsr_request_path)
+    end
+  end
 end

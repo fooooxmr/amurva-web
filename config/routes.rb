@@ -27,9 +27,14 @@ Rails.application.routes.draw do
   # Legal documents — version-controlled in app/legal/*.md, rendered by
   # LegalController. ru is default-locale without prefix; en is under /en.
   scope "(:locale)", locale: /en/, defaults: { locale: "ru" } do
-    get "legal",         to: "legal#index", as: :legal_index
-    get "legal/:slug",   to: "legal#show",  as: :legal_document,
-                        constraints: { slug: /[a-z][a-z0-9\-]+/ }
+    get "legal",                  to: "legal#index",   as: :legal_index
+    get "legal/:slug",            to: "legal#show",    as: :legal_document,
+                                  constraints: { slug: /[a-z][a-z0-9\-]+/ }
+    # История версий документа (см. Privacy Policy §«История изменений»).
+    # Минимальный snapshot — текущая версия и git-history (если задан
+    # `LEGAL_HISTORY_REPO_URL`).
+    get "legal/:slug/history",    to: "legal#history", as: :legal_document_history,
+                                  constraints: { slug: /[a-z][a-z0-9\-]+/ }
   end
 
   # Public forms — notice-and-takedown + Data Subject Requests.

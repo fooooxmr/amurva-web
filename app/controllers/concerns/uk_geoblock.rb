@@ -13,7 +13,10 @@ module UkGeoblock
   ALLOWED_PATHS = %w[
     /blocked/uk
     /legal
+    /en/legal
+    /report
     /dsr-request
+    /health
     /sitemap.xml
     /robots.txt
     /up
