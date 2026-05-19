@@ -20,12 +20,28 @@
     <dd>
       <time datetime="<%= @user.created_at.iso8601 %>"><%= l(@user.created_at, format: :short) %></time>
     </dd>
+    <dt><%= t("admin.users.last_seen") %></dt>
+    <dd>
+      <% if @user.last_seen_at %>
+        <time datetime="<%= @user.last_seen_at.iso8601 %>"><%= l(@user.last_seen_at, format: :short) %></time>
+      <% else %>
+        —
+      <% end %>
+    </dd>
+    <% if @user.last_ip_hash.present? %>
+      <dt><%= t("admin.users.ip_fingerprint") %></dt>
+      <dd><code title="<%= t('admin.users.ip_fingerprint_hint') %>"><%= @user.last_ip_hash.first(12) %>…</code></dd>
+    <% end %>
   </dl>
 
   <h2><%= t("admin.users.moderate") %></h2>
+  <p class="admin-muted"><%= t("admin.users.moderate_hint") %></p>
   <%= form_with url: admin_user_moderate_path(@user.anon_id), class: "admin-actions" do %>
-    <% %w[warn mute ban].each do |action| %>
-      <%= button_tag t("admin.moderation.actions.#{action}"), name: "moderation_action", value: action, class: "btn btn-secondary" %>
+    <% %w[warn mute ban ip_ban unban].each do |action| %>
+      <%= button_tag t("admin.moderation.actions.#{action}"),
+                     name: "moderation_action",
+                     value: action,
+                     class: "btn #{action == 'ip_ban' ? 'btn-danger' : action == 'unban' ? 'btn-primary' : 'btn-secondary'}" %>
     <% end %>
   <% end %>
 

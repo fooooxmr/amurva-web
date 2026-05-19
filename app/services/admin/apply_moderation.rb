@@ -2,8 +2,9 @@
 
 module Admin
   class ApplyModeration
-    ACTIONS = %w[warn mute ban dismiss].freeze
+    ACTIONS = %w[warn mute ban ip_ban unban dismiss].freeze
     MUTE_HOURS = 24
+    IP_BAN_REDIS_KEY = "block:ip_hash"
 
     Result = Struct.new(:ok?, :error, keyword_init: true)
 
@@ -48,9 +49,32 @@ module Admin
         user.update!(banned_until: MUTE_HOURS.hours.from_now)
       when "ban"
         user.update!(banned_until: 10.years.from_now, abuse_score: user.abuse_score + 50)
+      when "ip_ban"
+        # IP-ban: блокируем не только user'а, но и его IP-хеш в Redis.
+        # Если злоумышленник создаст новый user через cookies-clean —
+        # запрос всё равно отклонится на уровне IpTracking concern'а
+        # (24h по умолчанию, потом amnesty).
+        user.update!(banned_until: 10.years.from_now, abuse_score: user.abuse_score + 100)
+        ban_ip_hash!(user.last_ip_hash) if user.last_ip_hash.present?
+      when "unban"
+        # Снимает все формы бана: user + IP-hash.
+        user.update!(banned_until: nil)
+        unban_ip_hash!(user.last_ip_hash) if user.last_ip_hash.present?
       when "dismiss"
         # no user field changes
       end
+    end
+
+    def ban_ip_hash!(hash)
+      Rails.application.config.redis.sadd(IP_BAN_REDIS_KEY, hash)
+    rescue StandardError => e
+      Rails.logger.warn("[ApplyModeration] ip_ban redis error: #{e.message}")
+    end
+
+    def unban_ip_hash!(hash)
+      Rails.application.config.redis.srem(IP_BAN_REDIS_KEY, hash)
+    rescue StandardError => e
+      Rails.logger.warn("[ApplyModeration] unban_ip redis error: #{e.message}")
     end
 
     def log_action!

@@ -2,27 +2,61 @@
 
 <section class="page">
   <h1 class="page-title"><%= t("admin.users.index_title") %></h1>
+
   <%= form_with url: admin_users_path, method: :get, class: "admin-search" do %>
     <%= text_field_tag :q, @q, placeholder: t("admin.users.search_placeholder"), class: "chat-input" %>
+    <%= hidden_field_tag :filter, @filter %>
     <%= submit_tag t("admin.users.search"), class: "btn btn-primary" %>
   <% end %>
+
+  <nav class="admin-filters" aria-label="<%= t('admin.users.filter_label') %>">
+    <%= link_to t("admin.users.filters.all"),
+                admin_users_path(q: @q),
+                class: "admin-filter #{'admin-filter--active' if @filter.blank?}" %>
+    <%= link_to t("admin.users.filters.recent"),
+                admin_users_path(q: @q, filter: "recent"),
+                class: "admin-filter #{'admin-filter--active' if @filter == 'recent'}" %>
+    <%= link_to t("admin.users.filters.banned"),
+                admin_users_path(q: @q, filter: "banned"),
+                class: "admin-filter #{'admin-filter--active' if @filter == 'banned'}" %>
+    <%= link_to t("admin.users.filters.abusive"),
+                admin_users_path(q: @q, filter: "abusive"),
+                class: "admin-filter #{'admin-filter--active' if @filter == 'abusive'}" %>
+  </nav>
+
   <table class="admin-table">
     <thead>
       <tr>
         <th>anon_id</th>
         <th><%= t("admin.users.nickname") %></th>
-        <th>abuse</th>
-        <th>banned_until</th>
+        <th><%= t("admin.users.abuse_score") %></th>
+        <th><%= t("admin.users.last_seen") %></th>
+        <th><%= t("admin.users.banned_until") %></th>
       </tr>
     </thead>
     <tbody>
       <% @users.each do |user| %>
-        <tr>
-          <td><%= link_to user.anon_id, admin_user_path(user.anon_id) %></td>
+        <tr class="<%= 'admin-row--critical' if user.banned? %>">
+          <td><%= link_to user.anon_id, admin_user_path(user.anon_id), class: "admin-link-mono" %></td>
           <td><%= user.nickname %></td>
-          <td><%= user.abuse_score %></td>
+          <td>
+            <span class="<%= 'admin-metric--danger' if user.abuse_score >= 50 %>">
+              <%= user.abuse_score %>
+            </span>
+          </td>
+          <td>
+            <% if user.last_seen_at %>
+              <time datetime="<%= user.last_seen_at.iso8601 %>"><%= l(user.last_seen_at, format: :short) %></time>
+            <% else %>
+              <span class="admin-muted">—</span>
+            <% end %>
+          </td>
           <td><%= user.banned_until ? l(user.banned_until, format: :short) : "—" %></td>
         </tr>
+      <% end %>
+
+      <% if @users.empty? %>
+        <tr><td colspan="5" class="admin-empty"><%= t("admin.users.empty") %></td></tr>
       <% end %>
     </tbody>
   </table>
