@@ -17,3 +17,6 @@ application.register("icebreakers", IcebreakersController)
 
 import ToastController from "./toast_controller"
 application.register("toast", ToastController)
+
+import MatchingListenerController from "./matching_listener_controller"
+application.register("matching-listener", MatchingListenerController)
