@@ -22,9 +22,11 @@
   --shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
   --max-width: 28rem;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --mood-art: url("amurva-bg.svg");
-  --mood-art-blend: normal;
-  --mood-art-opacity: 1;
+  /* По умолчанию арт-слой выключен (mood ещё не выбран, например
+     на onboarding/age). Per-mood правила ниже включают свой webp
+     и задают подходящую opacity. */
+  --mood-art: none;
+  --mood-art-opacity: 0;
 }
 
 /* ─── Mood-driven theming ────────────────────────────────────────────
@@ -37,8 +39,8 @@ body.app-body[data-mood="talk"] {
   --accent-cool: #b88fde;
   --bg: #0c1118;
   --bg-glow: #2a2031;
-  --mood-art: url("moods/talk.svg");
-  --mood-art-opacity: 0.55;
+  --mood-art: url("moods/talk.webp");
+  --mood-art-opacity: 0.62;
 }
 body.app-body[data-mood="argue"] {
   --accent: #ff7b6b;
@@ -46,8 +48,8 @@ body.app-body[data-mood="argue"] {
   --accent-cool: #ffaf64;
   --bg: #16100e;
   --bg-glow: #3a1a13;
-  --mood-art: url("moods/argue.svg");
-  --mood-art-opacity: 0.65;
+  --mood-art: url("moods/argue.webp");
+  --mood-art-opacity: 0.55;
 }
 body.app-body[data-mood="quiet"] {
   --accent: #6fb6c9;
@@ -55,8 +57,8 @@ body.app-body[data-mood="quiet"] {
   --accent-cool: #8a9dd1;
   --bg: #0a131c;
   --bg-glow: #16263a;
-  --mood-art: url("moods/quiet.svg");
-  --mood-art-opacity: 0.6;
+  --mood-art: url("moods/quiet.webp");
+  --mood-art-opacity: 0.65;
 }
 body.app-body[data-mood="sad"] {
   --accent: #9bb5e8;
@@ -64,8 +66,8 @@ body.app-body[data-mood="sad"] {
   --accent-cool: #b3a4d4;
   --bg: #0b1019;
   --bg-glow: #1b2238;
-  --mood-art: url("moods/sad.svg");
-  --mood-art-opacity: 0.55;
+  --mood-art: url("moods/sad.webp");
+  --mood-art-opacity: 0.58;
 }
 body.app-body[data-mood="flirt"] {
   --accent: #ec7a9b;
@@ -73,35 +75,45 @@ body.app-body[data-mood="flirt"] {
   --accent-cool: #c789e4;
   --bg: #150d18;
   --bg-glow: #3a1d3d;
-  --mood-art: url("moods/flirt.svg");
-  --mood-art-opacity: 0.6;
+  --mood-art: url("moods/flirt.webp");
+  --mood-art-opacity: 0.55;
 }
 
 body.app-body {
   background-color: var(--bg);
+  /* Базовый фон-слой = solid bg + лёгкий top-glow (читается как
+     «осветление сверху», нужно для случая, если art не загрузился). */
   background-image:
-    radial-gradient(ellipse 130% 70% at 50% -15%, var(--bg-glow) 0%, transparent 52%),
-    url("amurva-bg.svg");
-  background-repeat: no-repeat, repeat;
-  background-size: auto, 720px 720px;
-  background-position: top center, center;
+    radial-gradient(ellipse 130% 70% at 50% -15%, var(--bg-glow) 0%, transparent 52%);
+  background-repeat: no-repeat;
+  background-position: top center;
   /* `background-attachment: fixed` на body тригерил полный repaint при
-     скролле на mobile (Safari особенно), что давало явные лаги при
-     переключении настроения. Сам фон визуально статичен и без fixed —
-     repaint остаётся только в зоне overlay (::before), которая и так
-     position: fixed. */
+     скролле на mobile (Safari особенно). Сам фон статичен и без fixed —
+     repaint остаётся только в зоне ::before (там у нас и так
+     position: fixed). */
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
   transition: background-color 320ms ease;
   position: relative;
 }
 
-/* Mood-art накладывается отдельным слоем под контентом — даёт
-   уникальный фон без потери читаемости (плотность регулируется
-   `--mood-art-opacity` per-mood). Анимация перенесена на GPU
-   (`transform` + `opacity`, без `filter` — он не композитный и
-   запускал полный repaint каждый кадр). При prefers-reduced-motion
-   арт замирает, при смене настроения — мягко исчезает и появляется. */
+/* Слой mood-art (фоновое фото-произведение).
+   - position: fixed inset:0 — не скроллится вместе с контентом,
+     один раз отрисовался и держится.
+   - `background-size: cover` + `background-position: center` —
+     арты 3:2 (1024×683 после WebP) растягиваются на весь viewport
+     без обрезания центральной композиции.
+   - opacity `--mood-art-opacity` тюнится per-mood в `[data-mood]` —
+     для красных/огненных закидываем меньше плотности, для синих/тёмных —
+     больше, иначе арт «выгорает» текст.
+   - НЕТ постоянной animation. Бесконечный `mood-art-breath` (был
+     раньше) держал ::before в «активном» состоянии композитора и
+     заставлял GPU перерисовывать каждые ~16ms; одновременно
+     полупрозрачные элементы выше (mood-card, header с
+     backdrop-filter) перекомпонировались, и hover/mouse-move
+     ощутимо тормозили. Сами арты достаточно живые сами по себе.
+   - `view-transition-name` нужен для radial-bloom при переключении
+     mood. */
 body.app-body::before {
   content: "";
   position: fixed;
@@ -113,23 +125,68 @@ body.app-body::before {
   background-position: center;
   background-repeat: no-repeat;
   opacity: var(--mood-art-opacity);
-  transition: opacity 320ms ease;
-  animation: mood-art-breath 24s ease-in-out infinite;
-  will-change: transform, opacity;
+  transition: opacity 420ms ease;
+  /* Свой compositing layer — изолирует repaint при hover'ах выше. */
   transform: translateZ(0);
+  view-transition-name: mood-art;
 }
 
-@keyframes mood-art-breath {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50%      { transform: translate3d(0, -0.5%, 0) scale(1.03); }
+/* Verlauf-overlay на ::after: затемнение в центре (где основной
+   контент) и аккуратные виньетки. Без него фотоарт может конкурировать
+   с текстом за внимание — особенно на /matching, где карточка по
+   центру. Overlay чуть осветляет края (читается как мягкая
+   виньетка), но усиливает центр чёрным до ~50% при mid-screen. */
+body.app-body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 50%,
+                    rgba(0, 0, 0, 0.40) 0%,
+                    rgba(0, 0, 0, 0.15) 60%,
+                    transparent 100%),
+    linear-gradient(180deg,
+                    rgba(0, 0, 0, 0.20) 0%,
+                    transparent 25%,
+                    transparent 75%,
+                    rgba(0, 0, 0, 0.35) 100%);
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   Mood-preview transition (View Transitions API)
+   --vt-origin-x/y/radius выставляются JS-контроллером
+   `mood-preview` в момент клика по карточке mood.
+   ────────────────────────────────────────────────────────────────── */
+@keyframes mood-bloom-in {
+  from { clip-path: circle(0 at var(--vt-origin-x, 50%) var(--vt-origin-y, 50%)); }
+  to   { clip-path: circle(var(--vt-radius, 150vmax)
+                           at var(--vt-origin-x, 50%) var(--vt-origin-y, 50%)); }
+}
+
+@keyframes mood-bloom-out {
+  to { opacity: 0; }
+}
+
+/* «фон вытекает из кнопки»: новый mood-art приходит через
+   расширяющийся circle clip-path; старый — тихо выцветает. */
+::view-transition-old(mood-art) {
+  animation: 320ms cubic-bezier(.2, .6, .2, 1) both mood-bloom-out;
+}
+::view-transition-new(mood-art) {
+  animation: 620ms cubic-bezier(.2, .6, .2, 1) both mood-bloom-in;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.app-body::before { animation: none; }
-  body.app-body         { transition: none; }
+  body.app-body { transition: none; }
+  /* В reduced-motion отключаем bloom — оставляем только crossfade. */
+  ::view-transition-old(mood-art),
+  ::view-transition-new(mood-art) { animation: none; }
 }
 
 body.app-body > .app-shell { position: relative; z-index: 1; }
+body.app-body > .app-mobile-tabbar { z-index: 80; }
 
 /* ─── Desktop layout foundation ──────────────────────────────────────
    Раньше всё приложение жило в мобильной колонке (`--max-width: 28rem`)
@@ -748,6 +805,8 @@ body.body-modal-open {
   background: linear-gradient(180deg, var(--accent-hover) 0%, var(--accent) 100%);
   color: #1a1208;
   box-shadow: 0 4px 20px rgba(232, 165, 116, 0.25);
+  /* Плавный crossfade при смене настроения (live preview). */
+  transition: background 320ms ease, box-shadow 320ms ease, transform 120ms ease;
 }
 
 .btn-primary:hover {
@@ -901,6 +960,11 @@ body.body-modal-open {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.65rem;
+  /* Изолируем paint/layout/style для всей сетки — hover на одной
+     карточке не invalidate'ит документ и не вынуждает браузер
+     пересчитывать backdrop-filter на header'е (один из ключевых
+     источников лагов на этих тайлах). */
+  contain: layout paint style;
 }
 
 /* The 5th tile sits alone in the last row — center it for visual balance. */
@@ -914,6 +978,13 @@ body.body-modal-open {
   position: relative;
   margin: 0;
   cursor: pointer;
+  /* Composite-layer на каждую карточку, чтобы repaint на hover был
+     локальным GPU-quad blit, а не software repaint всего pipeline.
+     `isolation: isolate` гарантирует свой stacking context — даже
+     если внутри полупрозрачные слои, они композитятся локально и
+     не дёргают nижние ::before/::after (mood-art, vignette). */
+  isolation: isolate;
+  transform: translateZ(0);
 }
 
 .mood-card__input {
@@ -930,9 +1001,17 @@ body.body-modal-open {
   padding: 0.85rem 0.9rem;
   min-height: 5.5rem;
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.04);
+  /* Solid цвет вместо `rgba(255,255,255,0.04)`: полупрозрачный фон
+     заставлял каждый repaint mood-card композитить через body::before
+     (mood-art) и body::after (vignette) — дорогая трёх-слойная
+     composite-операция. Тёмный solid сохраняет визуал, но
+     compositing — однослойный. */
+  background: #161b25;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  /* Дешёвые transition'ы: только border-color (paint, локальный
+     контур) и box-shadow при focus/active — НЕТ background-color
+     transition'а, который заставлял repaint каждые ~16ms на 150мс. */
+  transition: border-color 0.15s ease;
 }
 
 .mood-card__input:focus-visible + .mood-card__inner {
@@ -942,14 +1021,16 @@ body.body-modal-open {
 
 .mood-card__input:checked + .mood-card__inner {
   border-color: var(--accent);
-  background: rgba(232, 165, 116, 0.12);
+  background: #1e1810;
 }
 
 .mood-card:hover .mood-card__inner {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
+/* `transform: translateY(-1px)` на :checked/:active хорошо смотрится,
+   но НЕ применяем к :hover — двойной composite layer на каждое
+   движение мыши убивает производительность на средних ноутбуках. */
 .mood-card__input:checked + .mood-card__inner,
 .mood-card:active .mood-card__inner {
   transform: translateY(-1px);

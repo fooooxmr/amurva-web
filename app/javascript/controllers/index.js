@@ -29,3 +29,6 @@ application.register("mood-quote", MoodQuoteController)
 
 import PresenceHeartbeatController from "./presence_heartbeat_controller"
 application.register("presence-heartbeat", PresenceHeartbeatController)
+
+import MoodPreviewController from "./mood_preview_controller"
+application.register("mood-preview", MoodPreviewController)

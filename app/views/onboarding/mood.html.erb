@@ -5,7 +5,8 @@
   <p class="page-intro"><%= t("onboarding.mood.intro") %></p>
 
   <%= form_with url: select_mood_onboarding_path, method: :post, class: "stack" do %>
-    <div class="mood-grid" role="group" aria-label="<%= t('onboarding.mood.title') %>">
+    <div class="mood-grid" role="group" aria-label="<%= t('onboarding.mood.title') %>"
+         data-controller="mood-preview">
       <% User::MOODS.each do |mood| %>
         <label class="mood-card">
           <%= radio_button_tag :mood, mood, false, required: true, class: "mood-card__input" %>
