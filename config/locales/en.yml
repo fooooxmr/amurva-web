@@ -92,6 +92,11 @@ en:
 
   conversations:
     peer_label: "Partner"
+    peer_typing: "Partner is typing…"
+    presence:
+      online: "Online"
+      offline: "Offline"
+      last_seen: "Last seen %{at} ago"
     safety_menu: "Safety & exit"
     toolbar_aria: "Chat actions"
     report_reason_label: "Report reason"

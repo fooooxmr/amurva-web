@@ -11,6 +11,20 @@ class ConversationChannel < ApplicationCable::Channel
     replay_ended_if_already_closed(conversation)
   end
 
+  # Клиент шлёт `perform("typing")` debounced раз в 2с пока юзер
+  # действительно печатает. Мы транслируем событие в общий поток
+  # conversation, чтобы peer-табы получили его через тот же
+  # subscription, через который приходят сообщения. Без записи
+  # в БД и без модерации — чисто ephemeral.
+  def typing
+    return if @conversation_id.blank?
+
+    ConversationChannel.broadcast_to(
+      Conversation.find_by(id: @conversation_id),
+      { event: "typing", from: current_user.anon_id }
+    )
+  end
+
   def speak(data)
     return if @conversation_id.blank?
 

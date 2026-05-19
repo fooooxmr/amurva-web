@@ -102,6 +102,11 @@ ru:
   conversations:
     title: "Чат"
     peer_label: "Собеседник"
+    peer_typing: "Собеседник печатает…"
+    presence:
+      online: "Онлайн"
+      offline: "Не в сети"
+      last_seen: "Был в сети %{at} назад"
     safety_menu: "Безопасность и выход"
     toolbar_aria: "Действия в чате"
     report_reason_label: "Причина жалобы"

@@ -26,3 +26,6 @@ application.register("tab-notifications", TabNotificationsController)
 
 import MoodQuoteController from "./mood_quote_controller"
 application.register("mood-quote", MoodQuoteController)
+
+import PresenceHeartbeatController from "./presence_heartbeat_controller"
+application.register("presence-heartbeat", PresenceHeartbeatController)
