@@ -104,10 +104,10 @@ class ConversationsController < ApplicationController
     if @persistent
       persistent = Messages::PersistentStore.new(@conversation.id)
                                             .recent_for(@self_anon_id)
-      ephemeral = redis_store.recent
+      ephemeral = redis_store.recent(viewer_anon_id: @self_anon_id)
       merge_messages(persistent, ephemeral)
     else
-      redis_store.recent
+      redis_store.recent(viewer_anon_id: @self_anon_id)
     end
   end
 

@@ -2079,6 +2079,105 @@ body.body-modal-open {
 }
 .chat-reply-preview__close:hover { color: var(--text, #222); }
 
+/* ────────────────────────────────────────────────────────────────
+   E11.3 edit / delete
+   ──────────────────────────────────────────────────────────────── */
+.chat-message__owner-actions {
+  position: absolute;
+  top: -10px;
+  inset-inline-end: 18px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.chat-message:hover .chat-message__owner-actions,
+.chat-message:focus-within .chat-message__owner-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .chat-message__owner-actions { opacity: 0.45; }
+}
+
+.chat-message__edit-trigger,
+.chat-message__delete-trigger {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 50%;
+  background: var(--surface, #fff);
+  color: var(--text-muted, #888);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 120ms ease, transform 120ms ease;
+}
+
+.chat-message__edit-trigger:hover    { color: var(--accent, #e8a574); }
+.chat-message__delete-trigger:hover  { color: #d04545; }
+
+.chat-message__edit-input {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--accent, #e8a574);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.chat-message__edited {
+  margin-inline-start: 6px;
+  color: var(--text-muted, #999);
+  font-size: 11px;
+}
+
+.chat-message--deleted .chat-message__body {
+  font-style: italic;
+  color: var(--text-muted, #aaa);
+}
+
+.chat-message--deleted .chat-message__body::before {
+  content: attr(data-deleted-label);
+}
+
+.chat-delete-menu {
+  position: absolute;
+  top: -54px;
+  inset-inline-end: 0;
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px;
+  background: var(--surface, #fff);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  z-index: 12;
+  animation: chat-reaction-picker-in 120ms ease-out;
+}
+
+.chat-delete-menu__btn {
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chat-delete-menu__btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.chat-delete-menu__btn--danger {
+  color: #d04545;
+}
+
 /* Non-interactive page chrome should not show I-beam cursor on hover. */
 .chat-page,
 .chat-header,

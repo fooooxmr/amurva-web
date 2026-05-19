@@ -21,6 +21,8 @@
          data-chat-reply-to-you-value="<%= t('conversations.replies.you') %>"
          data-chat-reply-to-peer-value="<%= t('conversations.replies.peer') %>"
          data-chat-reply-prefix-value="<%= t('conversations.replies.prefix') %>"
+         data-chat-delete-self-value="<%= t('conversations.actions.delete_for_self') %>"
+         data-chat-delete-all-value="<%= t('conversations.actions.delete_for_all') %>"
          data-chat-send-errors-value="<%= {
            blocked: t('conversations.send_errors.blocked'),
            banned: t('conversations.send_errors.banned'),
@@ -248,7 +250,7 @@
             ещё в Redis или уже мигрировано в PG (см. ADR / E11).
             Reactions / reply / edit / delete-флоу будут адресовать
             сообщение именно через этот атрибут. %>
-        <li class="chat-message <%= msg[:sender] == @self_anon_id ? 'chat-message--mine' : 'chat-message--theirs' %>"
+        <li class="chat-message <%= msg[:sender] == @self_anon_id ? 'chat-message--mine' : 'chat-message--theirs' %> <%= 'chat-message--deleted' if msg[:deleted] %>"
             data-message-id="<%= msg[:id] %>"
             data-controller="message"
             data-action="contextmenu->message#openPicker">
@@ -270,7 +272,17 @@
             </button>
           <% end %>
 
-          <span class="chat-message__body"><%= msg[:body] %></span>
+          <% if msg[:deleted] %>
+            <span class="chat-message__body chat-message__body--deleted"
+                  data-message-target="body"><%= t("conversations.actions.deleted_placeholder") %></span>
+          <% else %>
+            <span class="chat-message__body" data-message-target="body"><%= msg[:body] %></span>
+          <% end %>
+
+          <% if msg[:edited_at].present? || msg[:edited] %>
+            <span class="chat-message__edited"
+                  data-message-target="editedTag"><%= t("conversations.actions.edited") %></span>
+          <% end %>
 
           <%# Mobile-friendly «+» — на десктопе всё ещё доступна правая
               кнопка / long-press. Стилизуется CSS, никаких JS-листенеров
@@ -289,6 +301,23 @@
                     class="chat-message__reply-trigger"
                     aria-label="<%= t('conversations.replies.reply_aria') %>"
                     data-action="click->message#startReply">↩</button>
+          <% end %>
+
+          <%# Edit / Delete доступны только на своих сообщениях. Их
+              окна (15 мин / 1 ч) проверяет backend, кнопки видны всегда —
+              в случае истекшего окна сервер вернёт ошибку, и фронт
+              покажет toast. %>
+          <% if msg[:sender] == @self_anon_id && !msg[:deleted] %>
+            <div class="chat-message__owner-actions">
+              <button type="button"
+                      class="chat-message__edit-trigger"
+                      aria-label="<%= t('conversations.actions.edit_aria') %>"
+                      data-action="click->message#startEdit">✎</button>
+              <button type="button"
+                      class="chat-message__delete-trigger"
+                      aria-label="<%= t('conversations.actions.delete_aria') %>"
+                      data-action="click->message#openDeleteMenu">🗑</button>
+            </div>
           <% end %>
 
           <%# Snapshot реакций — если для этого mid в БД уже что-то есть. %>

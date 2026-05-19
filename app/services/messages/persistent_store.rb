@@ -30,15 +30,17 @@ module Messages
     end
 
     # Returns the messages a given participant is allowed to see, in
-    # chronological order. Hidden-for-me and hard-deleted rows are excluded.
-    # Output format matches `Messages::Store#recent` to keep the chat
-    # rendering pipeline a single code path.
+    # chronological order. Hidden-for-me и истёкшие записи исключаются.
+    # Soft-delete («delete for all») оставляет строку: контент пустеет,
+    # `:deleted` флаг подсвечивает placeholder во view. Это позволяет
+    # reply-quote'ам не терять якорь на удалённое сообщение.
     def recent_for(anon_id, limit: 200)
       PersistentMessage
         .where(conversation_id: @conversation_id)
-        .for_viewer(anon_id)
+        .where("NOT (hidden_for @> ?::jsonb)", [ anon_id ].to_json)
         .not_expired
-        .recent(limit)
+        .order(:created_at)
+        .limit(limit)
         .map { |m| serialize(m) }
     end
 
@@ -70,9 +72,12 @@ module Messages
       data = {
         id: message.mid || message.id,
         sender: message.sender_anon_id,
-        body: message.body,
+        body: message.deleted_at.present? ? "" : message.body,
         at: message.created_at.iso8601
       }
+      data[:deleted] = true if message.deleted_at.present?
+      data[:edited]  = true if message.edited_at.present?
+      data[:edited_at] = message.edited_at if message.edited_at.present?
       if message.reply_to_mid.present?
         data[:reply_to] = {
           mid: message.reply_to_mid,

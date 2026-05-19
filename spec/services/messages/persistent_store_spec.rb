@@ -50,11 +50,14 @@ RSpec.describe Messages::PersistentStore do
       expect(store.recent_for(viewer)).to be_empty
     end
 
-    it "skips hard-deleted messages" do
+    it "оставляет soft-deleted сообщения как placeholder с :deleted=true (E11.3)" do
       m = store.append(sender_anon_id: viewer, body: "gone")
-      m.update!(deleted_at: Time.current)
+      m.update!(deleted_at: Time.current, body: nil)
 
-      expect(store.recent_for(viewer)).to be_empty
+      messages = store.recent_for(viewer)
+      expect(messages.length).to eq(1)
+      expect(messages.first[:deleted]).to be true
+      expect(messages.first[:body]).to eq("")
     end
   end
 

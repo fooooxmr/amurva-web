@@ -82,6 +82,10 @@ Rails.application.routes.draw do
     # `mid`. Toggle-семантика: повторный POST с тем же emoji снимает
     # реакцию. Snapshot реактов broadcast'ится через ConversationChannel.
     resources :reactions, only: %i[create], controller: "message_reactions"
+
+    # E11.3: правка/удаление сообщения. Адресуется по `mid` (ULID),
+    # см. `MessagesController`.
+    resources :messages, only: %i[update destroy], param: :id
   end
 
   resources :favorites, only: %i[index create destroy], param: :peer_anon_id do
