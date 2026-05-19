@@ -5,3 +5,12 @@ application.register("chat", ChatController)
 
 import MatchingController from "./matching_controller"
 application.register("matching", MatchingController)
+
+import CharCounterController from "./char_counter_controller"
+application.register("char-counter", CharCounterController)
+
+import ModalController from "./modal_controller"
+application.register("modal", ModalController)
+
+import IcebreakersController from "./icebreakers_controller"
+application.register("icebreakers", IcebreakersController)

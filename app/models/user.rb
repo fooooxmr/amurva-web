@@ -4,11 +4,14 @@ class User < ApplicationRecord
   MOODS = %w[talk argue quiet sad flirt].freeze
   ULID_FORMAT = /\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i.freeze
 
+  BIO_MAX = 280
+
   validates :anon_id, presence: true, uniqueness: true
   validates :nickname, presence: true
   validates :nickname_seed, presence: true
   validates :locale, presence: true
   validates :mood, inclusion: { in: MOODS }, allow_blank: true
+  validates :bio, length: { maximum: BIO_MAX }, allow_blank: true
   validate :interest_tags_are_strings
 
   def age_confirmed?

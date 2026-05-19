@@ -14,6 +14,25 @@
       <% end %>
     </div>
     <p class="skip-hint"><%= t("onboarding.tags.skip_hint") %></p>
+
+    <div class="bio-field stack" data-controller="char-counter">
+      <label class="bio-field__label" for="onboarding_bio">
+        <span class="bio-field__title"><%= t("onboarding.tags.bio_title") %></span>
+        <span class="bio-field__hint"><%= t("onboarding.tags.bio_hint") %></span>
+      </label>
+      <textarea id="onboarding_bio"
+                name="bio"
+                rows="3"
+                maxlength="<%= User::BIO_MAX %>"
+                class="bio-field__textarea"
+                placeholder="<%= t('onboarding.tags.bio_placeholder') %>"
+                data-char-counter-target="input"
+                data-action="input->char-counter#update"><%= current_user&.bio %></textarea>
+      <p class="bio-field__counter">
+        <span data-char-counter-target="count"><%= current_user&.bio.to_s.size %></span>/<%= User::BIO_MAX %>
+      </p>
+    </div>
+
     <%= submit_tag t("onboarding.tags.submit"), class: "btn btn-primary btn-block btn-lg" %>
   <% end %>
 </section>

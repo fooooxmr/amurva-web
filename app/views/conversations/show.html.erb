@@ -1,5 +1,10 @@
 <% content_for :body_class, "page-chat" %>
 
+<% icebreaker_pool = Array(I18n.t("conversations.icebreakers")) %>
+<% icebreaker_picks = icebreaker_pool.shuffle.first(4) %>
+<% peer_bio = @peer&.bio&.then { |b| b.strip if b.present? } %>
+<% peer_tags_label = Array(@peer&.interest_tags).map { |k| I18n.t("onboarding.tags.options.#{k}", default: k.to_s.humanize) } %>
+
 <section class="chat-page <%= 'chat-page--ended' if @ended %>"
          data-controller="chat"
          data-chat-conversation-id-value="<%= @conversation.id %>"
@@ -18,44 +23,117 @@
            forbidden: t('conversations.send_errors.forbidden'),
            generic: t('conversations.send_errors.generic')
          }.to_json %>">
-  <div class="chat-moderation-banner" data-chat-target="moderationBanner" hidden role="alert"></div>
-  <% unless @ended %>
-    <div class="chat-pii-banner" data-chat-target="piiBanner" hidden role="alert">
-      <p class="chat-pii-banner__title"><%= t("conversations.pii_banner.title") %></p>
-      <p class="chat-pii-banner__hint"><%= t("conversations.pii_banner.hint") %></p>
-      <div class="chat-pii-banner__actions">
-        <button type="button" class="btn btn-secondary" data-action="chat#cancelPii"><%= t("conversations.pii_banner.edit") %></button>
-        <button type="button" class="btn btn-primary" data-action="chat#confirmPii"><%= t("conversations.pii_banner.send_anyway") %></button>
-      </div>
-    </div>
-  <% end %>
+
   <header class="chat-header">
     <div class="chat-header__peer">
       <span class="chat-header__avatar" aria-hidden="true"><%= mood_emoji(@conversation.mood) %></span>
-      <div>
+      <div class="chat-header__main">
         <p class="chat-header__title"><%= t("conversations.peer_label") %></p>
         <p class="chat-header__subtitle"><%= t("moods.#{@conversation.mood}") %></p>
       </div>
+
+      <% unless @ended %>
+        <nav class="chat-toolbar" aria-label="<%= t('conversations.toolbar_aria') %>">
+          <div class="chat-toolbar__slot" data-controller="modal">
+            <button type="button"
+                    class="chat-toolbar__btn chat-toolbar__btn--report"
+                    data-action="modal#open"
+                    aria-label="<%= t('conversations.report') %>">
+              <span class="chat-toolbar__icon" aria-hidden="true">!</span>
+              <span class="chat-toolbar__label"><%= t("conversations.report") %></span>
+            </button>
+            <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
+              <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="report-title">
+                <h2 id="report-title" class="modal__title"><%= t("conversations.report_dialog.title") %></h2>
+                <p class="modal__hint"><%= t("conversations.report_dialog.hint") %></p>
+                <%= form_with url: report_conversation_path(@conversation), method: :post, class: "stack" do %>
+                  <%= label_tag :reason, t("conversations.report_reason_label"), class: "sr-only" %>
+                  <%= select_tag :reason,
+                                 options_for_select(Report::REASONS.map { |r| [t("reports.reasons.#{r}"), r] }),
+                                 required: true,
+                                 class: "chat-input",
+                                 id: "report-reason" %>
+                  <div class="modal__actions">
+                    <button type="button" class="btn btn-secondary" data-action="modal#close"><%= t("conversations.report_dialog.cancel") %></button>
+                    <%= submit_tag t("conversations.report"), class: "btn btn-danger" %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-toolbar__slot" data-controller="modal">
+            <button type="button"
+                    class="chat-toolbar__btn chat-toolbar__btn--block"
+                    data-action="modal#open"
+                    aria-label="<%= t('conversations.block') %>">
+              <span class="chat-toolbar__icon" aria-hidden="true">⌀</span>
+              <span class="chat-toolbar__label"><%= t("conversations.block") %></span>
+            </button>
+            <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
+              <div class="modal__dialog" role="alertdialog" aria-modal="true" aria-labelledby="block-title">
+                <h2 id="block-title" class="modal__title"><%= t("conversations.block_dialog.title") %></h2>
+                <p class="modal__hint"><%= t("conversations.block_dialog.hint") %></p>
+                <div class="modal__actions">
+                  <button type="button" class="btn btn-secondary" data-action="modal#close"><%= t("conversations.block_dialog.cancel") %></button>
+                  <%= button_to t("conversations.block_dialog.confirm"),
+                                block_conversation_path(@conversation),
+                                method: :post,
+                                class: "btn btn-danger" %>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-toolbar__slot" data-controller="modal">
+            <button type="button"
+                    class="chat-toolbar__btn chat-toolbar__btn--end"
+                    data-action="modal#open"
+                    aria-label="<%= t('conversations.end') %>">
+              <span class="chat-toolbar__icon" aria-hidden="true">×</span>
+              <span class="chat-toolbar__label"><%= t("conversations.end") %></span>
+            </button>
+            <div class="modal" hidden data-modal-target="dialog" data-action="click->modal#backdrop">
+              <div class="modal__dialog" role="alertdialog" aria-modal="true" aria-labelledby="end-title">
+                <h2 id="end-title" class="modal__title"><%= t("conversations.end_confirm.title") %></h2>
+                <p class="modal__hint"><%= t("conversations.end_confirm.hint") %></p>
+                <div class="modal__actions">
+                  <button type="button" class="btn btn-secondary" data-action="modal#close"><%= t("conversations.end_confirm.cancel") %></button>
+                  <%= button_to t("conversations.end_confirm.confirm"),
+                                end_conversation_path(@conversation),
+                                method: :post,
+                                class: "btn btn-primary" %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      <% end %>
     </div>
+
+    <% if peer_bio.present? || @common_interests.any? %>
+      <div class="chat-intro">
+        <% if peer_bio.present? %>
+          <p class="chat-intro__bio">
+            <span class="chat-intro__bio-label"><%= t("conversations.bio_label") %></span>
+            <span class="chat-intro__bio-text"><%= peer_bio %></span>
+          </p>
+        <% end %>
+        <% if @common_interests.any? %>
+          <div class="chat-intro__interests">
+            <span class="chat-intro__interests-label"><%= t("conversations.common_interests") %></span>
+            <ul class="chat-intro__chips" role="list">
+              <% @common_interests.each do |key| %>
+                <li class="chat-intro__chip"><%= t("onboarding.tags.options.#{key}", default: key.humanize) %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
   </header>
 
-  <% unless @ended %>
-    <details class="chat-safety">
-      <summary class="chat-safety__summary">
-        <span class="chat-safety__chevron" aria-hidden="true"></span>
-        <%= t("conversations.safety_menu") %>
-      </summary>
-      <div class="chat-safety__panel stack">
-        <%= button_to t("conversations.end"), end_conversation_path(@conversation), method: :post, class: "btn btn-secondary btn-block btn-sm", form: { data: { turbo_confirm: t("conversations.confirm.end") } } %>
-        <%= form_with url: report_conversation_path(@conversation), method: :post, class: "chat-safety__report stack" do %>
-          <%= label_tag :reason, t("conversations.report_reason_label"), class: "sr-only" %>
-          <%= select_tag :reason, options_for_select(Report::REASONS.map { |r| [t("reports.reasons.#{r}"), r] }), required: true, class: "chat-input" %>
-          <%= submit_tag t("conversations.report"), class: "btn btn-secondary btn-block btn-sm" %>
-        <% end %>
-        <%= button_to t("conversations.block"), block_conversation_path(@conversation), method: :post, class: "btn btn-secondary btn-block btn-sm", form: { data: { turbo_confirm: t("conversations.confirm.block") } } %>
-      </div>
-    </details>
-  <% else %>
+  <% if @ended %>
     <div class="chat-ended-banner" role="status">
       <p class="chat-ended-banner__text"><%= t("conversations.ended_notice") %></p>
       <%= link_to t("conversations.find_new"), matching_path, class: "btn btn-primary btn-block" %>
@@ -72,11 +150,14 @@
     </ul>
 
     <% if @messages.empty? && !@ended %>
-      <div class="chat-empty">
-        <p class="chat-empty__title"><%= t("conversations.empty_title") %></p>
+      <div class="chat-empty"
+           data-controller="icebreakers"
+           data-icebreakers-pool-value="<%= icebreaker_pool.to_json %>"
+           data-icebreakers-batch-size-value="4">
+        <p class="chat-empty__title"><%= t("conversations.icebreakers_title") %></p>
         <p class="chat-empty__hint"><%= t("conversations.empty_hint") %></p>
-        <ul class="icebreakers" aria-label="<%= t('conversations.icebreakers_aria') %>">
-          <% t("conversations.icebreakers").each do |prompt| %>
+        <ul class="icebreakers" aria-label="<%= t('conversations.icebreakers_aria') %>" data-icebreakers-target="list">
+          <% icebreaker_picks.each do |prompt| %>
             <li>
               <button type="button"
                       class="icebreaker-chip"
@@ -87,12 +168,26 @@
             </li>
           <% end %>
         </ul>
+        <button type="button" class="icebreakers__shuffle" data-action="click->icebreakers#shuffle">
+          <%= t("conversations.icebreakers_shuffle") %>
+        </button>
       </div>
     <% end %>
   </div>
 
   <% unless @ended %>
     <footer class="chat-composer">
+      <div class="chat-pii-banner" data-chat-target="piiBanner" hidden role="alert">
+        <p class="chat-pii-banner__title"><%= t("conversations.pii_banner.title") %></p>
+        <p class="chat-pii-banner__hint"><%= t("conversations.pii_banner.hint") %></p>
+        <div class="chat-pii-banner__actions">
+          <button type="button" class="btn btn-secondary" data-action="chat#cancelPii"><%= t("conversations.pii_banner.edit") %></button>
+          <button type="button" class="btn btn-primary" data-action="chat#confirmPii"><%= t("conversations.pii_banner.send_anyway") %></button>
+        </div>
+      </div>
+
+      <div class="chat-moderation-banner" data-chat-target="moderationBanner" hidden role="alert"></div>
+
       <%= form_with url: "#", html: { class: "chat-form", data: { chat_target: "form", action: "submit->chat#submit" } } do %>
         <%= text_field_tag :message, nil, class: "chat-input", placeholder: t("conversations.placeholder_input"), data: { chat_target: "input" }, autocomplete: "off", aria: { label: t("conversations.placeholder_input") } %>
         <%= submit_tag t("conversations.send"), class: "btn btn-primary btn-send" %>

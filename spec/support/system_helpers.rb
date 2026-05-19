@@ -9,9 +9,9 @@ module SystemHelpers
     click_button "Включить QA mode" if page.has_button?("Включить QA mode", wait: 2)
   end
 
-  def pass_onboarding!(mood: "talk", tags: [])
+  def pass_onboarding!(mood: "talk", tags: [], bio: nil)
     visit age_onboarding_path
-    check I18n.t("onboarding.age.checkbox_label")
+    confirm_age_via_choice_card!
     click_button I18n.t("onboarding.age.submit")
 
     find("label.mood-card", text: I18n.t("onboarding.mood.moods.#{mood}")).click
@@ -21,7 +21,16 @@ module SystemHelpers
     tags.each do |t|
       find("label.tag-option", text: I18n.t("onboarding.tags.options.#{t}")).click
     end
+    fill_in "bio", with: bio if bio.present?
     click_button I18n.t("onboarding.tags.submit")
+  end
+
+  # The age confirmation control is a card-as-button — the native checkbox is
+  # visually hidden and Capybara cannot drive it directly. Click the parent
+  # <label> instead so `:has-checked` styling and the form submission both fire.
+  def confirm_age_via_choice_card!
+    label = find("label.choice-card", text: I18n.t("onboarding.age.checkbox_label"))
+    label.click
   end
 
   # Loads ULID from the conversation URL after pairing.
@@ -48,14 +57,26 @@ module SystemHelpers
     page.execute_script("window.confirm = function () { return true; }")
   end
 
-  # The chat safety menu (end / report / block) lives inside a collapsible
-  # <details class="chat-safety"> on the redesigned chat page. Capybara's
-  # click_button can't interact with form controls inside a closed <details>
-  # element, so expand it before driving the actions.
+  # Legacy: the chat safety menu used to be a <details> spoiler.
+  # After the v2 redesign, end / report / block are visible toolbar buttons
+  # that open dedicated modal dialogs. Keep this no-op so older specs that
+  # still call it don't blow up; new specs interact with the toolbar
+  # directly via {open_chat_action!}.
   def open_chat_safety_menu!
-    return unless page.has_css?("details.chat-safety", wait: 2)
+    nil
+  end
 
-    page.execute_script("document.querySelector('details.chat-safety').open = true")
+  # Opens one of the toolbar modals (report / block / end) and yields the
+  # modal scope so the test can drive its form.
+  def open_chat_action!(action_label)
+    button = first(".chat-toolbar__btn", text: action_label, visible: :all)
+    raise Capybara::ElementNotFound, "Toolbar button #{action_label.inspect} not found" unless button
+
+    slot = button.find(:xpath, "./ancestor::*[contains(@class,'chat-toolbar__slot')]")
+    button.click
+    modal = slot.find(".modal", visible: :visible)
+    yield modal if block_given?
+    modal
   end
 end
 
