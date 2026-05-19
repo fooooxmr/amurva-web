@@ -57,7 +57,10 @@ en:
       title: "Age confirmation"
       intro: "Amurva is for adults only. We don't store photos or ask for a phone number."
       checkbox_label: "I am 18 or older"
-      checkbox_hint: "I accept the community rules and understand conversations are moderated."
+      checkbox_hint_html: "I agree to the %{terms} and %{guidelines}, have read the %{privacy}, and understand conversations are moderated."
+      legal_link_terms: "Terms of Service"
+      legal_link_privacy: "Privacy Policy"
+      legal_link_guidelines: "Community Guidelines"
       submit: "Continue"
     mood:
       title: "What's your mood?"
@@ -328,6 +331,9 @@ en:
         saving: "Saving…"
         saved: "Saved"
         error: "Couldn't save — try again"
+      legal:
+        privacy: "Privacy Policy"
+        dsr: "Request or delete my data"
     flash:
       updated: "Profile saved."
 
@@ -386,7 +392,8 @@ en:
       body_placeholder: "Tell us more…"
       body_hint: "Between %{min} and %{max} characters."
       submit: "Send"
-      footer_html: 'All submissions stay anonymous to other users. The team only sees your message and a temporary <code>anon_id</code> (if cookies are enabled) so we can reply through the moderator profile.'
+      footer_html: 'All submissions stay anonymous to other users. The team only sees your message and a temporary <code>anon_id</code> (if cookies are enabled) so we can reply through the moderator profile. Data processing is described in our %{privacy}.'
+      privacy_link: "Privacy Policy"
     kinds:
       wish:
         title: "Want a feature"

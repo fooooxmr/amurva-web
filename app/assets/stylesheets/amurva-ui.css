@@ -2623,6 +2623,25 @@ body.body-modal-open {
   display: inline;
 }
 
+/* Legal-ссылки внизу профиля. Простая визуальная иерархия: muted
+   цвет, центр, разделитель «·». Аккуратно отделяет «настройки» от
+   «правовая инфа», не претендуя на CTA. */
+.profile-legal-strip {
+  margin: 1.5rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.profile-legal-strip a {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.profile-legal-strip a:hover {
+  color: var(--accent);
+}
+
 /* ─── Feedback form ─────────────────────────────────────────────── */
 .feedback-page__hero { margin-bottom: 1.5rem; }
 

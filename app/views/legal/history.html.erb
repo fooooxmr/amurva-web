@@ -1,0 +1,68 @@
+<% content_for :title, "#{@title} — #{@locale == :en ? "Version history" : "История версий"}" %>
+<% content_for :head do %>
+  <meta name="robots" content="index,follow">
+<% end %>
+
+<article class="legal-doc card stack">
+  <nav class="legal-doc__breadcrumbs" aria-label="<%= @locale == :en ? "Breadcrumbs" : "Хлебные крошки" %>">
+    <%= link_to (@locale == :en ? "Legal" : "Юр. документы"), legal_index_path(locale: @locale) %>
+    <span aria-hidden="true">›</span>
+    <%= link_to @title, legal_document_path(slug: @slug, locale: @locale) %>
+    <span aria-hidden="true">›</span>
+    <span><%= @locale == :en ? "Version history" : "История версий" %></span>
+  </nav>
+
+  <header class="legal-doc__header">
+    <h1 class="page-title"><%= @locale == :en ? "Version history" : "История версий" %></h1>
+    <p class="page-intro"><%= @title %></p>
+  </header>
+
+  <div class="legal-doc__body prose">
+    <p>
+      <%= @locale == :en ?
+        "We keep a permanent record of every change to this document." :
+        "Мы храним полную историю изменений каждого документа." %>
+    </p>
+
+    <h2><%= @locale == :en ? "Current version" : "Текущая версия" %></h2>
+    <ul>
+      <li>
+        <strong>v1.0</strong> ·
+        <time datetime="<%= @lastmod.iso8601 %>"><%= @lastmod.strftime("%Y-%m-%d") %></time>
+        <%= @locale == :en ? "— initial public version." : "— первая публичная версия." %>
+      </li>
+    </ul>
+
+    <% if @repo_url %>
+      <h2><%= @locale == :en ? "Full diff history" : "Полная история изменений" %></h2>
+      <p>
+        <%= @locale == :en ?
+          "Source is version-controlled in Git. Every commit is timestamped and signed." :
+          "Документ хранится под контролем версий в Git. Каждое изменение фиксируется и подписывается." %>
+      </p>
+      <p>
+        <%= link_to @locale == :en ? "View commit history on GitHub" : "Посмотреть коммиты на GitHub",
+              "#{@repo_url}/commits/main/web/app/legal/#{@slug}.#{@locale}.md",
+              target: "_blank", rel: "noopener" %>
+      </p>
+    <% else %>
+      <h2><%= @locale == :en ? "How to request previous versions" : "Как получить предыдущие версии" %></h2>
+      <p>
+        <%= @locale == :en ?
+          "Snapshots of every prior version are kept internally. Use the Notice & Takedown or DSR form to request a specific version." :
+          "Снимки всех предыдущих версий хранятся внутри. Запросить конкретную версию можно через форму Notice & Takedown или DSR." %>
+      </p>
+      <ul>
+        <li><%= link_to (@locale == :en ? "Notice & Takedown" : "Жалоба / Notice & Takedown"), new_content_report_path %></li>
+        <li><%= link_to (@locale == :en ? "Data Subject Request" : "Запрос на данные (DSR)"), new_dsr_request_path %></li>
+      </ul>
+    <% end %>
+  </div>
+
+  <footer class="legal-doc__footer text-muted">
+    <p>
+      <%= link_to (@locale == :en ? "← Back to document" : "← Назад к документу"),
+            legal_document_path(slug: @slug, locale: @locale) %>
+    </p>
+  </footer>
+</article>

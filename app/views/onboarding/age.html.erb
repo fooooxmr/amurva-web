@@ -9,7 +9,19 @@
       <%= check_box_tag :age_confirmed, "1", false, required: true, class: "choice-card__input" %>
       <span class="choice-card__body">
         <span class="choice-card__title"><%= t("onboarding.age.checkbox_label") %></span>
-        <span class="choice-card__hint"><%= t("onboarding.age.checkbox_hint") %></span>
+        <%# Юридический gate: кликабельные ссылки на ToS/Guidelines/
+            Privacy. Каждая ссылка имеет target=_blank+rel — пользователь
+            открывает их в новой вкладке, не теряя прогресс онбординга.
+            Используем `_html` ключ, чтобы Rails автоматически escape'нул
+            интерполируемые значения; сами `link_to` уже html-safe. %>
+        <span class="choice-card__hint">
+          <%= t(
+            "onboarding.age.checkbox_hint_html",
+            terms: link_to(t("onboarding.age.legal_link_terms"), legal_document_path(slug: "terms-of-service"), target: "_blank", rel: "noopener"),
+            guidelines: link_to(t("onboarding.age.legal_link_guidelines"), legal_document_path(slug: "community-guidelines"), target: "_blank", rel: "noopener"),
+            privacy: link_to(t("onboarding.age.legal_link_privacy"), legal_document_path(slug: "privacy-policy"), target: "_blank", rel: "noopener")
+          ) %>
+        </span>
       </span>
     </label>
     <%= submit_tag t("onboarding.age.submit"), class: "btn btn-primary btn-block btn-lg" %>

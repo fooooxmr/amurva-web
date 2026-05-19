@@ -104,4 +104,14 @@
       <%= link_to t("profile.edit.close"), root_path, class: "btn btn-secondary btn-block" %>
     </div>
   <% end %>
+
+  <%# Legal-strip: даёт прямой доступ к Privacy Policy и форме DSR
+      прямо со страницы профиля — пользователь, открывший «настройки»,
+      ищет именно «как удалить/выгрузить мои данные». Спрятать это в
+      общий футер недостаточно: на мобиле он далеко вниз. %>
+  <p class="profile-legal-strip">
+    <%= link_to t("profile.edit.legal.privacy"), legal_document_path(slug: "privacy-policy"), target: "_blank", rel: "noopener" %>
+    ·
+    <%= link_to t("profile.edit.legal.dsr"), new_dsr_request_path %>
+  </p>
 </section>

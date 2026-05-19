@@ -113,6 +113,8 @@ Consent may be withdrawn at any time via the Service settings or by writing to p
 | User complaints and enquiries | 2 years | Defence of rights in disputes |
 | Cookies / local storage | See Cookie Policy |
 | Backups | Up to 30 days (rolling), then overwritten | Recovery from infrastructure failure |
+| Favourites and persistent message history between mutually-added users | Kept as long as both sides keep each other in favourites. If one side removes the other, the intersection becomes one-sided and is deleted on that side within 24 hours; when both sides remove, the conversation is deleted in full | Contract basis (delivering features at user request) + right to erasure |
+| Profile (mood, interest_tags, bio, preferred_languages) | Until the account is deleted or an erasure request is honoured; per device — for as long as the `anon_id` cookie exists | Contract basis + GDPR Art. 17 |
 
 At the end of the retention period, data is irreversibly deleted or anonymised. Pseudonymisation is not equivalent to anonymisation (EDPB Guidelines 1/2025): cryptographically secure key deletion and/or physical erasure is applied.
 

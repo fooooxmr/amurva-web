@@ -53,6 +53,12 @@
   <% end %>
 
   <p class="feedback-page__footer">
-    <%= t("feedbacks.new.footer_html").html_safe %>
+    <%# `_html` ключ Rails автоматически делает безопасной интерполяцию
+        ссылок, поэтому `link_to` (html_safe по умолчанию) сохраняется,
+        а сам шаблонный текст остаётся плейн-стрингом. %>
+    <%= t(
+      "feedbacks.new.footer_html",
+      privacy: link_to(t("feedbacks.new.privacy_link"), legal_document_path(slug: "privacy-policy"), target: "_blank", rel: "noopener")
+    ) %>
   </p>
 </section>

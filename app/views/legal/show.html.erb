@@ -44,6 +44,9 @@
     <p>
       <%= @locale == :en ? "Last update:" : "Последнее обновление:" %>
       <time datetime="<%= @lastmod.iso8601 %>"><%= @lastmod.strftime("%Y-%m-%d") %></time>
+      ·
+      <%= link_to (@locale == :en ? "Version history" : "История версий"),
+            legal_document_history_path(slug: @slug, locale: @locale) %>
     </p>
   </footer>
 </article>
