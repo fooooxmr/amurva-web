@@ -8,6 +8,10 @@ const PII_PATTERNS = [
 ]
 
 const TOAST_TTL_MS = 4500
+// typing throttle: не чаще одного `typing` события в 2 секунды;
+// peer-сторона прячет индикатор спустя 4 секунды без нового пинка.
+const TYPING_THROTTLE_MS = 2000
+const TYPING_HIDE_MS     = 4000
 
 export default class extends Controller {
   static values = {
@@ -21,9 +25,10 @@ export default class extends Controller {
     piiEdit: String,
     promotedTitle: String,
     promotedHint: String,
-    promotedCta: String
+    promotedCta: String,
+    typingLabel: { type: String, default: "Собеседник печатает…" }
   }
-  static targets = ["list", "input", "form", "scroll", "moderationBanner", "piiBanner"]
+  static targets = ["list", "input", "form", "scroll", "moderationBanner", "piiBanner", "typingIndicator"]
 
   connect() {
     if (this.endedValue) return
@@ -44,7 +49,19 @@ export default class extends Controller {
   disconnect() {
     this.subscription?.unsubscribe()
     this.consumer?.disconnect()
-    if (this.toastTimer) clearTimeout(this.toastTimer)
+    if (this.toastTimer)      clearTimeout(this.toastTimer)
+    if (this.typingHideTimer) clearTimeout(this.typingHideTimer)
+  }
+
+  // Локальный input listener — шлёт `typing` peer'у не чаще
+  // одного раза в TYPING_THROTTLE_MS. Реализован руками (без
+  // lodash) ради zero-dep.
+  onInput() {
+    if (this.endedValue) return
+    const now = Date.now()
+    if (this.lastTypingSentAt && (now - this.lastTypingSentAt) < TYPING_THROTTLE_MS) return
+    this.lastTypingSentAt = now
+    try { this.subscription?.perform("typing") } catch (_e) { /* no-op */ }
   }
 
   submit(event) {
@@ -108,7 +125,33 @@ export default class extends Controller {
 
     if (data.event === "message") {
       this.appendMessage(data)
+      this.hideTypingIndicator()
+      return
     }
+
+    if (data.event === "typing") {
+      if (data.from && data.from !== this.selfIdValue) {
+        this.showTypingIndicator()
+      }
+    }
+  }
+
+  showTypingIndicator() {
+    if (!this.hasTypingIndicatorTarget) return
+    const target = this.typingIndicatorTarget
+    target.textContent = this.typingLabelValue
+    target.hidden = false
+    target.classList.add("chat-typing--visible")
+    if (this.typingHideTimer) clearTimeout(this.typingHideTimer)
+    this.typingHideTimer = setTimeout(() => this.hideTypingIndicator(), TYPING_HIDE_MS)
+  }
+
+  hideTypingIndicator() {
+    if (!this.hasTypingIndicatorTarget) return
+    this.typingIndicatorTarget.hidden = true
+    this.typingIndicatorTarget.classList.remove("chat-typing--visible")
+    if (this.typingHideTimer) clearTimeout(this.typingHideTimer)
+    this.typingHideTimer = null
   }
 
   showPromotedBanner() {

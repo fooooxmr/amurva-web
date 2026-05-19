@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -120,6 +120,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_100000) do
     t.datetime "created_at", null: false
     t.string "fingerprint_hash"
     t.jsonb "interest_tags", default: [], null: false
+    t.datetime "last_seen_at"
     t.string "locale", default: "ru", null: false
     t.string "mood"
     t.string "nickname", null: false
@@ -127,6 +128,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_100000) do
     t.integer "reputation_score", default: 50, null: false
     t.datetime "updated_at", null: false
     t.index ["anon_id"], name: "index_users_on_anon_id", unique: true
+    t.index ["last_seen_at"], name: "index_users_on_last_seen_at"
   end
 
   add_foreign_key "flagged_messages", "conversations"

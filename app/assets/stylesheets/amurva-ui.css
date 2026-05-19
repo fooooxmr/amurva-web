@@ -1218,6 +1218,84 @@ body.body-modal-open {
   letter-spacing: 0.04em;
 }
 
+/* ── Presence-индикатор в шапке чата (под mood-подзаголовком) ──── */
+.chat-header__presence {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+.chat-header__presence-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+  transition: background 200ms ease, box-shadow 200ms ease;
+  flex-shrink: 0;
+}
+
+/* `data-presence-status="online"` ставится на родителе серверным
+   рендером + обновляется JS'ом при transition-событии. Стилизуем
+   через attr-selector, чтобы не нужно было перерисовывать DOM. */
+.chat-header__presence[data-presence-status="online"] .chat-header__presence-dot {
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
+  animation: presence-pulse 1.8s ease-in-out infinite;
+}
+
+.chat-header__presence[data-presence-status="online"] .chat-header__presence-text {
+  color: #c7e8d4;
+}
+
+@keyframes presence-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22); }
+  50%      { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.05); }
+}
+
+/* ── Typing indicator под composer'ом ───────────────────────────── */
+.chat-typing {
+  margin: 0.35rem 0.25rem 0.25rem;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+  width: fit-content;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.chat-typing[hidden] { display: none; }
+
+.chat-typing--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Presence-индикатор в favorites-карточке ───────────────────── */
+.favorite-card__presence {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.favorite-card__presence[data-presence-status="online"],
+.favorite-card__presence--online {
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
+}
+
 .chat-intro__mutual--persistent {
   display: inline-flex;
   align-items: center;

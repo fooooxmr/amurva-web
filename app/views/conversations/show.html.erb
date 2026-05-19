@@ -17,6 +17,7 @@
          data-chat-promoted-title-value="<%= t('conversations.promoted_banner.title') %>"
          data-chat-promoted-hint-value="<%= t('conversations.promoted_banner.hint') %>"
          data-chat-promoted-cta-value="<%= t('conversations.promoted_banner.cta') %>"
+         data-chat-typing-label-value="<%= t('conversations.peer_typing') %>"
          data-chat-send-errors-value="<%= {
            blocked: t('conversations.send_errors.blocked'),
            banned: t('conversations.send_errors.banned'),
@@ -27,12 +28,29 @@
            generic: t('conversations.send_errors.generic')
          }.to_json %>">
 
+  <% peer_online = @peer && Presence::Tracker.online?(@peer.anon_id) %>
   <header class="chat-header">
     <div class="chat-header__peer">
       <span class="chat-header__avatar" aria-hidden="true"><%= mood_emoji(@conversation.mood) %></span>
       <div class="chat-header__main">
         <p class="chat-header__title"><%= t("conversations.peer_label") %></p>
         <p class="chat-header__subtitle"><%= t("moods.#{@conversation.mood}") %></p>
+        <% if @peer %>
+          <div class="chat-header__presence"
+               data-presence-anon-id="<%= @peer.anon_id %>"
+               data-presence-status="<%= peer_online ? 'online' : 'offline' %>">
+            <span class="chat-header__presence-dot" aria-hidden="true"></span>
+            <span class="chat-header__presence-text">
+              <% if peer_online %>
+                <%= t("conversations.presence.online") %>
+              <% elsif @peer.last_seen_at.present? %>
+                <%= t("conversations.presence.last_seen", at: time_ago_in_words(@peer.last_seen_at)) %>
+              <% else %>
+                <%= t("conversations.presence.offline") %>
+              <% end %>
+            </span>
+          </div>
+        <% end %>
       </div>
 
       <% unless @ended %>
@@ -256,8 +274,14 @@
 
       <div class="chat-moderation-banner" data-chat-target="moderationBanner" hidden role="alert"></div>
 
+      <div class="chat-typing"
+           data-chat-target="typingIndicator"
+           role="status"
+           aria-live="polite"
+           hidden></div>
+
       <%= form_with url: "#", html: { class: "chat-form", data: { chat_target: "form", action: "submit->chat#submit" } } do %>
-        <%= text_field_tag :message, nil, class: "chat-input", placeholder: t("conversations.placeholder_input"), data: { chat_target: "input" }, autocomplete: "off", aria: { label: t("conversations.placeholder_input") } %>
+        <%= text_field_tag :message, nil, class: "chat-input", placeholder: t("conversations.placeholder_input"), data: { chat_target: "input", action: "input->chat#onInput" }, autocomplete: "off", aria: { label: t("conversations.placeholder_input") } %>
         <%= submit_tag t("conversations.send"), class: "btn btn-primary btn-send" %>
       <% end %>
     </footer>

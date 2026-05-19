@@ -46,6 +46,10 @@
              data-tab-notifications-active-chat-id-value="<%= active_chat_id %>"
              data-tab-notifications-on-matching-value="<%= on_matching_page %>"
              hidden></div>
+
+        <%# Heartbeat: держит `presence:user:<anon_id>` в Redis tirante,
+            пишет users.last_seen_at и broadcast'ит peer'ам smen статуса. %>
+        <div data-controller="presence-heartbeat" hidden></div>
       <% end %>
 
       <div class="toast-stack" aria-live="polite" data-testid="toast-stack">

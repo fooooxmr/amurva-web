@@ -33,11 +33,20 @@
           <div class="favorite-card__avatar" aria-hidden="true">
             <%= peer&.mood ? mood_emoji(peer.mood) : "🌙" %>
           </div>
+          <% peer_online = peer ? Presence::Tracker.online?(peer.anon_id) : false %>
           <div class="favorite-card__main">
             <div class="favorite-card__topline">
               <span class="favorite-card__name">
                 <%= peer&.nickname.presence || t("conversations.peer_label") %>
               </span>
+              <% if peer %>
+                <span class="favorite-card__presence <%= peer_online ? 'favorite-card__presence--online' : '' %>"
+                      data-presence-anon-id="<%= peer.anon_id %>"
+                      data-presence-status="<%= peer_online ? 'online' : 'offline' %>"
+                      title="<%= peer_online ? t('conversations.presence.online') : (peer.last_seen_at ? t('conversations.presence.last_seen', at: time_ago_in_words(peer.last_seen_at)) : t('conversations.presence.offline')) %>"
+                      aria-label="<%= peer_online ? t('conversations.presence.online') : t('conversations.presence.offline') %>">
+                </span>
+              <% end %>
               <% if peer&.mood.present? %>
                 <span class="favorite-card__mood-pill"><%= t("moods.#{peer.mood}") %></span>
               <% end %>
