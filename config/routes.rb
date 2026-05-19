@@ -50,6 +50,9 @@ Rails.application.routes.draw do
   # Sitemap for search engines + transparency.
   get "/sitemap.xml", to: "sitemaps#index", defaults: { format: :xml }
 
+  # CSP violation reports (Content-Security-Policy `report-uri`).
+  post "/csp-violation-report", to: "csp_violations#create"
+
   # Backward-compatible redirects from pre-v1.0 stub pages.
   get "privacy",              to: redirect("/legal/privacy-policy", status: 301)
   get "terms",                to: redirect("/legal/terms-of-service", status: 301)
