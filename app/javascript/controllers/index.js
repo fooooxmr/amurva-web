@@ -20,3 +20,6 @@ application.register("toast", ToastController)
 
 import MatchingListenerController from "./matching_listener_controller"
 application.register("matching-listener", MatchingListenerController)
+
+import TabNotificationsController from "./tab_notifications_controller"
+application.register("tab-notifications", TabNotificationsController)
