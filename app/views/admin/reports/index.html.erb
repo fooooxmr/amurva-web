@@ -2,6 +2,14 @@
 
 <section class="page">
   <h1 class="page-title"><%= t("admin.reports.index_title") %></h1>
+
+  <% if @critical_count.to_i.positive? %>
+    <div class="admin-alert admin-alert--critical" role="alert">
+      <strong><%= t("admin.reports.critical_banner", count: @critical_count) %></strong>
+      <span><%= t("admin.reports.critical_banner_hint") %></span>
+    </div>
+  <% end %>
+
   <table class="admin-table">
     <thead>
       <tr>
@@ -14,8 +22,13 @@
     </thead>
     <tbody>
       <% @reports.each do |report| %>
-        <tr>
-          <td><%= link_to report.id, admin_report_path(report) %></td>
+        <tr class="<%= 'admin-row--critical' if report.critical? %>">
+          <td>
+            <%= link_to report.id, admin_report_path(report) %>
+            <% if report.critical? %>
+              <span class="badge badge--danger">!</span>
+            <% end %>
+          </td>
           <td><%= report.status %></td>
           <td><%= t("reports.reasons.#{report.reason}", default: report.reason) %></td>
           <td><code><%= report.target_anon_id %></code></td>

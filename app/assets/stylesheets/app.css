@@ -373,6 +373,50 @@ body.app-body {
   text-align: left;
 }
 
+/* Критические инциденты (underage_self_report) — подсветка строки
+   красным фоном, badge с «!». Цель: модератор НЕ должен их пропустить
+   в общей очереди. */
+.admin-row--critical {
+  background: rgba(255, 80, 80, 0.08);
+}
+
+.admin-row--critical:hover {
+  background: rgba(255, 80, 80, 0.14);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: middle;
+  margin-left: 0.35rem;
+}
+
+.badge--danger {
+  background: #c43030;
+  color: white;
+}
+
+.admin-alert {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-alert--critical {
+  background: rgba(255, 80, 80, 0.12);
+  border-left: 4px solid #c43030;
+}
+
+.admin-alert strong {
+  color: #ff8e8e;
+}
+
 .admin-dl {
   display: grid;
   grid-template-columns: max-content 1fr;
