@@ -29,7 +29,7 @@ RSpec.describe "Favorites", type: :system, js: true do
     expect(Favorite.alive.where(user_anon_id: real_user.anon_id, peer_anon_id: peer_id)).to exist
 
     visit favorites_path
-    expect(page).to have_css(".favorite-card")
+    expect(page).to have_css(".favorite-row")
   end
 
   it "removes a partner via the action menu (delete-self)" do
@@ -39,11 +39,11 @@ RSpec.describe "Favorites", type: :system, js: true do
            peer_anon_id: @conversation.peer_b_anon_id)
 
     visit favorites_path
-    expect(page).to have_css(".favorite-card")
+    expect(page).to have_css(".favorite-row")
 
-    within(".favorite-card") do
+    within(".favorite-row") do
       # «⋮» открывает details-меню; затем выбираем «Удалить у себя»
-      find("summary.favorite-card__menu-trigger").click
+      find("summary.favorite-row__menu-trigger").click
       click_button I18n.t("favorites.actions.delete_self")
     end
 

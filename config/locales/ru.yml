@@ -338,9 +338,20 @@ ru:
   favorites:
     title: "Избранное"
     nav: "Избранное"
+    total:
+      one: "%{count} собеседник"
+      few: "%{count} собеседника"
+      many: "%{count} собеседников"
+      other: "%{count} собеседников"
     empty_title: "Здесь пока пусто"
     empty_hint: "Когда вы сохраняете собеседника, его карточка появится тут, и вы сможете вернуться к разговору позже."
     last_seen: "Последний контакт: %{when}"
+    no_messages_yet: "Сообщений пока нет"
+    preview:
+      you: "Вы:"
+    pagination:
+      aria: "Постраничная навигация"
+      page_of: "%{current} из %{total}"
     open_chat: "Открыть чат"
     open_chat_disabled: "Чата ещё нет"
     remove: "Убрать"

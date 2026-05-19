@@ -4,7 +4,8 @@ class FavoritesController < ApplicationController
   before_action :require_onboarded!
 
   def index
-    @entries = Favorites::List.new(actor_anon_id: current_user.anon_id).call
+    page = (params[:page].presence || 1).to_i
+    @list = Favorites::List.new(actor_anon_id: current_user.anon_id, page: page).call
     @page_title = t("favorites.title")
   end
 
