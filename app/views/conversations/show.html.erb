@@ -166,35 +166,40 @@
       <% end %>
     </div>
 
-    <% if peer_bio.present? || @common_interests.any? || @mutual_favorite || @persistent %>
-      <div class="chat-intro">
-        <% if @persistent %>
-          <p class="chat-intro__mutual chat-intro__mutual--persistent">
-            <span aria-hidden="true">★★</span>
-            <%= t("conversations.persistent_badge") %>
-          </p>
-        <% elsif @mutual_favorite %>
-          <p class="chat-intro__mutual"><%= t("conversations.mutual_badge") %></p>
-        <% end %>
-        <% if peer_bio.present? %>
-          <p class="chat-intro__bio">
-            <span class="chat-intro__bio-label"><%= t("conversations.bio_label") %></span>
-            <span class="chat-intro__bio-text"><%= peer_bio %></span>
-          </p>
-        <% end %>
-        <% if @common_interests.any? %>
-          <div class="chat-intro__interests">
-            <span class="chat-intro__interests-label"><%= t("conversations.common_interests") %></span>
-            <ul class="chat-intro__chips" role="list">
-              <% @common_interests.each do |key| %>
-                <li class="chat-intro__chip"><%= t("onboarding.tags.options.#{key}", default: key.humanize) %></li>
-              <% end %>
-            </ul>
-          </div>
-        <% end %>
-      </div>
-    <% end %>
   </header>
+
+  <%# `.chat-intro` вынесена из <header> наружу, чтобы CSS Grid на
+      desktop мог положить её в боковую колонку (sidebar справа от
+      сообщений). На мобиле она по-прежнему лежит сразу под header'ом —
+      см. .chat-page > .chat-intro в amurva-ui.css. %>
+  <% if peer_bio.present? || @common_interests.any? || @mutual_favorite || @persistent %>
+    <aside class="chat-intro" aria-label="<%= t('conversations.peer_label') %>">
+      <% if @persistent %>
+        <p class="chat-intro__mutual chat-intro__mutual--persistent">
+          <span aria-hidden="true">★★</span>
+          <%= t("conversations.persistent_badge") %>
+        </p>
+      <% elsif @mutual_favorite %>
+        <p class="chat-intro__mutual"><%= t("conversations.mutual_badge") %></p>
+      <% end %>
+      <% if peer_bio.present? %>
+        <p class="chat-intro__bio">
+          <span class="chat-intro__bio-label"><%= t("conversations.bio_label") %></span>
+          <span class="chat-intro__bio-text"><%= peer_bio %></span>
+        </p>
+      <% end %>
+      <% if @common_interests.any? %>
+        <div class="chat-intro__interests">
+          <span class="chat-intro__interests-label"><%= t("conversations.common_interests") %></span>
+          <ul class="chat-intro__chips" role="list">
+            <% @common_interests.each do |key| %>
+              <li class="chat-intro__chip"><%= t("onboarding.tags.options.#{key}", default: key.humanize) %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </aside>
+  <% end %>
 
   <% if @ended %>
     <div class="chat-ended-banner" role="status">
