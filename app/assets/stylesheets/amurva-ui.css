@@ -20,7 +20,12 @@
   --radius-pill: 999px;
   --font: "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  /* `--max-width` оставлен для обратной совместимости с компонентными
+     блоками (toasts, cards, hero copy), которые им пользуются. Структурная
+     ширина контейнеров теперь полностью контролируется через `--page-max`
+     ниже — это единственная переменная, которую переопределяют per-page. */
   --max-width: 28rem;
+  --page-max: 28rem;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --mood-art: url("amurva-bg.svg");
   --mood-art-blend: normal;
@@ -131,27 +136,53 @@ body.app-body::before {
 
 body.app-body > .app-shell { position: relative; z-index: 1; }
 
-/* ─── Desktop layout foundation ──────────────────────────────────────
-   Раньше всё приложение жило в мобильной колонке (`--max-width: 28rem`)
-   даже на десктопе — выглядело «как мобильное приложение в большом
-   окне». На широких экранах расширяем основной контейнер и даём каждой
-   странице возможность развернуться в полноценный layout (sidebar'ы,
-   grid'ы карточек, two-column hero). Контекстная ширина управляется
-   через CSS-переменную `--page-max`, которую отдельные страницы
-   могут переопределить. */
+/* ─── Layout foundation (mobile-first, controlled by --page-max) ─────
+   ОДНА точка истины для ширины контейнеров — переменная `--page-max`.
+   На mobile она равна 28rem (узкая колонка), на desktop расширяется
+   через media queries. Внутренние блоки (`.app-main`, `.app-header`,
+   `.app-footer-inner`) НЕ ставят свои `max-width` — берут 100%
+   родителя (`.app-shell`), а сам shell ограничивается `--page-max`.
+
+   До этого мы дублировали `max-width: 28rem` на каждом structural-
+   контейнере и на media queries приходилось перебивать их с боем —
+   что приводило к гонке cascade'а: legacy-блок ниже по файлу побеждал
+   `@media (min-width: 960px)` и контент сидел в 448px-колонке даже на
+   1920px-десктопе (а chat-composer textarea в этой ширине схлопывался
+   в одно-символьную вертикальную полосу). Полностью убрали. */
+.app-shell {
+  width: min(var(--page-max), calc(100vw - 1.5rem));
+  margin-inline: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  width: 100%;
+  padding: 1.25rem 0 5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+
+/* На очень узких viewports добавляем боковой padding обратно — на
+   ≥720px он уже не нужен, потому что `.app-shell` сам отступает от
+   краёв через `calc(100vw - 1.5rem)`. */
+@media (max-width: 720px) {
+  .app-main { padding: 1rem 1rem 5rem; }
+}
+
+@media (max-width: 480px) {
+  .app-main { padding-top: 0.5rem; }
+}
+
+/* ─── Desktop foundation (≥960px) ────────────────────────────────── */
 @media (min-width: 960px) {
   :root { --page-max: 64rem; }
-  .app-shell    { width: min(var(--page-max, 64rem), calc(100vw - 2.5rem)); margin: 0 auto; }
-  .app-header,
-  .app-main,
-  .app-footer-inner,
-  .page-chat .app-main { max-width: 100%; }
-  /* `.app-main` базово имеет `justify-content: center` (нужно
-     для коротких mobile-страниц вроде онбординга). На desktop
-     это даёт огромные пустые поля сверху и снизу для длинных
-     view (главная, профиль, чат), поэтому переключаем выравнивание
-     на верхнюю кромку и оставляем достаточный top-padding. */
-  .app-main { padding: 1.5rem 0 5rem; justify-content: flex-start; }
+  .app-shell { width: min(var(--page-max), calc(100vw - 2.5rem)); }
+  .app-main  { padding: 1.5rem 0 4rem; }
 
   /* ── /favorites: grid карточек 2-3 в ряд ──────────────────────── */
   .page-favorites { --page-max: 64rem; }
@@ -162,7 +193,7 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
   }
   .page-favorites .favorite-card { padding: 1rem; }
 
-  /* ── /profile: две колонки — настроение (с цитатой) | интересы+bio  */
+  /* ── /profile: две колонки — настроение | интересы+bio ────────── */
   .page-profile { --page-max: 60rem; }
   .page-profile .profile-page {
     display: grid;
@@ -176,34 +207,25 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
     row-gap: 1rem;
     align-items: start;
   }
-  .page-profile .profile-page__header                    { grid-area: header; }
-  .page-profile .profile-section:nth-of-type(1)          { grid-area: mood; }
-  .page-profile .profile-section:nth-of-type(2)          { grid-area: tags; }
-  .page-profile .profile-section:nth-of-type(3)          { grid-area: bio; }
-  .page-profile .profile-actions                         { grid-area: actions; }
+  .page-profile .profile-page__header           { grid-area: header; }
+  .page-profile .profile-section:nth-of-type(1) { grid-area: mood; }
+  .page-profile .profile-section:nth-of-type(2) { grid-area: tags; }
+  .page-profile .profile-section:nth-of-type(3) { grid-area: bio; }
+  .page-profile .profile-actions                { grid-area: actions; }
 
-  /* ── /home: hero слева — CTA-card справа ───────────────────────── */
+  /* ── /home: hero слева — CTA-card справа ──────────────────────── */
   .page-home { --page-max: 64rem; }
   .page-home .landing {
     display: grid;
-    /* Фикс-ширина у CTA-card (24rem ≈ 380px), чтобы `.btn-block` не
-       сжимался до неюзабельного состояния, а текст «Найти
-       собеседника» помещался в одну строку. Левый hero забирает
-       остаток (`1fr` от свободного места). */
     grid-template-columns: minmax(0, 1fr) 24rem;
     column-gap: 3rem;
     align-items: center;
     min-height: 60vh;
     padding-top: 2rem;
   }
-  .page-home .landing__hero       { padding: 1rem 0; }
-  .page-home .hero-title          { font-size: 2.4rem; line-height: 1.1; max-width: 28rem; }
-  .page-home .hero-lead           { font-size: 1.05rem; max-width: 30rem; }
-
-  /* CTA-карточка справа — даёт ощущение «фокус приглашения»: чуть
-     поднимается тенью, дышит акцентным свечением. Не растягивается
-     на больший размер, даже когда grid даёт больше — приятнее, когда
-     у CTA есть «вес», а не размытое поле. */
+  .page-home .landing__hero  { padding: 1rem 0; }
+  .page-home .hero-title     { font-size: 2.4rem; line-height: 1.1; max-width: 28rem; }
+  .page-home .hero-lead      { font-size: 1.05rem; max-width: 30rem; }
   .page-home .landing .card--cta {
     width: 100%;
     padding: 1.5rem;
@@ -212,11 +234,11 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
   }
   .page-home .landing .btn-lg { padding: 0.95rem 1.1rem; font-size: 1rem; white-space: nowrap; }
 
-  /* ── /matching: расширяем CTA-карточку, оставляем её центрированной */
+  /* ── /matching: широкая центрированная CTA ───────────────────── */
   .page-matching { --page-max: 44rem; }
   .page-matching .matching-page { max-width: 32rem; margin-inline: auto; }
 
-  /* ── /conversations/:id: чат в центре, peer-aside справа ────────── */
+  /* ── /conversations/:id: chat в центре, peer-aside справа ───── */
   .page-chat { --page-max: 72rem; }
   .page-chat .chat-page {
     display: grid;
@@ -234,8 +256,6 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
   .page-chat .chat-ended-banner  { grid-area: ended; }
   .page-chat .chat-body          {
     grid-area: body;
-    /* Высота явно — иначе grid-item растягивается под content и
-       overflow-y: auto не сработает. 100dvh − (header+composer+gutter). */
     height: calc(100dvh - 14rem);
     min-height: 24rem;
   }
@@ -250,17 +270,11 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
     border: 1px solid rgba(255, 255, 255, 0.06);
   }
 
-  /* Tabbar pill на десктопе — заметнее и расположен в шапке */
   .app-header { padding: 1.25rem 0 0.25rem; }
   .app-tabbar { gap: 0.5rem; }
 }
 
-/* ─── Wide-desktop (≥1280px) ──────────────────────────────────────
-   Большинство ноутбуков/десктопов имеют ≥1440px. На 1024-px колонке
-   контент выглядит «приклеенным к центру», а вокруг — мёртвые поля.
-   На широких экранах расширяем `--page-max` и пере-задаём grid'ы,
-   чтобы layout «дышал» (hero с большим title, более просторная
-   chat-aside, более крупная сетка favorites). */
+/* ─── Wide-desktop (≥1280px): больше воздуха, бóльшие гриды ───── */
 @media (min-width: 1280px) {
   :root            { --page-max: 80rem; }
   .page-home       { --page-max: 78rem; }
@@ -268,32 +282,25 @@ body.app-body > .app-shell { position: relative; z-index: 1; }
   .page-profile    { --page-max: 68rem; }
   .page-chat       { --page-max: 84rem; }
 
-  .page-home .landing { grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 4rem; }
+  .page-home .landing    { grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 4rem; }
   .page-home .hero-title { font-size: 3rem; max-width: 30rem; }
   .page-home .hero-lead  { font-size: 1.1rem; }
 
-  .page-chat .chat-page { grid-template-columns: minmax(0, 1fr) 22rem; }
+  .page-chat .chat-page  { grid-template-columns: minmax(0, 1fr) 22rem; }
+}
+
+/* ─── XXL-desktop (≥1680px): растягиваем до 90rem ──────────────── */
+@media (min-width: 1680px) {
+  :root            { --page-max: 88rem; }
+  .page-home       { --page-max: 84rem; }
+  .page-favorites  { --page-max: 84rem; }
+  .page-chat       { --page-max: 92rem; }
+
+  .page-chat .chat-page  { grid-template-columns: minmax(0, 1fr) 24rem; }
 }
 
 body.body-modal-open {
   overflow: hidden;
-}
-
-.app-main {
-  max-width: var(--max-width);
-  padding: 1.25rem 1rem 5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-/* Top-align inner content for narrow/tall viewports so cards don't drift
-   far from the stepper on small screens. */
-@media (max-width: 480px) {
-  .app-main {
-    justify-content: flex-start;
-    padding-top: 0.5rem;
-  }
 }
 
 .page-title {
@@ -541,7 +548,7 @@ body.body-modal-open {
 }
 
 .app-footer-inner {
-  max-width: var(--max-width);
+  width: 100%;
   font-size: 0.75rem;
   gap: 0.5rem 0.85rem;
   opacity: 0.85;
@@ -551,24 +558,19 @@ body.body-modal-open {
   display: none;
 }
 
+/* `.page-chat .app-main`: на chat-странице композер делает sticky-
+   anchor, поэтому колонка должна вытягиваться на всю высоту экрана,
+   а padding снаружи минимизируем — стилизация уже на .chat-page. */
 .page-chat .app-main {
-  display: flex;
-  flex-direction: column;
   flex: 1;
   min-height: 0;
-  padding: 0.5rem 1rem calc(var(--safe-bottom) + 0.25rem);
-  max-width: var(--max-width);
-}
-
-.page-chat .app-shell {
-  min-height: 100dvh;
+  padding: 0.5rem 0 calc(var(--safe-bottom) + 0.25rem);
 }
 
 /* Header / brand */
 .app-header {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0.85rem 1rem 0;
+  width: 100%;
+  padding: 0.85rem 0 0;
   position: relative;
 }
 
