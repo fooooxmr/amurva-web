@@ -1485,3 +1485,46 @@ body.body-modal-open {
 .hero-lead {
   color: var(--muted);
 }
+
+/* Profile editor (E10) */
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.profile-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.profile-section {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.profile-section__legend {
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--text);
+  padding: 0 0.25rem;
+}
+
+.profile-section__hint {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}

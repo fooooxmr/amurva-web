@@ -229,6 +229,23 @@ en:
       forbidden: "Cannot send a message to this chat."
       generic: "Could not send the message."
 
+  profile:
+    nav: "Profile"
+    nav_aria: "Profile and favorites"
+    edit:
+      title: "Your profile"
+      intro: "Change mood, tags and short bio anytime. Age stays confirmed."
+      mood_legend: "Mood"
+      mood_hint: "We use it to match you with a similar vibe."
+      tags_legend: "Interests"
+      tags_hint: "Optional. We show overlapping chips in chat."
+      bio_legend: "About you"
+      bio_hint: "Up to 280 characters. Peer sees it at the start of a chat. No contacts or links."
+      submit: "Save"
+      cancel: "Cancel"
+    flash:
+      updated: "Profile saved."
+
   matching:
     cta_resume: "Find someone"
     resume_hint: "Mood: %{mood}"
