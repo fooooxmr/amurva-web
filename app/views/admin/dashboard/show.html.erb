@@ -2,9 +2,68 @@
 
 <section class="page">
   <h1 class="page-title"><%= t("admin.dashboard.title") %></h1>
-  <ul class="admin-stats">
-    <li><%= t("admin.dashboard.dau") %>: <strong><%= @dau %></strong></li>
-    <li><%= t("admin.dashboard.pending_reports") %>: <strong><%= @pending_reports %></strong></li>
-    <li><%= t("admin.dashboard.total_users") %>: <strong><%= @total_users %></strong></li>
-  </ul>
+
+  <% if @critical_reports.to_i.positive? %>
+    <div class="admin-alert admin-alert--critical" role="alert">
+      <strong>
+        <%= t("admin.reports.critical_banner", count: @critical_reports) %>
+      </strong>
+      <%= link_to t("admin.dashboard.open_reports"), admin_reports_path, class: "admin-link-mono" %>
+    </div>
+  <% end %>
+
+  <%# Cards-сетка для дашборда: 4 категории — Users, Chats, Reports,
+      Safety. Группируем визуально, чтобы модератор сразу видел, где
+      «горячо». %>
+  <div class="admin-grid">
+    <div class="admin-card">
+      <h2 class="admin-card__title"><%= t("admin.dashboard.users") %></h2>
+      <dl class="admin-card__metrics">
+        <dt><%= t("admin.dashboard.dau") %></dt>           <dd><%= @dau %></dd>
+        <dt><%= t("admin.dashboard.new_users_today") %></dt><dd><%= @new_users_today %></dd>
+        <dt><%= t("admin.dashboard.total_users") %></dt>   <dd><%= @total_users %></dd>
+        <dt><%= t("admin.dashboard.banned_users") %></dt>  <dd><%= @banned_users %></dd>
+      </dl>
+    </div>
+
+    <div class="admin-card">
+      <h2 class="admin-card__title"><%= t("admin.dashboard.chats") %></h2>
+      <dl class="admin-card__metrics">
+        <dt><%= t("admin.dashboard.active_conversations") %></dt><dd><%= @active_conversations %></dd>
+        <dt><%= t("admin.dashboard.persistent_chats") %></dt>   <dd><%= @persistent_chats %></dd>
+      </dl>
+    </div>
+
+    <div class="admin-card">
+      <h2 class="admin-card__title"><%= t("admin.dashboard.reports") %></h2>
+      <dl class="admin-card__metrics">
+        <dt><%= t("admin.dashboard.pending_reports") %></dt><dd><%= @pending_reports %></dd>
+        <dt><%= t("admin.dashboard.critical_reports") %></dt><dd class="<%= 'admin-metric--danger' if @critical_reports.to_i.positive? %>"><%= @critical_reports %></dd>
+        <% if defined?(@pending_feedbacks) && @pending_feedbacks %>
+          <dt><%= t("admin.dashboard.pending_feedbacks") %></dt><dd><%= @pending_feedbacks %></dd>
+        <% end %>
+      </dl>
+
+      <% if @reports_by_reason_24h.any? %>
+        <div class="admin-card__breakdown">
+          <h3 class="admin-card__subtitle"><%= t("admin.dashboard.reports_by_reason_24h") %></h3>
+          <ul>
+            <% @reports_by_reason_24h.each do |reason, count| %>
+              <li>
+                <%= t("reports.reasons.#{reason}", default: reason) %>:
+                <strong><%= count %></strong>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="admin-card">
+      <h2 class="admin-card__title"><%= t("admin.dashboard.safety") %></h2>
+      <dl class="admin-card__metrics">
+        <dt><%= t("admin.dashboard.ip_bans") %></dt><dd><%= @ip_bans_count %></dd>
+      </dl>
+    </div>
+  </div>
 </section>
