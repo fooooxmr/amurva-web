@@ -14,3 +14,6 @@ application.register("modal", ModalController)
 
 import IcebreakersController from "./icebreakers_controller"
 application.register("icebreakers", IcebreakersController)
+
+import ToastController from "./toast_controller"
+application.register("toast", ToastController)

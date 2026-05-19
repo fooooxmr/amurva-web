@@ -1,21 +1,7 @@
 <header class="app-header">
   <%= link_to root_path, class: "brand", aria: { label: t("app.name") } do %>
-    <%= image_tag "amurva-logo.png", class: "brand__logo", alt: "", aria: { hidden: true } %>
+    <%= image_tag "amurva-mark.svg", class: "brand__logo", alt: "", aria: { hidden: true } %>
     <span class="brand__name"><%= t("app.name") %></span>
   <% end %>
 
-  <% if current_user&.age_confirmed? %>
-    <nav class="app-header__nav" aria-label="<%= t('profile.nav_aria') %>">
-      <%= link_to favorites_path, class: "app-header__link" do %>
-        <span aria-hidden="true">★</span>
-        <span><%= t("favorites.nav") %></span>
-      <% end %>
-      <% if current_user.mood.present? %>
-        <%= link_to edit_profile_path, class: "app-header__link" do %>
-          <span aria-hidden="true">⚙</span>
-          <span><%= t("profile.nav") %></span>
-        <% end %>
-      <% end %>
-    </nav>
-  <% end %>
 </header>

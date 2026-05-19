@@ -76,25 +76,77 @@ body.body-modal-open {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-.flash {
-  max-width: var(--max-width);
+/* Toast notifications (UI/UX v3): bottom-anchored, auto-dismiss */
+.toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 60;
+  pointer-events: none;
+  max-width: min(28rem, calc(100vw - 2rem));
+  width: max-content;
 }
 
-.flash-notice {
-  background: rgba(232, 165, 116, 0.1);
-  border: 1px solid rgba(232, 165, 116, 0.35);
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem 0.65rem 1rem;
+  border-radius: 999px;
+  background: rgba(16, 22, 32, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 200ms ease, transform 200ms ease;
 }
 
-.flash-status {
-  background: rgba(110, 181, 217, 0.12);
-  border: 1px solid rgba(110, 181, 217, 0.35);
-  border-radius: var(--radius);
-  padding: 0.65rem 1rem;
-  margin-bottom: 0.5rem;
-  color: var(--accent-cool);
-  font-size: 0.9rem;
+.toast--notice {
+  border-color: rgba(232, 165, 116, 0.35);
+}
+
+.toast--alert {
+  border-color: rgba(255, 123, 140, 0.45);
+  color: #ffeaef;
+}
+
+.toast--in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast--out {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.toast__body {
+  flex: 1;
   text-align: center;
+}
+
+.toast__close {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0 0.25rem;
+}
+
+.toast__close:hover {
+  color: var(--text);
 }
 
 .app-footer {
@@ -152,11 +204,11 @@ body.body-modal-open {
 }
 
 .brand__logo {
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 8px;
+  width: 1.7rem;
+  height: 1.7rem;
   object-fit: contain;
-  filter: drop-shadow(0 0 8px rgba(232, 165, 116, 0.35));
+  background: transparent;
+  filter: drop-shadow(0 0 6px rgba(232, 165, 116, 0.35));
 }
 
 .app-header {
@@ -166,31 +218,8 @@ body.body-modal-open {
   gap: 0.75rem;
 }
 
-.app-header__nav {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.app-header__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--muted);
-  font-size: 0.78rem;
-  text-decoration: none;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
-}
-
-.app-header__link:hover {
-  color: var(--accent);
-  border-color: rgba(232, 165, 116, 0.35);
-  background: rgba(232, 165, 116, 0.08);
-}
+/* `.app-header__nav` retired in UI/UX v3 — navigation moved to
+   `.app-tabbar` (bottom on mobile, floating top-right pill on desktop). */
 
 /* Landing */
 .landing__hero {
@@ -1484,6 +1513,169 @@ body.body-modal-open {
 
 .hero-lead {
   color: var(--muted);
+}
+
+/* Report reasons — custom radio-cards (UI/UX v3 polish) */
+.report-reasons {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.report-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.report-reason:hover {
+  border-color: rgba(232, 165, 116, 0.35);
+}
+
+.report-reason:has(.report-reason__input:checked) {
+  border-color: rgba(232, 165, 116, 0.6);
+  background: rgba(232, 165, 116, 0.08);
+}
+
+.report-reason__input {
+  margin-top: 0.2rem;
+  accent-color: var(--accent);
+}
+
+.report-reason__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.report-reason__title {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.report-reason__hint {
+  color: var(--muted);
+  font-size: 0.825rem;
+  line-height: 1.35;
+}
+
+.report-reason__hint:empty {
+  display: none;
+}
+
+/* Bottom tab-bar (mobile-first navigation, UI/UX v3) */
+.app-tabbar {
+  display: none;
+}
+
+.app-body.has-tabbar {
+  padding-bottom: calc(4.5rem + var(--safe-bottom));
+}
+
+@media (max-width: 720px) {
+  .app-tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 0.4rem 0.5rem calc(0.4rem + var(--safe-bottom));
+    background: rgba(12, 18, 28, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    justify-content: space-around;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+
+  .app-tabbar__item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.4rem 0.25rem;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: 14px;
+    font-size: 0.72rem;
+    line-height: 1;
+    transition: background 120ms ease, color 120ms ease;
+  }
+
+  .app-tabbar__icon {
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+
+  .app-tabbar__item--active {
+    color: var(--accent);
+    background: rgba(232, 165, 116, 0.12);
+  }
+
+  .app-footer {
+    padding-bottom: calc(4.5rem + var(--safe-bottom));
+  }
+
+  .toast-stack {
+    bottom: calc(4.75rem + var(--safe-bottom));
+  }
+}
+
+@media (min-width: 721px) {
+  .app-tabbar {
+    display: flex;
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    gap: 0.35rem;
+    background: rgba(16, 22, 32, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 0.25rem;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 30;
+  }
+
+  .app-tabbar__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    transition: background 120ms ease, color 120ms ease;
+  }
+
+  .app-tabbar__icon {
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  .app-tabbar__item:hover {
+    color: var(--text);
+  }
+
+  .app-tabbar__item--active {
+    color: var(--accent);
+    background: rgba(232, 165, 116, 0.14);
+  }
 }
 
 /* Profile editor (E10) */

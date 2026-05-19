@@ -1,0 +1,35 @@
+<nav class="app-tabbar" aria-label="<%= t('layouts.tabbar.home') %>" data-testid="app-tabbar">
+  <% current_path = request.path %>
+  <% home_active = (current_path == root_path) || current_path.start_with?("/conversations") %>
+  <% search_active = current_path.start_with?("/matching") %>
+  <% favs_active = current_path.start_with?("/favorites") %>
+  <% profile_active = current_path.start_with?("/profile") %>
+
+  <%= link_to root_path,
+              class: "app-tabbar__item #{'app-tabbar__item--active' if home_active}",
+              aria: { current: home_active ? 'page' : nil } do %>
+    <span class="app-tabbar__icon" aria-hidden="true">●</span>
+    <span class="app-tabbar__label"><%= t("layouts.tabbar.home") %></span>
+  <% end %>
+
+  <%= link_to matching_path,
+              class: "app-tabbar__item #{'app-tabbar__item--active' if search_active}",
+              aria: { current: search_active ? 'page' : nil } do %>
+    <span class="app-tabbar__icon" aria-hidden="true">⌕</span>
+    <span class="app-tabbar__label"><%= t("layouts.tabbar.search") %></span>
+  <% end %>
+
+  <%= link_to favorites_path,
+              class: "app-tabbar__item #{'app-tabbar__item--active' if favs_active}",
+              aria: { current: favs_active ? 'page' : nil } do %>
+    <span class="app-tabbar__icon" aria-hidden="true">★</span>
+    <span class="app-tabbar__label"><%= t("layouts.tabbar.favorites") %></span>
+  <% end %>
+
+  <%= link_to edit_profile_path,
+              class: "app-tabbar__item #{'app-tabbar__item--active' if profile_active}",
+              aria: { current: profile_active ? 'page' : nil } do %>
+    <span class="app-tabbar__icon" aria-hidden="true">⚙</span>
+    <span class="app-tabbar__label"><%= t("layouts.tabbar.profile") %></span>
+  <% end %>
+</nav>
