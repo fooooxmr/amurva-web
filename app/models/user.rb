@@ -2,6 +2,20 @@
 
 class User < ApplicationRecord
   MOODS = %w[talk argue quiet sad flirt].freeze
+
+  # Прозрачность фонового арта для каждого настроения. Значения
+  # синхронизированы с CSS-правилом `body.app-body[data-mood="X"]`
+  # в `amurva-ui.css`. Хранятся тут, чтобы `mood-preview` (bloom
+  # overlay) мог сразу выставить нужную opacity и не было «мерцания»
+  # в финале анимации, когда overlay уходит, а ::before остаётся.
+  MOOD_ART_OPACITY = {
+    "talk" => 0.62,
+    "argue" => 0.55,
+    "quiet" => 0.65,
+    "sad" => 0.58,
+    "flirt" => 0.55
+  }.freeze
+
   ULID_FORMAT = /\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i.freeze
 
   BIO_MAX = 280

@@ -1,18 +1,31 @@
 <% content_for :body_class, "page-profile" %>
 
+<%# См. комментарий в onboarding/mood.html.erb — preload избегает
+    синхронного декода нового арта при клике на mood-card. %>
+<% content_for :head do %>
+  <% User::MOODS.each do |m| %>
+    <link rel="preload" as="image" href="<%= asset_path("moods/#{m}.webp") %>" fetchpriority="high">
+  <% end %>
+<% end %>
+
 <section class="profile-page stack" data-testid="profile-page">
   <header class="profile-page__header">
     <h1 class="page-title"><%= t("profile.edit.title") %></h1>
     <p class="page-intro"><%= t("profile.edit.intro") %></p>
   </header>
 
-  <%= form_with url: profile_path, method: :patch, class: "stack" do %>
+  <%# Auto-save: любое изменение (mood/tag/bio) пушит PATCH через
+      Turbo. Сервер отвечает turbo_stream'ом и обновляет
+      `#profile-saved-indicator` — без перезагрузки страницы. %>
+  <%= form_with url: profile_path, method: :patch, class: "stack",
+                data: { controller: "auto-save" } do %>
     <fieldset class="profile-section">
       <legend class="profile-section__legend"><%= t("profile.edit.mood_legend") %></legend>
       <p class="profile-section__hint"><%= t("profile.edit.mood_hint") %></p>
 
       <div class="mood-grid" role="group" aria-label="<%= t('profile.edit.mood_legend') %>"
-           data-controller="mood-preview">
+           data-controller="mood-preview"
+           data-mood-preview-arts-value="<%= User::MOODS.index_with { |m| { url: asset_path("moods/#{m}.webp"), opacity: User::MOOD_ART_OPACITY[m] } }.to_json %>">
         <% User::MOODS.each do |mood| %>
           <label class="mood-card">
             <%= radio_button_tag :mood, mood, current_user.mood == mood, required: true, class: "mood-card__input" %>
@@ -60,8 +73,21 @@
     </fieldset>
 
     <div class="profile-actions">
-      <%= submit_tag t("profile.edit.submit"), class: "btn btn-primary btn-block btn-lg" %>
-      <%= link_to t("profile.edit.cancel"), root_path, class: "btn btn-secondary btn-block" %>
+      <%# Кнопки «Сохранить» нет — изменения применяются по
+          клику/вводу. Status-надпись «Сохраняем/Сохранено» тоже
+          убрана: визуальная смена mood-card / чекбокса / контента
+          сама по себе уже даёт ясный feedback, а лишняя
+          мигающая строка отвлекала. На случай реальной ошибки
+          (например 422) — показываем `data-state="error"`,
+          иначе индикатор полностью невидим. %>
+      <p id="profile-saved-indicator"
+         class="profile-saved-indicator"
+         data-auto-save-target="status"
+         data-state="idle"
+         aria-live="polite">
+        <span class="profile-saved-indicator__error"><%= t("profile.edit.auto_save.error") %></span>
+      </p>
+      <%= link_to t("profile.edit.close"), root_path, class: "btn btn-secondary btn-block" %>
     </div>
   <% end %>
 </section>

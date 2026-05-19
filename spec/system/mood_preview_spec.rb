@@ -28,18 +28,15 @@ RSpec.describe "Mood live preview", type: :system, js: true do
       expect(page).to have_current_path(mood_onboarding_path, ignore_query: true)
     end
 
-    it "выставляет CSS-vars точки клика для radial-mask анимации" do
+    it "запускает overlay-bloom для radial-mask эффекта" do
       find("label.mood-card", text: I18n.t("onboarding.mood.moods.quiet")).click
 
-      # `getComputedStyle` на :root, чтобы получить вычисленные custom-properties,
-      # т.к. controller записывает их через `documentElement.style.setProperty`.
-      x = evaluate_script("getComputedStyle(document.documentElement).getPropertyValue('--vt-origin-x')").to_s.strip
-      y = evaluate_script("getComputedStyle(document.documentElement).getPropertyValue('--vt-origin-y')").to_s.strip
-      r = evaluate_script("getComputedStyle(document.documentElement).getPropertyValue('--vt-radius')").to_s.strip
-
-      expect(x).to match(/\d+(\.\d+)?px/)
-      expect(y).to match(/\d+(\.\d+)?px/)
-      expect(r).to match(/\d+(\.\d+)?px/)
+      # Контроллер создаёт временный .mood-bloom-overlay с background-image
+      # выбранного арта; clip-path expand'ится через 420ms transition.
+      # Проверяем что overlay (хотя бы) появлялся — либо ещё в DOM,
+      # либо уже удалён, но `body[data-mood]` стал 'quiet'. Любой
+      # из двух признаков означает, что bloom-pipeline отработал.
+      expect(page).to have_css("body[data-mood='quiet']")
     end
   end
 

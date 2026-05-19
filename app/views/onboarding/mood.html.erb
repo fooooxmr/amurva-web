@@ -1,3 +1,12 @@
+<%# Preload арт-фонов для live-preview: 5 webp по ~30KB. Без preload
+    первый клик на mood-card тригерит синхронный image-decode (что и
+    давало главный лаг при смене темы). %>
+<% content_for :head do %>
+  <% User::MOODS.each do |m| %>
+    <link rel="preload" as="image" href="<%= asset_path("moods/#{m}.webp") %>" fetchpriority="high">
+  <% end %>
+<% end %>
+
 <%= onboarding_stepper(2) %>
 
 <section class="card stack">
@@ -6,7 +15,8 @@
 
   <%= form_with url: select_mood_onboarding_path, method: :post, class: "stack" do %>
     <div class="mood-grid" role="group" aria-label="<%= t('onboarding.mood.title') %>"
-         data-controller="mood-preview">
+         data-controller="mood-preview"
+         data-mood-preview-arts-value="<%= User::MOODS.index_with { |m| { url: asset_path("moods/#{m}.webp"), opacity: User::MOOD_ART_OPACITY[m] } }.to_json %>">
       <% User::MOODS.each do |mood| %>
         <label class="mood-card">
           <%= radio_button_tag :mood, mood, false, required: true, class: "mood-card__input" %>

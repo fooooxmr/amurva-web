@@ -33,6 +33,19 @@
    Каждое настроение слегка перекрашивает интерфейс и подкладывает
    собственный фоновый арт (мягкий, не мешающий читаемости). Все
    переходы плавные — смена настроения работает как «освежение». */
+/* Per-mood переопределения:
+   - `--mood-art`, `--mood-art-opacity` — фон, его рисует
+     `body::before`. Чтобы при bloom-overlay'е не было «дёрга»,
+     JS-контроллер `mood-preview` ВРЕМЕННО ЗАМОРАЖИВАЕТ старый
+     арт через `--mood-art-frozen` / `--mood-art-opacity-frozen`
+     (см. правило `body::before` ниже), а в cleanup-кадре снимает
+     заморозку, и ::before атомарно показывает уже новый арт.
+   - `--accent`, `--accent-hover`, `--accent-cool`, `--bg`,
+     `--bg-glow` — палитра темы. Меняются плавно благодаря
+     CSS-transition'ам на конечных свойствах (кнопки, границы
+     карточек, фон body) с теми же 420ms, что длится bloom. Так
+     визуально весь UI «переодевается» синхронно с расходящимся
+     фоном — без снапа в финале. */
 body.app-body[data-mood="talk"] {
   --accent: #e8a574;
   --accent-hover: #f0b88a;
@@ -93,8 +106,12 @@ body.app-body {
      position: fixed). */
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 320ms ease;
   position: relative;
+  /* Палитра body плавно подстраивается под mood — длительность
+     совпадает с radial-bloom'ом (420ms), поэтому фон-цвет и тёплая
+     заря (--bg-glow в radial-gradient) меняются параллельно с
+     расширением арта. Без transition — снап. */
+  transition: background-color 420ms ease, background-image 420ms ease;
 }
 
 /* Слой mood-art (фоновое фото-произведение).
@@ -120,15 +137,39 @@ body.app-body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image: var(--mood-art);
+  /* «Заморозка»: пока JS-контроллер играет bloom-overlay со
+     ВЗГЛЯДОМ на новый mood, переменные `--accent` и т.п. на body
+     уже перешли на новые значения (CSS-transitions запустились
+     плавно). Но ::before должен ещё показывать СТАРЫЙ арт,
+     иначе bloom-overlay поверх такого же арта не даст никакого
+     визуального эффекта. JS на старте ставит `--mood-art-frozen`
+     и `--mood-art-opacity-frozen` равными текущим значениям —
+     ::before берёт их через `var(..., var(--mood-art))` и не
+     меняет картинку. */
+  background-image: var(--mood-art-frozen, var(--mood-art));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  opacity: var(--mood-art-opacity);
+  opacity: var(--mood-art-opacity-frozen, var(--mood-art-opacity));
+  /* Плавное угасание старого арта параллельно с расширением
+     bloom-overlay'я: JS на старте bloom выставит
+     `--mood-art-opacity-frozen: 0`, и opacity ::before плавно
+     уйдёт в 0 за 420ms. К моменту, когда overlay полностью
+     раскрыт, ::before уже невидим — нет "дублирования"
+     прозрачностей, нет моргания. В cleanup'е JS выключает этот
+     transition (через .mood-bloom-snapping), мгновенно
+     восстанавливает opacity до значения нового mood'а и снимает
+     overlay — для глаза один атомарный кадр. */
   transition: opacity 420ms ease;
   /* Свой compositing layer — изолирует repaint при hover'ах выше. */
   transform: translateZ(0);
-  view-transition-name: mood-art;
+}
+
+/* Для атомарной подмены ::before в финале bloom'а: на время cleanup'а
+   снимаем transition, меняем frozen-vars, восстанавливаем класс
+   через rAF — никакого «второго fade», никакой вспышки. */
+body.app-body.mood-bloom-snapping::before {
+  transition: none !important;
 }
 
 /* Verlauf-overlay на ::after: затемнение в центре (где основной
@@ -155,34 +196,51 @@ body.app-body::after {
 }
 
 /* ──────────────────────────────────────────────────────────────────
-   Mood-preview transition (View Transitions API)
-   --vt-origin-x/y/radius выставляются JS-контроллером
-   `mood-preview` в момент клика по карточке mood.
+   Mood-preview bloom (собственный overlay, БЕЗ View Transitions API)
+
+   Раньше мы использовали `document.startViewTransition`. Проблема:
+   даже с `view-transition-name: none` на :root, Chromium всё равно
+   создаёт root pseudo-element для default cross-fade — между
+   snapshot'ами интерфейс получает дополнительный composite-слой,
+   из-за чего блюрился header (с backdrop-filter), мерцал текст и
+   подёргивались кнопки. Это и был «весь UI мерцает».
+
+   Новый подход: пока интерфейс **вообще не трогается**, поверх
+   `body::before` (mood-art) кладётся временный `.mood-bloom-overlay`
+   с новым артом и расширяющимся clip-path. После animationend
+   мгновенно подменяем `body.dataset.mood` и удаляем overlay —
+   ::before берёт новый --mood-art из CSS vars, и для пользователя
+   это выглядит как seamless takeover. Никаких snapshot'ов всего
+   viewport'а нет, поэтому ничего вне фона не моргает.
    ────────────────────────────────────────────────────────────────── */
-@keyframes mood-bloom-in {
-  from { clip-path: circle(0 at var(--vt-origin-x, 50%) var(--vt-origin-y, 50%)); }
-  to   { clip-path: circle(var(--vt-radius, 150vmax)
-                           at var(--vt-origin-x, 50%) var(--vt-origin-y, 50%)); }
+.mood-bloom-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  /* z-index 0 — над `body::before` (тоже 0, но overlay добавляется
+     ниже в DOM => выше в paint order), но ПОД `.app-shell` (z:1).
+     Интерфейс остаётся сверху и не fade'ится. */
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* Старт-состояние: clip-path с нулевым радиусом из точки клика —
+     overlay невидим до старта transition'а. Точные origin/radius
+     ставит JS перед запуском анимации. */
+  clip-path: circle(0 at 50% 50%);
+  will-change: clip-path;
+  transform: translateZ(0);
 }
 
-@keyframes mood-bloom-out {
-  to { opacity: 0; }
-}
-
-/* «фон вытекает из кнопки»: новый mood-art приходит через
-   расширяющийся circle clip-path; старый — тихо выцветает. */
-::view-transition-old(mood-art) {
-  animation: 320ms cubic-bezier(.2, .6, .2, 1) both mood-bloom-out;
-}
-::view-transition-new(mood-art) {
-  animation: 620ms cubic-bezier(.2, .6, .2, 1) both mood-bloom-in;
+.mood-bloom-overlay--play {
+  /* Анимация clip-path => GPU-композит, не влияет на repaint
+     остального документа. */
+  transition: clip-path 420ms cubic-bezier(.2, .6, .2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   body.app-body { transition: none; }
-  /* В reduced-motion отключаем bloom — оставляем только crossfade. */
-  ::view-transition-old(mood-art),
-  ::view-transition-new(mood-art) { animation: none; }
+  .mood-bloom-overlay--play { transition: none; }
 }
 
 body.app-body > .app-shell { position: relative; z-index: 1; }
@@ -805,8 +863,10 @@ body.body-modal-open {
   background: linear-gradient(180deg, var(--accent-hover) 0%, var(--accent) 100%);
   color: #1a1208;
   box-shadow: 0 4px 20px rgba(232, 165, 116, 0.25);
-  /* Плавный crossfade при смене настроения (live preview). */
-  transition: background 320ms ease, box-shadow 320ms ease, transform 120ms ease;
+  /* Плавный crossfade при смене настроения. 420ms = длительность
+     bloom-overlay'я, поэтому акцентный цвет кнопок «переодевается»
+     синхронно с расходящимся фоном. */
+  transition: background 420ms ease, box-shadow 420ms ease, transform 120ms ease;
 }
 
 .btn-primary:hover {
@@ -1008,10 +1068,21 @@ body.body-modal-open {
      compositing — однослойный. */
   background: #161b25;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  /* Дешёвые transition'ы: только border-color (paint, локальный
-     контур) и box-shadow при focus/active — НЕТ background-color
-     transition'а, который заставлял repaint каждые ~16ms на 150мс. */
+  /* border-color transition имеет ДВА разных режима:
+       - 150ms — мгновенная подсветка при hover/click;
+       - 420ms — плавный переход акцентного цвета (var(--accent))
+         параллельно с bloom-overlay'ем при смене настроения.
+     Здесь оставляем 150ms — это affect только hover. Длинный
+     переход на :checked задан отдельным селектором ниже. */
   transition: border-color 0.15s ease;
+}
+
+/* Когда mood меняется (data-mood swap'ается), `var(--accent)` на
+   уже-выбранной карточке тоже меняется. Чтобы border не «щёлкнул»,
+   а плавно перешёл вместе с bloom'ом, удлиняем transition только
+   для :checked-состояния. */
+.mood-card__input:checked + .mood-card__inner {
+  transition: border-color 420ms ease, background 420ms ease;
 }
 
 .mood-card__input:focus-visible + .mood-card__inner {
@@ -1021,10 +1092,17 @@ body.body-modal-open {
 
 .mood-card__input:checked + .mood-card__inner {
   border-color: var(--accent);
-  background: #1e1810;
+  /* Лёгкая warm-нейтральная подсветка вместо хардкода `#1e1810`,
+     который выглядел странно при холодных mood'ах (quiet/sad). */
+  background: rgba(255, 255, 255, 0.06);
 }
 
-.mood-card:hover .mood-card__inner {
+/* Hover-стиль применяется только к НЕ выбранным тайлам — иначе он
+   override'ил accent-border у :checked-карточки (та же специфичность,
+   но идёт ниже в файле). Из-за этого после клика, пока курсор на
+   тайле, accent-граница не видна — выглядело как «верхние муды
+   не весь бордер подсвечивают». */
+.mood-card:hover .mood-card__input:not(:checked) + .mood-card__inner {
   border-color: rgba(255, 255, 255, 0.22);
 }
 
@@ -2523,7 +2601,26 @@ body.body-modal-open {
 .profile-actions {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+/* Status-индикатор auto-save. Молчит при saving/saved (визуальная
+   смена самих контролов уже = feedback) и показывает текст ТОЛЬКО
+   при ошибке. `min-height: 0` — никаких layout-jump'ов; высота
+   появляется только когда виден текст ошибки. */
+.profile-saved-indicator {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--danger);
+  text-align: center;
+  min-height: 0;
+}
+
+.profile-saved-indicator > span { display: none; }
+
+.profile-saved-indicator[data-state="error"] .profile-saved-indicator__error {
+  display: inline;
 }
 
 /* ─── Feedback form ─────────────────────────────────────────────── */

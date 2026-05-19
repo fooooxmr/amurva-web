@@ -13,12 +13,27 @@ class ProfilesController < ApplicationController
       attrs: profile_params
     ).call
 
-    if outcome.success?
-      redirect_to edit_profile_path, notice: t("profile.flash.updated")
-    else
-      flash.now[:alert] = outcome.errors.join(", ")
-      @page_title = t("profile.edit.title")
-      render :edit, status: :unprocessable_entity
+    respond_to do |format|
+      if outcome.success?
+        # Turbo (auto-save с формы) — никакого редиректа: возвращаем
+        # пустой turbo_stream-ответ. Stimulus-контроллер `auto-save`
+        # ловит `turbo:submit-end` и сам показывает «сохранено».
+        # Перерендеривать страницу нельзя — bio потеряет фокус,
+        # mood-art переинициализируется.
+        format.turbo_stream { head :no_content }
+        format.html { redirect_to edit_profile_path, notice: t("profile.flash.updated") }
+      else
+        format.turbo_stream do
+          # 422 заставит Turbo вызвать `submit-end` с success=false —
+          # индикатор покажет ошибку.
+          head :unprocessable_entity
+        end
+        format.html do
+          flash.now[:alert] = outcome.errors.join(", ")
+          @page_title = t("profile.edit.title")
+          render :edit, status: :unprocessable_entity
+        end
+      end
     end
   end
 
