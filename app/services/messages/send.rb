@@ -63,6 +63,14 @@ module Messages
       payload[:id] = persistent_message.id if persistent_message
       ConversationChannel.broadcast_to(conversation, payload)
 
+      # Persistent-чаты живут «в фоне» (в /favorites). Если peer
+      # сейчас на другой вкладке Amurva или другой вкладке браузера,
+      # `ConversationChannel` ему ничего не покажет (он не подписан).
+      # Бросаем дополнительный fan-out в личный stream peer'а — его
+      # ловит `tab_notifications_controller` для browser-tab title и
+      # tabbar-бейджа.
+      notify_peer_of_persistent_message(conversation) if conversation.persistent?
+
       run_anti_grooming(conversation)
 
       self.class.success(payload)
@@ -81,6 +89,26 @@ module Messages
 
     def store
       Messages::Store.new(@conversation_id, redis: @redis)
+    end
+
+    def notify_peer_of_persistent_message(conversation)
+      peer_id = peer_anon_id_for(conversation, @sender_anon_id)
+      return if peer_id.blank?
+
+      ActionCable.server.broadcast(
+        "user:#{peer_id}:notifications",
+        {
+          event: "persistent_unread",
+          conversation_id: conversation.id,
+          sender_anon_id: @sender_anon_id
+        }
+      )
+    rescue StandardError => e
+      Rails.logger.warn("notify_peer_of_persistent_message failed: #{e.message}")
+    end
+
+    def peer_anon_id_for(conversation, anon_id)
+      conversation.peer_a_anon_id == anon_id ? conversation.peer_b_anon_id : conversation.peer_a_anon_id
     end
 
     def persistent_expiry(conversation)

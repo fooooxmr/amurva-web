@@ -152,6 +152,34 @@ RSpec.describe Messages::Send do
 
         expect(PersistentMessage.last.expires_at).to be_within(5.seconds).of(60.seconds.from_now)
       end
+
+      it "fans out an unread notification to the peer's personal stream" do
+        peer_id = conversation.peer_a_anon_id == alice.anon_id ? conversation.peer_b_anon_id : conversation.peer_a_anon_id
+
+        expect {
+          described_class.new(
+            conversation_id: conversation.id,
+            sender_anon_id: alice.anon_id,
+            body: "ping",
+            redis: redis
+          ).call
+        }.to have_broadcasted_to("user:#{peer_id}:notifications").with(
+          hash_including(event: "persistent_unread", conversation_id: conversation.id)
+        )
+      end
+    end
+
+    it "does NOT fan out an unread notification for ephemeral conversations" do
+      peer_id = conversation.peer_a_anon_id == alice.anon_id ? conversation.peer_b_anon_id : conversation.peer_a_anon_id
+
+      expect {
+        described_class.new(
+          conversation_id: conversation.id,
+          sender_anon_id: alice.anon_id,
+          body: "ephemeral ping",
+          redis: redis
+        ).call
+      }.not_to have_broadcasted_to("user:#{peer_id}:notifications")
     end
   end
 end

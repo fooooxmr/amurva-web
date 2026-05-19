@@ -43,6 +43,15 @@
         <%= render "shared/matching_listener" %>
       <% end %>
 
+      <% if current_user&.age_confirmed? %>
+        <% on_matching_page = request.path.start_with?("/matching") %>
+        <% active_chat_id = (request.path =~ %r{\A/conversations/([^/]+)} ? Regexp.last_match(1) : nil) %>
+        <div data-controller="tab-notifications"
+             data-tab-notifications-active-chat-id-value="<%= active_chat_id %>"
+             data-tab-notifications-on-matching-value="<%= on_matching_page %>"
+             hidden></div>
+      <% end %>
+
       <div class="toast-stack" aria-live="polite" data-testid="toast-stack">
         <% if notice.present? %>
           <div class="toast toast--notice" role="status" data-controller="toast">
