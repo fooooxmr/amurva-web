@@ -1,0 +1,40 @@
+<% content_for :title, "MaskChat unavailable in the United Kingdom" %>
+
+<article class="card stack legal-form">
+  <header class="legal-form__header">
+    <h1 class="page-title">MaskChat is not available in the UK</h1>
+  </header>
+
+  <p>
+    Access to MaskChat from the United Kingdom is currently restricted in order
+    to comply with the Online Safety Act 2023 and Ofcom's Highly Effective Age
+    Assurance Guidance (January 2025). Self-declaration through a checkbox is
+    not considered highly effective age assurance, and we have not yet
+    implemented an Ofcom-recognised method (third-party photo-ID, facial age
+    estimation, credit-card hash, open banking, or cryptographic age
+    assurance).
+  </p>
+
+  <p>
+    We will restore UK access once one of these mechanisms is integrated.
+    The decision is recorded in
+    <a href="https://github.com/fooooxmr/amurva/blob/main/docs/adr/0016-age-assurance.md"
+       rel="noopener noreferrer">ADR-0016</a>.
+  </p>
+
+  <p>
+    Independent of this block, you may still:
+  </p>
+
+  <ul>
+    <li>Read our legal documents at
+      <%= link_to legal_index_path(locale: :en), legal_index_path(locale: :en) %>.</li>
+    <li>Submit a Data Subject Request at
+      <%= link_to dsr_requests_path, dsr_requests_path %>.</li>
+    <li>Contact us at <%= mail_to("legal@maskchat.app") %>.</li>
+  </ul>
+
+  <p class="text-muted">
+    HTTP 451 — Unavailable For Legal Reasons.
+  </p>
+</article>

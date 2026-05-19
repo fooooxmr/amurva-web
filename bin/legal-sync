@@ -1,0 +1,65 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Sync legal documents from the upstream `amurva` repository into
+# `app/legal/`. Run after a v1.x release of legal/* in `amurva` to
+# refresh local copies.
+#
+# Usage:
+#   bin/legal-sync                # pulls main from upstream
+#   bin/legal-sync v1.1           # pulls a specific tag
+#
+# The script uses git sparse-checkout to avoid cloning the full repo.
+
+require "fileutils"
+require "tmpdir"
+require "open3"
+
+UPSTREAM_REPO = "https://github.com/fooooxmr/amurva.git"
+REF           = ARGV[0] || "main"
+LOCAL_DIR     = File.expand_path("../app/legal", __dir__)
+
+LEGAL_FILES = %w[
+  imprint.ru.md
+  imprint.en.md
+  privacy-policy.ru.md
+  privacy-policy.en.md
+  terms-of-service.ru.md
+  terms-of-service.en.md
+  community-guidelines.ru.md
+  community-guidelines.en.md
+  cookie-policy.ru.md
+  cookie-policy.en.md
+  age-policy.ru.md
+  age-policy.en.md
+  notice-and-takedown.ru.md
+  notice-and-takedown.en.md
+  transparency-report.md
+].freeze
+
+def run!(*cmd, dir: nil)
+  out, status = Open3.capture2e(*cmd, chdir: dir || Dir.pwd)
+  abort "command failed: #{cmd.join(" ")}\n#{out}" unless status.success?
+  out
+end
+
+Dir.mktmpdir do |tmp|
+  puts "==> cloning #{UPSTREAM_REPO} @ #{REF} (sparse)…"
+  run!("git", "clone", "--depth", "1", "--filter=blob:none", "--sparse",
+       "--branch", REF, UPSTREAM_REPO, tmp)
+  run!("git", "sparse-checkout", "set", "legal", dir: tmp)
+
+  FileUtils.mkdir_p(LOCAL_DIR)
+  LEGAL_FILES.each do |name|
+    src = File.join(tmp, "legal", name)
+    dst = File.join(LOCAL_DIR, name)
+    unless File.exist?(src)
+      warn "missing in upstream: legal/#{name}"
+      next
+    end
+    FileUtils.cp(src, dst)
+    puts "  updated: #{name}"
+  end
+end
+
+puts "==> done. Review changes with `git diff app/legal/`."

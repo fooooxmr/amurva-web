@@ -4,9 +4,20 @@ ru:
 
   layouts:
     footer:
+      legal_aria: "Юридические документы"
+      secondary_aria: "Контакты и обращения"
+      meta_aria: "Дополнительно"
+      lang_aria: "Язык"
       privacy: "Конфиденциальность"
       terms: "Условия"
       guidelines: "Правила сообщества"
+      cookie: "Cookie"
+      age: "18+"
+      takedown: "Жалобы"
+      imprint: "Об операторе"
+      transparency: "Transparency"
+      report: "Сообщить о нарушении"
+      dsr: "Запрос по данным"
       about: "О проекте"
       feedback: "Помочь развитию"
     toast:

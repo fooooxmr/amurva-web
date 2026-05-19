@@ -1,0 +1,43 @@
+<%# Renders a single non-intrusive banner that combines:
+    - Notice about strictly-necessary cookies + local storage (Cookie Policy).
+    - 18+ acknowledgement, linking to Age Policy.
+
+    The banner is hidden via [data-consent-banner-acknowledged] attribute
+    once the user clicks "Принимаю". State is stored in localStorage
+    (key `mc.consent.v1`) which is strictly necessary per ePrivacy.
+
+    For UK we never render this banner because UK traffic is redirected
+    to /blocked/uk first.
+%>
+<% locale = I18n.locale %>
+
+<aside data-controller="consent-banner"
+       data-consent-banner-storage-key-value="mc.consent.v1"
+       class="consent-banner"
+       role="region"
+       aria-label="<%= t("consent_banner.aria") %>"
+       hidden>
+  <div class="consent-banner__inner">
+    <div class="consent-banner__body">
+      <p class="consent-banner__title">
+        <%= t("consent_banner.title") %>
+      </p>
+      <p class="consent-banner__text">
+        <%= t("consent_banner.text_html",
+              cookie: link_to(t("consent_banner.cookie_link"), legal_document_path(slug: "cookie-policy", locale: (locale == :en ? :en : nil))),
+              age:    link_to(t("consent_banner.age_link"),    legal_document_path(slug: "age-policy",    locale: (locale == :en ? :en : nil))),
+              privacy: link_to(t("consent_banner.privacy_link"), legal_document_path(slug: "privacy-policy", locale: (locale == :en ? :en : nil)))).html_safe %>
+      </p>
+    </div>
+    <div class="consent-banner__actions">
+      <button type="button"
+              class="btn btn--primary consent-banner__accept"
+              data-action="consent-banner#accept">
+        <%= t("consent_banner.accept") %>
+      </button>
+      <%= link_to t("consent_banner.read_more"),
+                  legal_document_path(slug: "cookie-policy", locale: (locale == :en ? :en : nil)),
+                  class: "consent-banner__readmore" %>
+    </div>
+  </div>
+</aside>

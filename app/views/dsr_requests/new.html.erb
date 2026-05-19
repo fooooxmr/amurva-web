@@ -1,0 +1,65 @@
+<% content_for :title, t("dsr_requests.new.title") %>
+
+<article class="card stack legal-form">
+  <header class="legal-form__header">
+    <h1 class="page-title"><%= t("dsr_requests.new.title") %></h1>
+    <p class="text-muted"><%= t("dsr_requests.new.subtitle") %></p>
+  </header>
+
+  <%= form_with model: @dsr_request, url: dsr_requests_path, local: true, class: "stack" do |f| %>
+    <% if @dsr_request.errors.any? %>
+      <div class="form-errors" role="alert">
+        <strong><%= t("dsr_requests.errors_heading") %></strong>
+        <ul>
+          <% @dsr_request.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :request_type %>
+      <%= f.select :request_type,
+            DsrRequest::REQUEST_TYPES.map { |t| [I18n.t("dsr_requests.types.#{t}"), t] },
+            { prompt: t("dsr_requests.new.type_prompt") },
+            required: true %>
+    </div>
+
+    <div class="field">
+      <%= f.label :jurisdiction %>
+      <%= f.select :jurisdiction,
+            DsrRequest::JURISDICTIONS.map { |j| [I18n.t("dsr_requests.jurisdictions.#{j}"), j] },
+            { prompt: t("dsr_requests.new.jurisdiction_prompt") },
+            required: true %>
+      <p class="hint"><%= t("dsr_requests.new.jurisdiction_hint") %></p>
+    </div>
+
+    <div class="field">
+      <%= f.label :anon_id %>
+      <%= f.text_field :anon_id %>
+      <p class="hint"><%= t("dsr_requests.new.anon_hint") %></p>
+    </div>
+
+    <div class="field">
+      <%= f.label :description %>
+      <%= f.text_area :description, rows: 6, maxlength: 5000, required: true,
+            placeholder: t("dsr_requests.new.description_placeholder") %>
+    </div>
+
+    <div class="field">
+      <%= f.label :contact_email %>
+      <%= f.email_field :contact_email, required: true %>
+      <p class="hint"><%= t("dsr_requests.new.email_hint") %></p>
+    </div>
+
+    <div class="field field--actions">
+      <%= f.submit t("dsr_requests.new.submit"), class: "btn btn--primary" %>
+    </div>
+  <% end %>
+
+  <footer class="legal-form__footer text-muted">
+    <p><%= t("dsr_requests.new.processing_notice_html",
+              privacy: link_to(t("layouts.footer.privacy"), legal_document_path(slug: "privacy-policy", locale: I18n.locale))).html_safe %></p>
+  </footer>
+</article>

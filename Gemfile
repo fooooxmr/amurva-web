@@ -48,6 +48,11 @@ gem "redis", ">= 4.0.1"
 gem "rack-attack"
 gem "view_component"
 
+# Markdown rendering for legal/*.md pages. Used by LegalController +
+# bin/legal-sync. Pinned because legal docs are version-controlled and
+# we want byte-identical output across deploys.
+gem "redcarpet", "~> 3.6"
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

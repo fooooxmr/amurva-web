@@ -1,0 +1,269 @@
+/*
+ * Legal pages + public forms (/report, /dsr-request) + consent banner.
+ * Inherits typography from amurva-ui; only structural overrides here.
+ */
+
+/* === Legal document rendering ============================================ */
+
+.legal-doc {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.legal-doc__breadcrumbs {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  font-size: .875rem;
+  color: var(--mc-text-muted, #8a8a8a);
+}
+
+.legal-doc__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.legal-doc__lang-switcher {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  font-size: .875rem;
+}
+
+.legal-doc__lang-current {
+  font-weight: 700;
+}
+
+.legal-doc__lang-link {
+  text-decoration: underline;
+}
+
+.legal-doc__body {
+  line-height: 1.65;
+}
+
+.legal-doc__body h1,
+.legal-doc__body h2,
+.legal-doc__body h3,
+.legal-doc__body h4 {
+  margin-top: 2em;
+  margin-bottom: .5em;
+  line-height: 1.25;
+}
+
+.legal-doc__body h1 { font-size: 1.625rem; }
+.legal-doc__body h2 { font-size: 1.375rem; }
+.legal-doc__body h3 { font-size: 1.125rem; }
+
+.legal-doc__body p,
+.legal-doc__body ul,
+.legal-doc__body ol,
+.legal-doc__body table {
+  margin: 1em 0;
+}
+
+.legal-doc__body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+
+.legal-doc__body th,
+.legal-doc__body td {
+  text-align: left;
+  padding: .5rem .75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  vertical-align: top;
+}
+
+.legal-doc__body th {
+  font-weight: 700;
+  background: rgba(255, 255, 255, .03);
+}
+
+.legal-doc__body code {
+  font-size: .85em;
+  padding: .05em .35em;
+  background: rgba(255, 255, 255, .06);
+  border-radius: .25rem;
+}
+
+.legal-doc__body a {
+  color: var(--mc-link, #d8b8ff);
+  text-decoration: underline;
+}
+
+.legal-doc__footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  font-size: .8125rem;
+}
+
+/* === Legal index list ==================================================== */
+
+.legal-index__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: .75rem;
+}
+
+.legal-index__link {
+  display: block;
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  background: rgba(255, 255, 255, .04);
+  text-decoration: none;
+}
+
+.legal-index__link:hover,
+.legal-index__link:focus-visible {
+  background: rgba(255, 255, 255, .08);
+  outline: none;
+}
+
+/* === Public forms ======================================================== */
+
+.legal-form {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.legal-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+}
+
+.legal-form .field--checkbox {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: .5rem;
+}
+
+.legal-form .field--actions {
+  margin-top: 1rem;
+}
+
+.legal-form input[type="text"],
+.legal-form input[type="email"],
+.legal-form input[type="datetime-local"],
+.legal-form select,
+.legal-form textarea {
+  width: 100%;
+  padding: .5rem .75rem;
+  border-radius: .375rem;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(0, 0, 0, .25);
+  color: inherit;
+  font: inherit;
+}
+
+.legal-form textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+
+.legal-form .hint {
+  font-size: .8125rem;
+  color: var(--mc-text-muted, #9a9a9a);
+}
+
+.legal-form .form-errors {
+  border: 1px solid rgba(255, 70, 90, .35);
+  background: rgba(255, 70, 90, .08);
+  border-radius: .375rem;
+  padding: .75rem 1rem;
+}
+
+.legal-form .form-errors ul {
+  margin: .25rem 0 0 1.25rem;
+}
+
+/* === Consent banner ===================================================== */
+
+.consent-banner {
+  position: fixed;
+  inset: auto 1rem 1rem 1rem;
+  z-index: 9999;
+  background: rgba(20, 20, 30, .98);
+  color: #f0eaff;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: .75rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+  backdrop-filter: blur(8px);
+}
+
+.consent-banner[hidden] { display: none; }
+
+.consent-banner__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  align-items: center;
+}
+
+.consent-banner__body {
+  flex: 1 1 24rem;
+}
+
+.consent-banner__title {
+  font-weight: 700;
+  margin: 0 0 .25rem 0;
+}
+
+.consent-banner__text {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.consent-banner__actions {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.consent-banner__readmore {
+  font-size: .85rem;
+  text-decoration: underline;
+}
+
+/* === Footer extensions =================================================== */
+
+.app-footer-inner--legal,
+.app-footer-inner--secondary,
+.app-footer-inner--meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+  align-items: center;
+  font-size: .875rem;
+}
+
+.app-footer-inner--legal {
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  padding-top: .75rem;
+}
+
+.app-footer-inner--meta {
+  justify-content: space-between;
+  color: var(--mc-text-muted, #8a8a8a);
+}
+
+.app-footer__lang {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+}
+
+.app-footer__lang strong {
+  font-weight: 700;
+}

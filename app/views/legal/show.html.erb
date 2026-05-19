@@ -1,0 +1,49 @@
+<% content_for :title, "#{@title} — MaskChat" %>
+<% content_for :head do %>
+  <link rel="canonical" href="<%= canonical_legal_url(slug: @slug, locale: @locale) %>">
+  <% I18n.available_locales.each do |alt| %>
+    <% next if LegalController::DOCUMENTS[@slug][:single_lang] && alt != I18n.default_locale %>
+    <link rel="alternate" hreflang="<%= alt %>" href="<%= canonical_legal_url(slug: @slug, locale: alt) %>">
+  <% end %>
+  <meta name="robots" content="index,follow">
+<% end %>
+
+<article class="legal-doc card stack">
+  <nav class="legal-doc__breadcrumbs" aria-label="<%= @locale == :en ? "Breadcrumbs" : "Хлебные крошки" %>">
+    <%= link_to (@locale == :en ? "Legal" : "Юр. документы"), legal_index_path(locale: @locale) %>
+    <span aria-hidden="true">›</span>
+    <span><%= @title %></span>
+  </nav>
+
+  <header class="legal-doc__header">
+    <h1 class="page-title"><%= @title %></h1>
+    <% unless LegalController::DOCUMENTS[@slug][:single_lang] %>
+      <div class="legal-doc__lang-switcher" role="group" aria-label="<%= @locale == :en ? "Language" : "Язык" %>">
+        <% I18n.available_locales.each do |alt| %>
+          <% if alt == @locale %>
+            <span class="legal-doc__lang-current" aria-current="true">
+              <%= alt.to_s.upcase %>
+            </span>
+          <% else %>
+            <%= link_to alt.to_s.upcase, legal_document_path(slug: @slug, locale: alt), class: "legal-doc__lang-link" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </header>
+
+  <div class="legal-doc__body prose">
+    <%= @html %>
+  </div>
+
+  <footer class="legal-doc__footer text-muted">
+    <p>
+    <%= @locale == :en ? "Source:" : "Источник:" %>
+    <code>app/legal/<%= File.basename(LegalController::DOCUMENTS[@slug][:paths][@locale.to_sym] || LegalController::DOCUMENTS[@slug][:paths][:ru]) %></code>
+    </p>
+    <p>
+      <%= @locale == :en ? "Last update:" : "Последнее обновление:" %>
+      <time datetime="<%= @lastmod.iso8601 %>"><%= @lastmod.strftime("%Y-%m-%d") %></time>
+    </p>
+  </footer>
+</article>

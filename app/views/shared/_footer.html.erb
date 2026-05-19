@@ -1,0 +1,31 @@
+<% locale = I18n.locale %>
+
+<nav class="app-footer-inner app-footer-inner--legal" aria-label="<%= t("layouts.footer.legal_aria") %>">
+  <%= link_to t("layouts.footer.privacy"),    legal_document_path(slug: "privacy-policy",      locale: (locale == :en ? :en : nil)) %>
+  <%= link_to t("layouts.footer.terms"),      legal_document_path(slug: "terms-of-service",    locale: (locale == :en ? :en : nil)) %>
+  <%= link_to t("layouts.footer.guidelines"), legal_document_path(slug: "community-guidelines", locale: (locale == :en ? :en : nil)) %>
+  <%= link_to t("layouts.footer.cookie"),     legal_document_path(slug: "cookie-policy",       locale: (locale == :en ? :en : nil)) %>
+  <%= link_to t("layouts.footer.age"),        legal_document_path(slug: "age-policy",          locale: (locale == :en ? :en : nil)) %>
+  <%= link_to t("layouts.footer.takedown"),   legal_document_path(slug: "notice-and-takedown", locale: (locale == :en ? :en : nil)) %>
+  <%= link_to t("layouts.footer.imprint"),    legal_document_path(slug: "imprint",             locale: (locale == :en ? :en : nil)) %>
+</nav>
+
+<nav class="app-footer-inner app-footer-inner--secondary" aria-label="<%= t("layouts.footer.secondary_aria") %>">
+  <%= link_to t("layouts.footer.report"),       new_content_report_path %>
+  <%= link_to t("layouts.footer.dsr"),          new_dsr_request_path %>
+  <%= link_to t("layouts.footer.transparency"), legal_document_path(slug: "transparency-report") %>
+  <%= link_to t("layouts.footer.feedback"),     new_feedback_path, class: "app-footer__feedback" %>
+</nav>
+
+<nav class="app-footer-inner app-footer-inner--meta" aria-label="<%= t("layouts.footer.meta_aria") %>">
+  <span class="app-footer__copyright">© <%= Date.current.year %> MaskChat</span>
+  <span class="app-footer__lang" role="group" aria-label="<%= t("layouts.footer.lang_aria") %>">
+    <% if I18n.locale == :ru %>
+      <strong>RU</strong>
+      <%= link_to "EN", url_for(locale: :en) rescue legal_index_path(locale: :en) %>
+    <% else %>
+      <%= link_to "RU", url_for(locale: nil) rescue legal_index_path %>
+      <strong>EN</strong>
+    <% end %>
+  </span>
+</nav>

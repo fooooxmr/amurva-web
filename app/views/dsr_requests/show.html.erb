@@ -1,0 +1,24 @@
+<% content_for :title, t("dsr_requests.show.title", id: @dsr_request.public_id) %>
+
+<article class="card stack legal-form">
+  <header class="legal-form__header">
+    <h1 class="page-title"><%= t("dsr_requests.show.heading") %></h1>
+    <p class="text-muted">
+      <%= t("dsr_requests.show.id_label") %>
+      <code><%= @dsr_request.public_id %></code>
+    </p>
+  </header>
+
+  <p><%= t("dsr_requests.show.received") %></p>
+  <p>
+    <%= t("dsr_requests.show.deadline_label") %>
+    <strong><%= @dsr_request.deadline_at.strftime("%Y-%m-%d") %></strong>
+    <%= t("dsr_requests.show.deadline_jurisdiction_label") %>
+    <%= t("dsr_requests.jurisdictions.#{@dsr_request.jurisdiction}") %>
+  </p>
+
+  <p class="text-muted">
+    <%= t("dsr_requests.show.contact_html",
+          privacy: mail_to("privacy@maskchat.app")).html_safe %>
+  </p>
+</article>

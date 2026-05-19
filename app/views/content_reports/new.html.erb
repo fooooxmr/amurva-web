@@ -1,0 +1,69 @@
+<% content_for :title, t("content_reports.new.title") %>
+
+<article class="card stack legal-form">
+  <header class="legal-form__header">
+    <h1 class="page-title"><%= t("content_reports.new.title") %></h1>
+    <p class="text-muted"><%= t("content_reports.new.subtitle") %></p>
+  </header>
+
+  <%= form_with model: @content_report, url: content_reports_path, local: true, class: "stack" do |f| %>
+    <% if @content_report.errors.any? %>
+      <div class="form-errors" role="alert">
+        <strong><%= t("content_reports.errors_heading") %></strong>
+        <ul>
+          <% @content_report.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :category %>
+      <%= f.select :category,
+            ContentReport::CATEGORIES.map { |c| [t("content_reports.categories.#{c}"), c] },
+            { prompt: t("content_reports.new.category_prompt") },
+            required: true %>
+    </div>
+
+    <div class="field">
+      <%= f.label :description %>
+      <%= f.text_area :description, rows: 6, maxlength: 5000, required: true,
+            placeholder: t("content_reports.new.description_placeholder") %>
+      <p class="hint"><%= t("content_reports.new.description_hint") %></p>
+    </div>
+
+    <div class="field">
+      <%= f.label :target_locator %>
+      <%= f.text_field :target_locator,
+            placeholder: t("content_reports.new.target_placeholder") %>
+      <p class="hint"><%= t("content_reports.new.target_hint") %></p>
+    </div>
+
+    <div class="field">
+      <%= f.label :incident_at %>
+      <%= f.datetime_local_field :incident_at %>
+    </div>
+
+    <div class="field">
+      <%= f.label :contact_email %>
+      <%= f.email_field :contact_email,
+            placeholder: t("content_reports.new.email_placeholder") %>
+      <p class="hint"><%= t("content_reports.new.email_hint") %></p>
+    </div>
+
+    <div class="field field--checkbox">
+      <%= f.check_box :good_faith, required: true %>
+      <%= f.label :good_faith, t("content_reports.new.good_faith") %>
+    </div>
+
+    <div class="field field--actions">
+      <%= f.submit t("content_reports.new.submit"), class: "btn btn--primary" %>
+    </div>
+  <% end %>
+
+  <footer class="legal-form__footer text-muted">
+    <p><%= t("content_reports.new.processing_notice_html",
+              privacy: link_to(t("layouts.footer.privacy"), legal_document_path(slug: "privacy-policy", locale: I18n.locale))).html_safe %></p>
+  </footer>
+</article>
