@@ -1,0 +1,61 @@
+<% content_for :body_class, "page-favorites" %>
+
+<section class="favorites-page">
+  <header class="favorites-page__header">
+    <h1 class="page-title"><%= t("favorites.title") %></h1>
+  </header>
+
+  <% if @entries.empty? %>
+    <div class="favorites-empty card">
+      <p class="favorites-empty__title"><%= t("favorites.empty_title") %></p>
+      <p class="favorites-empty__hint"><%= t("favorites.empty_hint") %></p>
+      <%= link_to t("matching.cta_resume"), matching_path, class: "btn btn-primary btn-block" %>
+    </div>
+  <% else %>
+    <ul class="favorites-list" role="list">
+      <% @entries.each do |entry| %>
+        <% peer = entry.peer %>
+        <% conv = entry.latest_conversation %>
+        <li class="favorite-card">
+          <div class="favorite-card__avatar" aria-hidden="true">
+            <%= peer&.mood ? mood_emoji(peer.mood) : "🌙" %>
+          </div>
+          <div class="favorite-card__main">
+            <div class="favorite-card__topline">
+              <span class="favorite-card__name">
+                <%= peer ? t("moods.#{peer.mood}", default: t("conversations.peer_label")) : t("conversations.peer_label") %>
+              </span>
+              <% if entry.mutual? %>
+                <span class="favorite-card__mutual"><%= t("favorites.mutual") %></span>
+              <% end %>
+            </div>
+            <% if peer&.bio.present? %>
+              <p class="favorite-card__bio"><%= peer.bio %></p>
+            <% end %>
+            <% if entry.common_interests.any? %>
+              <ul class="favorite-card__chips" role="list">
+                <% entry.common_interests.take(4).each do |key| %>
+                  <li class="favorite-card__chip"><%= t("onboarding.tags.options.#{key}", default: key.humanize) %></li>
+                <% end %>
+              </ul>
+            <% end %>
+            <p class="favorite-card__meta">
+              <%= t("favorites.last_seen", when: l((entry.favorite.last_message_at || entry.favorite.created_at), format: :short)) %>
+            </p>
+          </div>
+          <div class="favorite-card__actions">
+            <% if conv %>
+              <%= link_to t("favorites.open_chat"), conversation_path(conv), class: "btn btn-primary btn-sm" %>
+            <% else %>
+              <span class="favorite-card__hint"><%= t("favorites.open_chat_disabled") %></span>
+            <% end %>
+            <%= button_to t("favorites.remove"),
+                          favorite_path(peer_anon_id: entry.favorite.peer_anon_id),
+                          method: :delete,
+                          class: "btn btn-secondary btn-sm" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
