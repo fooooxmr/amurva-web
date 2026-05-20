@@ -1,0 +1,16 @@
+production: &production
+  persistent_message_reaper:
+    class: Messages::PersistentReaperJob
+    queue: default
+    schedule: every hour
+    description: |
+      Очищает body_ciphertext у persistent_messages с истёкшим self-destruct
+      timer (ADR-0013, spec 20260519-e5-v2). Тело удаляется, строка
+      сохраняется как deleted-placeholder ради reply-quote якорей.
+
+development:
+  <<: *production
+
+# Тестовый и QA окружения не запускают рекуррентные джобы автоматически —
+# в тестах используем `described_class.new.perform`.
+test: {}
