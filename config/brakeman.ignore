@@ -1,0 +1,27 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "598ee58cdc9040ac0a7dd38795de3fd96082df89c0605fefdb36b6c4e1c27049",
+      "check_name": "FileAccess",
+      "message": "Parameter value used in file name",
+      "file": "app/controllers/legal_controller.rb",
+      "line": 48,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "File.read((DOCUMENTS[params[:slug]][:paths][(params[:locale].to_sym or I18n.default_locale).to_sym] or DOCUMENTS[params[:slug]][:paths][:ru]))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "LegalController",
+        "method": "show"
+      },
+      "user_input": "params[:slug]",
+      "confidence": "Weak",
+      "cwe_id": [22],
+      "note": "Whitelisted via DOCUMENTS constant. params[:slug] is looked up in the frozen DOCUMENTS hash; missing slugs raise RoutingError before File.read is reached. params[:locale] is normalised to a symbol from a fixed allow-list of locales (see resolve_locale). No path traversal is possible."
+    }
+  ],
+  "updated": "2026-05-20T00:30:00Z",
+  "brakeman_version": "8.0.4"
+}
