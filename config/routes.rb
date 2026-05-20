@@ -9,9 +9,11 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # E13 PWA: dynamic manifest + service worker.
+  # SW отдаётся как application/javascript (вот для чего нужен Rails::PWA
+  # controller), и не имеет ограничений origin: scope="/" работает.
+  get "manifest.json",  to: "rails/pwa#manifest", defaults: { format: :json }, as: :pwa_manifest
+  get "service-worker.js", to: "rails/pwa#service_worker", defaults: { format: :js }, as: :pwa_service_worker
 
   root "home#index"
 
