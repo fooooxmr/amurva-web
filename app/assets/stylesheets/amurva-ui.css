@@ -2251,6 +2251,107 @@ body.body-modal-open {
   border-radius: 10px;
 }
 
+/* ────────────────────────────────────────────────────────────────
+   E12: мини-игра «Лови блумы» на странице ожидания собеседника
+   ──────────────────────────────────────────────────────────────── */
+.bloom-game {
+  margin: 20px auto 0;
+  max-width: 480px;
+  padding: 14px 16px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+}
+
+.bloom-game__header {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.bloom-game__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text, #f3eee8);
+  opacity: 0.9;
+}
+
+.bloom-game__hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted, #cab9a9);
+}
+
+.bloom-game__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 50%, rgba(232, 165, 116, 0.08), transparent 70%);
+  overflow: hidden;
+  margin-bottom: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.10);
+}
+
+.bloom-game__bloom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  background: radial-gradient(circle at 30% 30%, #fff, #e8a574);
+  animation: bloom-game-pulse 1.5s ease-in-out infinite;
+  transition: transform 180ms ease, opacity 180ms ease;
+  filter: drop-shadow(0 0 8px rgba(232, 165, 116, 0.45));
+}
+
+.bloom-game__bloom:hover {
+  transform: scale(1.05);
+}
+
+.bloom-game__bloom--popped {
+  transform: scale(1.6);
+  opacity: 0;
+}
+
+.bloom-game__bloom--fading {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+@keyframes bloom-game-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+.bloom-game__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bloom-game__score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.bloom-game__label {
+  color: var(--text-muted, #cab9a9);
+}
+
+.bloom-game__value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #f3eee8);
+}
+
 /* Non-interactive page chrome should not show I-beam cursor on hover. */
 .chat-page,
 .chat-header,

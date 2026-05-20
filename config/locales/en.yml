@@ -404,6 +404,12 @@ en:
       found: "We found someone!"
       hint: "Search ran in the background — open the chat now."
       open_chat: "Open chat →"
+    game:
+      title: "Catch the blooms"
+      hint: "While we wait — catch the blooms and beat your record"
+      score: "Score:"
+      best: "Best:"
+      restart: "Restart"
 
   admin:
     feedbacks:
