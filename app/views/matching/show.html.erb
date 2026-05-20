@@ -40,6 +40,34 @@
     </div>
   </div>
 
+  <%# E12: мини-игра «Лови блумы». Идёт ПАРАЛЛЕЛЬНО поиску
+      (matching работает фоном через ActionCable). Игра ставится
+      на паузу, когда нашёлся собеседник и страница начинает
+      редирект. Никакой серверной логики — pure JS + localStorage. %>
+  <aside class="bloom-game" data-controller="bloom-game" aria-label="<%= t('matching.game.title') %>">
+    <header class="bloom-game__header">
+      <h2 class="bloom-game__title"><%= t("matching.game.title") %></h2>
+      <p class="bloom-game__hint"><%= t("matching.game.hint") %></p>
+    </header>
+
+    <div class="bloom-game__stage" data-bloom-game-target="stage" aria-hidden="true"></div>
+
+    <footer class="bloom-game__footer">
+      <span class="bloom-game__score">
+        <span class="bloom-game__label"><%= t("matching.game.score") %></span>
+        <span class="bloom-game__value" data-bloom-game-target="score">0</span>
+      </span>
+      <span class="bloom-game__score">
+        <span class="bloom-game__label"><%= t("matching.game.best") %></span>
+        <span class="bloom-game__value" data-bloom-game-target="best">0</span>
+      </span>
+      <button type="button" class="btn btn-secondary btn-xs"
+              data-action="click->bloom-game#restart"
+              data-bloom-game-target="restart"
+              hidden><%= t("matching.game.restart") %></button>
+    </footer>
+  </aside>
+
   <% if qa_mode? %>
     <div class="qa-tools" role="region" aria-label="QA test kit">
       <p class="qa-tools__note">[QA] Test kit активирован.</p>

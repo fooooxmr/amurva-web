@@ -41,3 +41,6 @@ application.register("auto-save", AutoSaveController)
 
 import MessageController from "./message_controller"
 application.register("message", MessageController)
+
+import BloomGameController from "./bloom_game_controller"
+application.register("bloom-game", BloomGameController)

@@ -6,7 +6,21 @@
 module SystemHelpers
   def enable_qa_mode!
     visit root_path
+    dismiss_consent_banner!
     click_button "Включить QA mode" if page.has_button?("Включить QA mode", wait: 2)
+  end
+
+  # Cookie/age consent banner is rendered on first paint and overlaps the
+  # bottom of the viewport (where most QA controls live). Tests don't care
+  # about its presence — they care about the page underneath — so we
+  # auto-dismiss it via localStorage if it's still shown.
+  def dismiss_consent_banner!
+    return unless page.has_css?(".consent-banner:not([hidden])", wait: 0.5)
+
+    accept_label = I18n.t("consent_banner.accept", default: "Принимаю")
+    click_button(accept_label) if page.has_button?(accept_label, wait: 0.5)
+  rescue Capybara::ElementNotFound, Selenium::WebDriver::Error::WebDriverError
+    nil
   end
 
   def pass_onboarding!(mood: "talk", tags: [], bio: nil)
@@ -80,6 +94,21 @@ module SystemHelpers
   end
 end
 
+# Auto-dismiss consent banner on every `visit` in system specs. The banner
+# is positioned at the bottom of the viewport and overlaps the controls of
+# pages we drive in tests (notably the QA test-kit toolbar). Adding the
+# override here — instead of into every spec — keeps individual specs
+# focused on the actual user flow.
+module ConsentBannerAutoDismiss
+  def visit(*args, **kwargs)
+    super
+    return unless respond_to?(:dismiss_consent_banner!)
+
+    dismiss_consent_banner!
+  end
+end
+
 RSpec.configure do |config|
   config.include SystemHelpers, type: :system
+  config.include ConsentBannerAutoDismiss, type: :system
 end

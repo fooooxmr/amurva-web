@@ -36,7 +36,7 @@ RSpec.describe Messages::Delete do
       bob_view   = Messages::Store.new(conversation.id, redis: redis).recent(viewer_anon_id: bob.anon_id)
 
       expect(alice_view.map { |m| m[:id] }).not_to include(sent.payload[:mid])
-      expect(bob_view.map { |m| m[:id] }).to     include(sent.payload[:mid])
+      expect(bob_view.map { |m| m[:id] }).to include(sent.payload[:mid])
     end
 
     it "scope=self НЕ броадкастит peer'у" do
