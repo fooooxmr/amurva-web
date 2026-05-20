@@ -1,6 +1,15 @@
 ru:
   app:
     name: "Amurva"
+    short_name: "Amurva"
+    description: "Анонимный текстовый чат под твоё настроение."
+
+  pwa:
+    shortcuts:
+      matching: "Найти собеседника"
+      matching_short: "Поиск"
+      favorites: "Избранное"
+      favorites_short: "Избранное"
 
   layouts:
     footer:

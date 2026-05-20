@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Amurva — нет связи</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080c12">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: linear-gradient(160deg, #0f0c14 0%, #1a1521 100%);
+      color: #f3eee8;
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .offline {
+      max-width: 360px;
+    }
+    .offline__icon {
+      font-size: 48px;
+      opacity: 0.8;
+      margin-bottom: 12px;
+    }
+    .offline__title {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+    .offline__hint {
+      color: #cab9a9;
+      margin: 0 0 20px;
+    }
+    .offline__btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #e8a574;
+      color: #1a1521;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="offline">
+    <div class="offline__icon" aria-hidden="true">⌁</div>
+    <h1 class="offline__title">Нет связи</h1>
+    <p class="offline__hint">Похоже, интернет пропал. Как только вернётся — попробуйте снова.</p>
+    <a class="offline__btn" href="/">Перезагрузить</a>
+  </div>
+  <script>
+    window.addEventListener("online", () => window.location.reload())
+  </script>
+</body>
+</html>

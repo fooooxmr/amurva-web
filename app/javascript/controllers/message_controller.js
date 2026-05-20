@@ -14,8 +14,9 @@ export default class extends Controller {
     // случайным тапом и удобством для людей со «своим» темпом.
     this.touchTimer = null
     this.element.addEventListener("touchstart", this.onTouchStart, { passive: true })
-    this.element.addEventListener("touchend",   this.onTouchEnd,   { passive: true })
-    this.element.addEventListener("touchmove",  this.onTouchEnd,   { passive: true })
+    this.element.addEventListener("touchend",   this.onTouchEnd,   { passive: false })
+    this.element.addEventListener("touchmove",  this.onTouchMove,  { passive: false })
+    this.element.addEventListener("touchcancel", this.onTouchEnd,  { passive: true })
 
     // Делегированный клик на готовых snapshot-чипах — toggle того же emoji.
     this.element.addEventListener("click", this.onChipClick)
@@ -24,20 +25,78 @@ export default class extends Controller {
   disconnect() {
     this.element.removeEventListener("touchstart", this.onTouchStart)
     this.element.removeEventListener("touchend",   this.onTouchEnd)
-    this.element.removeEventListener("touchmove",  this.onTouchEnd)
+    this.element.removeEventListener("touchmove",  this.onTouchMove)
+    this.element.removeEventListener("touchcancel", this.onTouchEnd)
     this.element.removeEventListener("click",      this.onChipClick)
     this.closePicker()
   }
 
+  // E13 mobile UX:
+  //   • long-press (380ms) → emoji picker
+  //   • свайп ВПРАВО ≥ 60px на чужом сообщении → startReply
+  // Свайп влево не используем — он часто конфликтует с back-gesture
+  // браузера на iOS, ломая навигацию.
   onTouchStart = (event) => {
     if (event.target.closest(".chat-message__react-trigger")) return
+    if (event.target.closest(".chat-message__owner-actions")) return
     if (event.target.closest(".chat-reaction")) return
+
+    const touch = event.touches?.[0]
+    if (!touch) return
+
+    this.swipeStartX = touch.clientX
+    this.swipeStartY = touch.clientY
+    this.swipeOffset = 0
+    this.swipeActive = false
+
     this.touchTimer = setTimeout(() => this.openPicker(event), 380)
   }
 
+  onTouchMove = (event) => {
+    if (this.swipeStartX == null) return
+
+    const touch = event.touches?.[0]
+    if (!touch) return
+
+    const dx = touch.clientX - this.swipeStartX
+    const dy = touch.clientY - this.swipeStartY
+
+    // Считаем горизонтальным жестом, только если X-сдвиг доминирует
+    // над Y и сам больше порога: иначе скролл странички ломаем.
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      // Сначала отменяем long-press: пользователь явно делает свайп.
+      if (this.touchTimer) {
+        clearTimeout(this.touchTimer)
+        this.touchTimer = null
+      }
+      const isPeerMsg = this.element.classList.contains("chat-message--theirs")
+      if (isPeerMsg && dx > 0) {
+        this.swipeActive = true
+        this.swipeOffset = Math.min(dx, 90)
+        this.element.style.transform = `translateX(${this.swipeOffset}px)`
+        this.element.style.transition = "none"
+        event.preventDefault()
+      }
+    }
+  }
+
   onTouchEnd = () => {
-    if (this.touchTimer) clearTimeout(this.touchTimer)
-    this.touchTimer = null
+    if (this.touchTimer) {
+      clearTimeout(this.touchTimer)
+      this.touchTimer = null
+    }
+    if (this.swipeActive) {
+      const triggered = this.swipeOffset >= 60
+      this.element.style.transition = "transform 180ms cubic-bezier(.2,.7,.2,1)"
+      this.element.style.transform = "translateX(0)"
+      this.swipeActive = false
+      this.swipeStartX = null
+      this.swipeStartY = null
+      if (triggered) this.startReply({ preventDefault: () => {} })
+    } else {
+      this.swipeStartX = null
+      this.swipeStartY = null
+    }
   }
 
   onChipClick = (event) => {

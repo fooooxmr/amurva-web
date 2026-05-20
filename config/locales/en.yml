@@ -1,6 +1,15 @@
 en:
   app:
     name: "Amurva"
+    short_name: "Amurva"
+    description: "Anonymous text chat tuned to your mood."
+
+  pwa:
+    shortcuts:
+      matching: "Find someone"
+      matching_short: "Search"
+      favorites: "Favorites"
+      favorites_short: "Favs"
 
   layouts:
     footer:
